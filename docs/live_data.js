@@ -151,12 +151,12 @@
     return k ? { lang: k, text: mean[k] } : null;
   }
 
-  /** The song dropdown in the chosen script: "writer - title" labels, sorted by writer (songs with no writer last),
-      then title, then number. A blank Telugu or Devanagari name falls back to the Sheet's title / writer. */
-  function songList(songs, script) {
+  /** The song dropdown in the chosen script. With showWriter (collections of many writers): "writer - title" labels,
+      sorted by writer (songs with no writer last), then title, then number. Without it: titles only, sorted by title. A blank Telugu or Devanagari name falls back to the Sheet's title / writer. */
+  function songList(songs, script, showWriter) {
     const name = (s, f) => (s.names && s.names[f + "_" + script]) || s[f] || "";
     const locale = script === "te" ? "te" : script === "dev" ? "hi" : "en";
-    return songs.map((s) => ({ s, t: name(s, "title"), w: name(s, "writer") }))
+    return songs.map((s) => ({ s, t: name(s, "title"), w: showWriter ? name(s, "writer") : "" }))
       .sort((a, b) => (!a.w - !b.w) || a.w.localeCompare(b.w, locale) || a.t.localeCompare(b.t, locale) || a.s.no - b.s.no)
       .map(({ s, t, w }) => ({ song: s, label: `${w ? w + " - " : ""}${t}${s.lines.length ? "" : "  (lyrics missing)"}` }));
   }

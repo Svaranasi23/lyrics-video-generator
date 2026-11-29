@@ -258,8 +258,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=8"></script>
-<script src="collections.js?v=8"></script>
+<script src="live_data.js?v=9"></script>
+<script src="collections.js?v=9"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 const BAKED_TIMINGS = {};
@@ -394,7 +394,7 @@ function renderSelectors() {
   renderSongOptions();
 }
 function renderSongOptions() {  // built-in songs in the language on screen, then your own songs as you named them
-  const built = LiveData.songList(S.songs.filter((s) => !s.custom), prefs.script);
+  const built = LiveData.songList(S.songs.filter((s) => !s.custom), prefs.script, !!(COL && COL.showWriter));
   S.songs = built.map((x) => x.song).concat(S.songs.filter((s) => s.custom));  // keep the dropdown's order
   const labels = new Map(built.map((x) => [x.song, x.label]));
   const all = S.songs.map((s) => ({ key: s.key, label: labels.get(s) || s.label }));
