@@ -133,25 +133,11 @@ check("collections: first keeps old storage keys, others get a prefix", () => {
 
 const named = () => buildData({ verses: "", videos: "", lines: "song_no,telugu\n1,x\n2,y\n",
   songs: "song_no,title,writer,title_te,writer_te\n1,Alpha,Zed,హ,అ\n2,Beta,Abe,క,హ\n3,Gamma,,,\n" }, "T").songs;
-const labelsOf = (script) => songList(named(), script, true).map((x) => x.label);
-check("song list: English uses title and writer, sorted by writer, no writer last", () =>
-  assert.deepStrictEqual(labelsOf("en"), ["Abe - Beta", "Zed - Alpha", "Gamma  (lyrics missing)"]));
-check("song list: Telugu uses Telugu names and sorts by them", () =>
-  assert.deepStrictEqual(labelsOf("te"), ["అ - హ", "హ - క", "Gamma  (lyrics missing)"]));
-check("song list: no Devanagari columns -> same as English", () => assert.deepStrictEqual(labelsOf("dev"), labelsOf("en")));
-check("song list: each blank Telugu cell falls back on its own", () => {
-  const songs = buildData({ verses: "", videos: "", lines: "song_no,telugu\n1,x\n2,y\n",
-    songs: "song_no,title,writer,title_te,writer_te\n1,Alpha,Zed,ఆ,\n2,Beta,Abe,,ఏ\n" }, "T").songs;
-  assert.deepStrictEqual(songList(songs, "te", true).map((x) => x.label).sort(), ["Zed - ఆ", "ఏ - Beta"]);
-});
-
-check("song list: one-author collection shows titles only, sorted by title", () => {
-  assert.deepStrictEqual(songList(named(), "en").map((x) => x.label), ["Alpha", "Beta", "Gamma  (lyrics missing)"]);
-  assert.deepStrictEqual(songList(named(), "te").map((x) => x.label), ["Gamma  (lyrics missing)", "క", "హ"].sort((a, b) => a.localeCompare(b, "te")));
-});
-check("collections: only the many-writer collections show writer names", () => {
-  global.window = {}; require("../../docs/collections.js");
-  assert.deepStrictEqual(global.window.COLLECTIONS.filter((c) => c.showWriter).map((c) => c.slug), ["traditional-songs", "harathi-songs"]);
-});
+const labelsOf = (script) => songList(named(), script).map((x) => x.label);
+check("song list: names only, sorted by name (no writer, raga or notes)", () =>
+  assert.deepStrictEqual(labelsOf("en"), ["Alpha", "Beta", "Gamma"]));
+check("song list: Telugu names, sorted in Telugu; a blank one stays in English", () =>
+  assert.deepStrictEqual(labelsOf("te"), ["Gamma", "క", "హ"].sort((a, b) => a.localeCompare(b, "te"))));
+check("song list: no Devanagari column -> same as English", () => assert.deepStrictEqual(labelsOf("dev"), labelsOf("en")));
 
 process.exit(fails ? 1 : 0);

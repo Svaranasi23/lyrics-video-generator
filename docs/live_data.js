@@ -70,8 +70,8 @@
     for (const r of rowsOf(tabs.songs)) {
       const no = toInt(r.song_no, `Songs row ${r._row} song_no`);
       const song = { no, title: cell(r.title), raga: cell(r.raga), writer: cell(r.writer), sources: [], slokas: [], lines: [] };
-      const names = {};  // optional title_te, writer_te, title_dev, writer_dev: the song list in that language
-      for (const k of ["title_te", "writer_te", "title_dev", "writer_dev"]) { const v = cell(r[k]); if (v) names[k] = v; }
+      const names = {};  // optional title_te, title_dev: the song list in that language
+      for (const k of ["title_te", "title_dev"]) { const v = cell(r[k]); if (v) names[k] = v; }
       if (Object.keys(names).length) song.names = names;
       songs.set(no, song);
     }
@@ -151,14 +151,13 @@
     return k ? { lang: k, text: mean[k] } : null;
   }
 
-  /** The song dropdown in the chosen script. With showWriter (collections of many writers): "writer - title" labels,
-      sorted by writer (songs with no writer last), then title, then number. Without it: titles only, sorted by title. A blank Telugu or Devanagari name falls back to the Sheet's title / writer. */
-  function songList(songs, script, showWriter) {
-    const name = (s, f) => (s.names && s.names[f + "_" + script]) || s[f] || "";
+  /** The song dropdown in the chosen script: the song name only, sorted by name, then number.
+      A blank Telugu or Devanagari name falls back to the Sheet's title. */
+  function songList(songs, script) {
+    const name = (s) => (s.names && s.names["title_" + script]) || s.title || "";
     const locale = script === "te" ? "te" : script === "dev" ? "hi" : "en";
-    return songs.map((s) => ({ s, t: name(s, "title"), w: showWriter ? name(s, "writer") : "" }))
-      .sort((a, b) => (!a.w - !b.w) || a.w.localeCompare(b.w, locale) || a.t.localeCompare(b.t, locale) || a.s.no - b.s.no)
-      .map(({ s, t, w }) => ({ song: s, label: `${w ? w + " - " : ""}${t}${s.lines.length ? "" : "  (lyrics missing)"}` }));
+    return songs.map((s) => ({ song: s, label: name(s) }))
+      .sort((a, b) => a.label.localeCompare(b.label, locale) || a.song.no - b.song.no);
   }
 
   /** Which scripts have any text, so the page can hide the ones a collection doesn't have. */

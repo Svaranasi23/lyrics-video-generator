@@ -3,7 +3,6 @@
 //   slug   - used in the web address (player.html?c=slug); letters, numbers and dashes
 //   title  - shown on the home page; native - the name in its own script (optional)
 //   names  - the name in each language: te, dev, en. The page header follows the language dropdown.
-//   showWriter - true for a collection of many writers: the song list shows "writer - title". Leave it out for one author.
 //   part   - what one song is called in the list heading (e.g. "Ashtapadi")
 //   pubId  - the long id from the Publish-to-web link (after /d/e/, before /pub). Leave "" to be asked on each device.
 //   gids   - the tab ids of that Sheet's four tabs (from the tab addresses, #gid=...)
@@ -25,7 +24,6 @@ window.COLLECTIONS = [
     names: { te: "లలిత సంగీతం", en: "Lalitha Sangeetham" },
     part: "",
     blurb: "Aarti, mangalam and other light classical and traditional songs",
-    showWriter: true,
     pubId: "2PACX-1vTfg4reBO2qx4W88TLbMnK8Ve9h08ya3hEkNJHRU1BBx1qXImEcJelCgCNnluMJxlmynYZr6GIBqJuq",
     gids: { songs: 1233158892, lines: 924686161, videos: 1420763163 },  // no Verses tab: not needed for these songs
   },
@@ -46,7 +44,6 @@ window.COLLECTIONS = [
     names: { te: "హారతి పాటలు", en: "Harathi Songs" },
     part: "",
     blurb: "Harathi songs",
-    showWriter: true,
     pubId: "2PACX-1vQ7vbfj-CiVhBuqNCyqnGqrXFUXVP8Ph-_IZ7xxVV0YEj7ysGNC8Ahw1uqxklGAAz5nntgqEJsi8yZb",
     gids: { songs: 1233158892, verses: 1471833179, lines: 924686161, videos: 1420763163 },
   },
