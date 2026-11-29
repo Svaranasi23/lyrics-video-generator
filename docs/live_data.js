@@ -69,7 +69,11 @@
     const songs = new Map();
     for (const r of rowsOf(tabs.songs)) {
       const no = toInt(r.song_no, `Songs row ${r._row} song_no`);
-      songs.set(no, { no, title: cell(r.title), raga: cell(r.raga), writer: cell(r.writer), sources: [], slokas: [], lines: [] });
+      const song = { no, title: cell(r.title), raga: cell(r.raga), writer: cell(r.writer), sources: [], slokas: [], lines: [] };
+      const names = {};  // optional title_te, writer_te, title_dev, writer_dev: the song list in that language
+      for (const k of ["title_te", "writer_te", "title_dev", "writer_dev"]) { const v = cell(r[k]); if (v) names[k] = v; }
+      if (Object.keys(names).length) song.names = names;
+      songs.set(no, song);
     }
     const verses = new Map();  // "song|verse" -> info, insertion order = sheet order
     for (const r of rowsOf(tabs.verses)) {
@@ -147,6 +151,16 @@
     return k ? { lang: k, text: mean[k] } : null;
   }
 
+  /** The song dropdown in the chosen script: "writer - title" labels, sorted by writer (songs with no writer last),
+      then title, then number. A blank Telugu or Devanagari name falls back to the Sheet's title / writer. */
+  function songList(songs, script) {
+    const name = (s, f) => (s.names && s.names[f + "_" + script]) || s[f] || "";
+    const locale = script === "te" ? "te" : script === "dev" ? "hi" : "en";
+    return songs.map((s) => ({ s, t: name(s, "title"), w: name(s, "writer") }))
+      .sort((a, b) => (!a.w - !b.w) || a.w.localeCompare(b.w, locale) || a.t.localeCompare(b.t, locale) || a.s.no - b.s.no)
+      .map(({ s, t, w }) => ({ song: s, label: `${w ? w + " - " : ""}${t}${s.lines.length ? "" : "  (lyrics missing)"}` }));
+  }
+
   /** Which scripts have any text, so the page can hide the ones a collection doesn't have. */
   function scriptsIn(songs) {
     const has = { te: false, dev: false, en: false, tes: false };
@@ -154,6 +168,6 @@
     return has;
   }
 
-  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning };
+  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,6 +1,6 @@
 // Unit tests for docs/live_data.js. Run: node tests/test_live_data.js
 const assert = require("assert");
-const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning } = require("../../docs/live_data.js");
+const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList } = require("../../docs/live_data.js");
 
 let fails = 0;
 function check(name, fn) {
@@ -129,6 +129,20 @@ check("collections: first keeps old storage keys, others get a prefix", () => {
   assert.strictEqual(storageNS(COLS, COLS[0]), "");
   assert.strictEqual(storageNS(COLS, COLS[1]), "kirtanas:");
   assert.strictEqual(storageNS([], null), "");
+});
+
+const named = () => buildData({ verses: "", videos: "", lines: "song_no,telugu\n1,x\n2,y\n",
+  songs: "song_no,title,writer,title_te,writer_te\n1,Alpha,Zed,హ,అ\n2,Beta,Abe,క,హ\n3,Gamma,,,\n" }, "T").songs;
+const labelsOf = (script) => songList(named(), script).map((x) => x.label);
+check("song list: English uses title and writer, sorted by writer, no writer last", () =>
+  assert.deepStrictEqual(labelsOf("en"), ["Abe - Beta", "Zed - Alpha", "Gamma  (lyrics missing)"]));
+check("song list: Telugu uses Telugu names and sorts by them", () =>
+  assert.deepStrictEqual(labelsOf("te"), ["అ - హ", "హ - క", "Gamma  (lyrics missing)"]));
+check("song list: no Devanagari columns -> same as English", () => assert.deepStrictEqual(labelsOf("dev"), labelsOf("en")));
+check("song list: each blank Telugu cell falls back on its own", () => {
+  const songs = buildData({ verses: "", videos: "", lines: "song_no,telugu\n1,x\n2,y\n",
+    songs: "song_no,title,writer,title_te,writer_te\n1,Alpha,Zed,ఆ,\n2,Beta,Abe,,ఏ\n" }, "T").songs;
+  assert.deepStrictEqual(songList(songs, "te").map((x) => x.label).sort(), ["Zed - ఆ", "ఏ - Beta"]);
 });
 
 process.exit(fails ? 1 : 0);

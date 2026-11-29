@@ -9,10 +9,11 @@ Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUD
 - 4 collections in docs/collections.js, all with tab ids songs 1233158892, verses 1471833179, lines 924686161, videos 1420763163:
   jayadeva-ashtapadi; traditional-songs (slug kept, now titled "Lalitha Sangeetham" so saved data carries over);
   annamayya-songs (3 songs); harathi-songs (2 songs).
-- Shared scripts are at `?v=7` in index.html and player.html. Bump when collections.js or live_data.js changes.
+- Shared scripts are at `?v=8` in index.html and player.html. Bump when collections.js or live_data.js changes.
 - `sh src/check.sh` passes (0 failures).
 
 ## Open items
+- Song dropdown follows the language: optional `title_te`, `writer_te` (and `title_dev`, `writer_dev`) columns on each Songs tab. Not yet added to any Sheet; blank cells show English. Not yet pushed or phone-checked.
 - User to check on a phone: do six speed buttons fit on one row? If not, make them a dropdown.
 - Telugu names are my guesses (లలిత సంగీతం, అన్నమయ్య కీర్తనలు, హారతి పాటలు). User wrote "Hangala Harathi"; Sheet title is "Harathi songs", so title is "Harathi Songs".
 - Harathi Sheet writer column says "Mangala harati" (a song type, not a person); user may want to change it.

@@ -258,8 +258,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=7"></script>
-<script src="collections.js?v=7"></script>
+<script src="live_data.js?v=8"></script>
+<script src="collections.js?v=8"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 const BAKED_TIMINGS = {};
@@ -300,11 +300,7 @@ function parseYouTube(url) {
 /* ---------- songs: built-in + user-added ---------- */
 function customSongs() { return store.get("gg-custom-songs", []); }
 function allSongs() {
-  const built = (DATA ? DATA.songs : []).map((s) => ({ ...s, key: `gg${s.no}`,
-    label: `${s.writer ? s.writer + " - " : ""}${s.title}${s.lines.length ? "" : "  (lyrics missing)"}` }))
-    // sort by writer (songs with no writer last), then title, then original number
-    .sort((a, b) => (!a.writer - !b.writer) || (a.writer || "").localeCompare(b.writer || "") ||
-                    a.title.localeCompare(b.title) || a.no - b.no);
+  const built = (DATA ? DATA.songs : []).map((s) => ({ ...s, key: `gg${s.no}` }));  // labelled and sorted by renderSongOptions
   const mine = customSongs().map((s) => ({ ...s, label: `★ ${s.title}` }));
   return [...built, ...mine];
 }
@@ -395,8 +391,16 @@ function nextLineId() {
 /* ---------- rendering ---------- */
 function renderSelectors() {
   S.songs = allSongs();
-  $("songSel").innerHTML = S.songs.map((s) => `<option value="${s.key}">${escapeHtml(s.label)}</option>`).join("");
-  $("songSel").value = S.song ? S.song.key : S.songs[0].key;
+  renderSongOptions();
+}
+function renderSongOptions() {  // built-in songs in the language on screen, then your own songs as you named them
+  const built = LiveData.songList(S.songs.filter((s) => !s.custom), prefs.script);
+  S.songs = built.map((x) => x.song).concat(S.songs.filter((s) => s.custom));  // keep the dropdown's order
+  const labels = new Map(built.map((x) => [x.song, x.label]));
+  const all = S.songs.map((s) => ({ key: s.key, label: labels.get(s) || s.label }));
+  $("songSel").innerHTML = all.map((s) => `<option value="${s.key}">${escapeHtml(s.label)}</option>`).join("");
+  $("songSel").className = scriptClass(prefs.script);
+  if (all.length) $("songSel").value = S.song ? S.song.key : all[0].key;
 }
 function renderSources() {
   const opts = S.song.sources.map((s, i) => `<option value="${i}">${escapeHtml(s.label)}${s.start ? " @ " + fmt(s.start).slice(0, 5) : ""}</option>`);
@@ -694,6 +698,7 @@ $("addSongBtn2").onclick = () => { document.body.classList.remove("tools-open");
 function syncPrefButtons() {
   if (typeof applyCollection === "function" && typeof CFG !== "undefined") applyCollection();
   [...$("scriptSeg").children].forEach((b) => b.classList.toggle("on", b.dataset.script === prefs.script)); $("scriptSel").value = prefs.script;
+  if (S.songs) renderSongOptions();
   $("splitBtn").classList.toggle("on", prefs.split); $("translitBtn").classList.toggle("on", prefs.translit);
   $("slokaBtn").classList.toggle("on", prefs.slokas); $("meaningBtn").classList.toggle("on", prefs.meanings === true);
   [...$("rateSeg").children].forEach((b) => b.classList.toggle("on", +b.dataset.rate === prefs.rate));
