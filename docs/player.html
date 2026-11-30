@@ -259,8 +259,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=10"></script>
-<script src="collections.js?v=10"></script>
+<script src="live_data.js?v=11"></script>
+<script src="collections.js?v=11"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 const BAKED_TIMINGS = {};
@@ -423,7 +423,7 @@ function renderLyrics() {
   const meanHtml = (x) => { const pm = LiveData.pickMeaning(x.m, prefs.script);  // only the language chosen in the dropdown
     const open = prefs.meanings === true || S.openMeans.has(x.id);
     return pm ? `<div class="mean" id="mean-${x.id}"${open ? "" : " hidden"}><div class="${pm.lang}">${escapeHtml(pm.text)}</div></div>` : ""; };
-  if (!S.lines.length) html = `<p class="hint" style="padding:10px">The spreadsheet has no lyrics for this ashtapadi yet. Use <b>+ Your own song</b> to paste them, or add them to the sheet.</p>`;
+  if (!S.lines.length) html = `<p class="hint" style="padding:10px">The spreadsheet has no lyrics for this song yet. Use <b>+ Your own song</b> to paste them, or add them to the sheet.</p>`;
   S.lines.forEach((l) => {
     const key = l.kind + "|" + l.v;
     if (key !== lastKey || l.mean) { if (pend) html += meanHtml(pend); pend = null; lastKey = key; }  // a verse's meaning goes after its last line
