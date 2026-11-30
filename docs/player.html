@@ -130,7 +130,7 @@
 </style>
 </head>
 <body>
-<div id="colBar" class="phone-only"><b><span class="te" id="colNative3"></span><span id="colTitle3"></span></b><span class="grow"></span><button class="colmenu" title="Switch to another collection">⇄ Collections</button></div>
+<div id="colBar" class="phone-only"><b><span class="te" id="colNative3"></span><span id="colTitle3"></span></b><span class="grow"></span><button id="refreshBtn" title="Reload the page and read the latest lyrics from the Sheet">↻ Refresh</button><button class="colmenu" title="Switch to another collection">⇄ Collections</button></div>
 <header>
   <h1><span class="te" id="colNative" style="color:inherit"></span><span id="colTitle"></span><span> · Sing Along</span></h1>
   <button class="colmenu" id="colBtn" title="Switch to another collection">⇄ Collections</button>
@@ -564,6 +564,7 @@ $("splitBtn").onclick = () => { prefs.split = !prefs.split; savePrefs(); syncPre
 $("translitBtn").onclick = () => { prefs.translit = !prefs.translit; savePrefs(); syncPrefButtons(); renderLyrics(); S.curIdx = -3; };
 $("slokaBtn").onclick = () => { prefs.slokas = !prefs.slokas; savePrefs(); syncPrefButtons(); buildLines(); renderLyrics(); };
 $("meaningBtn").onclick = () => { prefs.meanings = !prefs.meanings; savePrefs(); syncPrefButtons(); renderLyrics(); S.curIdx = -3; };
+$("refreshBtn").onclick = () => location.reload();  // phones have no pull-to-refresh here: only the lyrics box scrolls
 $("toolsBtn").onclick = () => document.body.classList.toggle("tools-open");
 $("smallerBtn").onclick =() => { prefs.size = Math.max(0.7, +(prefs.size - 0.1).toFixed(2)); savePrefs(); syncPrefButtons(); };
 $("biggerBtn").onclick = () => { prefs.size = Math.min(1.8, +(prefs.size + 0.1).toFixed(2)); savePrefs(); syncPrefButtons(); };
@@ -731,7 +732,7 @@ async function fetchTab(id, name) {
   const url = fx ? `${fx}/${name}.csv` : `https://docs.google.com/spreadsheets/d/e/${id}/pub?gid=${gid}&single=true&output=csv`;
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 10000);
   try {
-    const r = await fetch(url, { signal: ctl.signal });
+    const r = await fetch(url, { signal: ctl.signal, cache: "no-store" });  // always ask for the latest Sheet
     if (!r.ok) { if (optional && r.status >= 400 && r.status < 500) return ""; throw new Error(`The ${name} tab came back with HTTP ${r.status}. Check the Sheet is still published to the web.`); }
     return await r.text();
   } catch (e) {
