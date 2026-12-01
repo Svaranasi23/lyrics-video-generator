@@ -20,7 +20,7 @@ Four tabs, described on the Sheet's own **Read me** tab:
 | Tab | One row is… |
 |---|---|
 | Songs | a song (number, title, raga) |
-| Verses | a verse of a song (its kind: gitam or sloka). Optional: the page can build verses from Lines alone |
+| Verses | a verse of a song (its kind: gitam or sloka; a sloka opens a gitam, and a song of slokas only shows them as its lyrics). Optional: the page can build verses from Lines alone |
 | Lines | one line of lyrics, in each script; optional `meaning_te` / `meaning_en` on the verse's first line |
 | Videos | one recording of a song, with optional start and end seconds |
 

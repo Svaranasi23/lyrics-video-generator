@@ -32,6 +32,13 @@ const [s1, s2] = d.songs;
 check("lines ordered by line_no", () => assert.deepStrictEqual(s1.lines.slice(0, 2).map((l) => l.te), ["t1", "t2"]));
 check("sloka separate, blank-Telugu row ignored", () => { assert.deepStrictEqual(s1.slokas.map((l) => l.te), ["ts"]); assert.strictEqual(s1.lines.length, 3); });
 check("verse labels", () => { assert.strictEqual(s1.lines[0].v, 1); assert.strictEqual(s1.slokas[0].v, "Sarga 1.1"); });
+check("a song of slokas only shows them as its lyrics, numbered plainly", () => {
+  const [a, b] = buildData({ ...T, verses: T.verses + "2,G1,sloka,,\n2,G2,sloka,,\n",
+    lines: T.lines + "2,G1,1,,one,,\n2,G2,1,,two,,\n" }, "Test").songs;
+  assert.deepStrictEqual(b.lines.map((l) => [l.te, l.v]), [["one", 1], ["two", 2]]);
+  assert.deepStrictEqual(b.slokas, []);
+  assert.deepStrictEqual(a.slokas.map((l) => l.v), ["Sarga 1.1"]);  // a song with a gitam keeps its opening slokas
+});
 check("meaning on first line only; blank and '-' publish nothing", () => {
   assert.deepStrictEqual(s1.lines[0].mean, { te: "అర్థం", en: "meaning one" });
   assert.ok(!("mean" in s1.lines[1]) && !("mean" in s1.lines[2]) && !("mean" in s1.slokas[0]));

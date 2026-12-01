@@ -108,13 +108,16 @@
       for (const k of ["te", "en"]) { const m = cell(r["meaning_" + k]); if (m && !info.mean[k]) info.mean[k] = m; }
       if (line.te) info.lines.push({ order, line });  // Telugu is required; a row without it is ignored
     }
+    // Slokas normally open a gitam and are shown only on request. In a song made of slokas alone (a stotra) they ARE the song.
+    const hasGitam = new Set([...verses.values()].filter((i) => i.kind !== "sloka" && i.lines.length).map((i) => i.no));
     for (const info of verses.values()) {
+      const kind = info.kind === "sloka" && !hasGitam.has(info.no) ? "gitam" : info.kind;
       const ls = info.lines.map((x, i) => ({ ...x, i })).sort((a, b) => a.order - b.order || a.i - b.i).map((x) => x.line);
       ls.forEach((l, i) => {
-        l.v = info.label !== undefined ? info.label : verseLabel(info.verse, info.kind);
+        l.v = info.label !== undefined ? info.label : verseLabel(info.verse, kind);
         if (i === 0 && Object.keys(info.mean).length) l.mean = info.mean;
       });
-      songs.get(info.no)[info.kind === "sloka" ? "slokas" : "lines"].push(...ls);
+      songs.get(info.no)[kind === "sloka" ? "slokas" : "lines"].push(...ls);
     }
     for (const r of rowsOf(tabs.videos)) {
       const no = toInt(r.song_no, `Videos row ${r._row} song_no`);
