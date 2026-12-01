@@ -147,4 +147,14 @@ check("song list: Telugu names, sorted in Telugu; a blank one stays in English",
   assert.deepStrictEqual(labelsOf("te"), ["Gamma", "క", "హ"].sort((a, b) => a.localeCompare(b, "te"))));
 check("song list: no Devanagari column -> same as English", () => assert.deepStrictEqual(labelsOf("dev"), labelsOf("en")));
 
+const numbered = (titles, tes) => songList(buildData({ verses: "", videos: "", lines: "",
+  songs: "song_no,title,title_te\n" + titles.map((t, i) => `${i + 1},${t},${tes ? tes[i] : ""}`).join("\n") + "\n" }, "T").songs, tes ? "te" : "en").map((x) => x.label);
+check("song list: numbered names sort by number (2 before 11), not as text", () =>
+  assert.deepStrictEqual(numbered(["10. Ten", "2. Two", "1. One", "11. Eleven", "Alpha", "3. Three"]),
+    ["1. One", "2. Two", "3. Three", "10. Ten", "11. Eleven", "Alpha"]));
+check("song list: numbers in Telugu names sort by number too", () =>
+  assert.deepStrictEqual(numbered(["a", "b", "c"], ["12. క", "2. ఖ", "1. గ"]), ["1. గ", "2. ఖ", "12. క"]));
+check("song list: numbers inside a name (Song 2, Song 10) sort by value", () =>
+  assert.deepStrictEqual(numbered(["Song 10", "Song 2", "Song 1"]), ["Song 1", "Song 2", "Song 10"]));
+
 process.exit(fails ? 1 : 0);

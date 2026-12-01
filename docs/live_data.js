@@ -155,12 +155,13 @@
   }
 
   /** The song dropdown in the chosen script: the song name only, sorted by name, then number.
+      Numbers inside a name count by value (2 before 11), and a name that starts with a number comes before names that start with letters.
       A blank Telugu or Devanagari name falls back to the Sheet's title. */
   function songList(songs, script) {
     const name = (s) => (s.names && s.names["title_" + script]) || s.title || "";
     const locale = script === "te" ? "te" : script === "dev" ? "hi" : "en";
     return songs.map((s) => ({ song: s, label: name(s) }))
-      .sort((a, b) => a.label.localeCompare(b.label, locale) || a.song.no - b.song.no);
+      .sort((a, b) => a.label.localeCompare(b.label, locale, { numeric: true }) || a.song.no - b.song.no);
   }
 
   /** Which scripts have any text, so the page can hide the ones a collection doesn't have. */
