@@ -25,11 +25,12 @@
   .card .native { font-family:"Noto Serif Telugu", serif; font-size:26px; font-weight:600; line-height:1.4; }
   .card .title { font-size:16px; margin-top:2px; } .card .blurb { color:var(--muted); font-size:14px; margin-top:8px; line-height:1.5; }
   .card .badge { display:inline-block; margin-top:12px; font-size:12px; color:var(--accent); border:1px solid var(--accent); border-radius:20px; padding:2px 10px; }
+  .fine { margin:28px 0 0; text-align:center; color:var(--muted); font-size:13px; line-height:1.7; }
 </style>
 </head>
 <body>
-<script src="collections.js?v=15"></script>
-<script src="live_data.js?v=15"></script>
+<script src="collections.js?v=16"></script>
+<script src="live_data.js?v=16"></script>
 <script>
 const cols = window.COLLECTIONS || [];
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -49,6 +50,7 @@ if (!new URLSearchParams(location.search).has("home")) {
   <div id="cont"></div>
   <h2 id="hd">Collections</h2>
   <div class="grid" id="list"></div>
+  <p class="fine">Most verse meanings are AI-generated and may contain errors.<br><span style="font-family:'Noto Serif Telugu', serif">చాలా అర్థాలు AI ద్వారా రూపొందించబడ్డాయి; తప్పులు ఉండవచ్చు.</span></p>
 </main>
 <script>
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
