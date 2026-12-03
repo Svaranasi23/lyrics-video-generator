@@ -10,13 +10,13 @@
 <style>
   :root {
     --bg: #faf6ee; --panel: #ffffff; --ink: #2b2118; --muted: #8a7c6c; --line: #e9e0d0;
-    --accent: #b5541b; --accent-soft: #f6e3d3; --now: #fff3e4; --rec: #c62828;
+    --accent: #b5541b; --accent-soft: #f6e3d3;
     --serif-te: "Noto Serif Telugu", serif; --serif-dev: "Noto Serif Devanagari", serif;
     --sans: "Noto Sans", system-ui, sans-serif; --size: 1;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg:#17130f; --panel:#211b15; --ink:#f1e8da; --muted:#a39380; --line:#3a3027;
-            --accent:#e08a4f; --accent-soft:#3b2a1d; --now:#2e2318; }
+            --accent:#e08a4f; --accent-soft:#3b2a1d; }
   }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:15px; }
@@ -49,7 +49,7 @@
   @media (max-width: 860px) {
     body { height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
     header { position:static; flex-wrap:nowrap; padding:8px 10px; gap:8px; }
-    header h1, #addSongBtn, header .seg, header .grow { display:none; }
+    header h1, #addSongBtn, header .grow { display:none; }
     header select { flex:1; min-width:0; }
     .phone-only { display:inline-block; }
     #phoneBar { display:flex; align-items:center; gap:8px; }
@@ -62,13 +62,12 @@
     main { flex:1; min-height:0; display:flex; flex-direction:column; gap:0; padding:0; }
     .left { display:block; flex:none; }
     .video { border-radius:0; }
-    .now, #noTiming { display:none !important; }
     .tools { display:none; }
-    body.tools-open .tools, body.syncing .tools { display:block; position:fixed; left:0; right:0; bottom:0; max-height:60dvh; overflow:auto;
+    body.tools-open .tools { display:block; position:fixed; left:0; right:0; bottom:0; max-height:60dvh; overflow:auto;
       background:var(--bg); padding:10px; border-top:1px solid var(--line); z-index:10; box-shadow:0 -6px 20px rgba(0,0,0,.18); }
     .tools > * { margin-bottom:10px; }
     body.tools-open #toolsShade { display:block; position:fixed; inset:0; z-index:9; }  /* a tap outside the panel closes it, without also hitting what's underneath */
-    body.tools-open:not(.syncing) #toolsDone { display:block; position:sticky; bottom:0; width:100%; margin:0; }
+    body.tools-open #toolsDone { display:block; position:sticky; bottom:0; width:100%; margin:0; }
     .lyrics { flex:1; min-height:0; max-height:none; border-radius:0; border-width:1px 0 0; padding:4px; }
     .ln { grid-template-columns:40px 1fr; gap:6px; padding:8px 4px; }
     .mean { margin-left:50px; }
@@ -76,36 +75,20 @@
   .video { position:relative; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; }
   .video > div, .video iframe { position:absolute; inset:0; width:100%; height:100%; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
-  .now { text-align:center; min-height:150px; display:flex; flex-direction:column; justify-content:center; gap:6px; }
-  .now .main { font-size:calc(26px * var(--size)); line-height:1.5; font-weight:600; }
-  .now .sub { font-size:calc(16px * var(--size)); color:var(--muted); line-height:1.5; }
-  .now .next { font-size:calc(15px * var(--size)); color:var(--muted); opacity:.75; margin-top:6px; }
-  .now .idle { color:var(--muted); font-size:15px; }
   .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
   .seg { display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; }
   .seg button { border:0; border-radius:0; border-right:1px solid var(--line); }
   .seg button:last-child { border-right:0; }
   .label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin-right:2px; }
-  .sync-bar { display:none; gap:8px; flex-wrap:wrap; align-items:center; }
-  body.syncing .sync-bar { display:flex; }
-  body.syncing .play-only { display:none; }
-  .bigbtn { font-size:17px; padding:12px 18px; }
-  .rec-dot { width:10px; height:10px; border-radius:50%; background:var(--rec); display:inline-block; margin-right:6px; animation:pulse 1.2s infinite; }
-  @keyframes pulse { 50% { opacity:.3; } }
   .hint { color:var(--muted); font-size:13px; line-height:1.5; }
   .banner { background:var(--accent-soft); border:1px solid var(--accent); color:var(--ink); border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.5; }
   .lyrics { max-height:calc(100vh - 110px); overflow:auto; padding:6px; scroll-behavior:smooth; }
   @media (max-width: 860px) { .lyrics { max-height:none; } }
-  .ln { display:grid; grid-template-columns:44px 1fr; gap:8px; padding:9px 10px; border-radius:10px; cursor:pointer; border:1px solid transparent; }
-  .ln:hover { border-color:var(--line); }
+  .ln { display:grid; grid-template-columns:44px 1fr; gap:8px; padding:9px 10px; border-radius:10px; border:1px solid transparent; }
   .ln .v { font-size:11px; color:var(--muted); padding-top:6px; text-align:right; }
   .ln .t { font-size:calc(19px * var(--size)); line-height:1.55; white-space:pre-line; }  /* lines break where Enter was pressed in the Sheet */
   .ln .s { font-size:calc(13.5px * var(--size)); color:var(--muted); line-height:1.5; white-space:pre-line; }
   .ln.sloka .t { font-style:italic; }
-  .ln.past .t { opacity:.55; }
-  .ln.cur { background:var(--now); border-color:var(--accent); }
-  .ln.cur .t { color:var(--accent); font-weight:600; }
-  .ln .marks { font-size:11px; color:var(--accent); margin-top:2px; }
   .sep { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; padding:12px 10px 4px; }
   .te { font-family:var(--serif-te); } .dev { font-family:var(--serif-dev); } .en { font-family:var(--sans); }
   dialog { border:1px solid var(--line); border-radius:14px; background:var(--panel); color:var(--ink); width:min(640px, 94vw); padding:18px; }
@@ -117,10 +100,8 @@
   dialog .row { margin-top:10px; justify-content:flex-end; }
   .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:9px 16px; border-radius:20px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:20; }
   .toast.show { opacity:.95; }
-  kbd { font-family:var(--sans); font-size:12px; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 5px; background:var(--bg); }
   a { color:var(--accent); }
-  /* timing is switched off: the sheet has no timings, the page just shows the words */
-  header .seg, #noTiming, #now, #syncBar, #loopBtn, #prevBtn, #nextBtn, #practiceLbl, #timingRow, #earlyBtn, #lateBtn, #offsetLbl, #saveRow, #saveHint, #scriptRow, #scriptSeg { display:none !important; }
+  #scriptRow, #scriptSeg { display:none; }  /* the language dropdown at the top does this */
   .info { padding:0 4px; margin-top:2px; border:0; background:none; color:var(--accent); cursor:pointer; font-size:14px; }
   #sheetRow { display:none; }
   /* Lyrics only: the video (and its audio) is switched off entirely */
@@ -147,10 +128,6 @@
   <select id="scriptSel" aria-label="Language"><option value="te">తెలుగు</option><option value="dev">देवनागरी</option><option value="en">English</option></select>
   <button id="addSongBtn" title="Add any song with your own lyrics">+ Your own song</button>
   <span class="grow"></span>
-  <div class="seg" role="group" aria-label="Mode">
-    <button id="modePlay" class="on">Sing along</button>
-    <button id="modeSync">Set timing</button>
-  </div>
   <button id="toolsBtn" class="phone-only" aria-label="Settings" title="Settings">⚙</button>
 </header>
 
@@ -163,28 +140,11 @@
       This page was opened as a local file, which YouTube refuses to play. Open it through a web address instead (see the README).
     </div>
     <div id="videoMsg" class="banner" hidden></div>
-    <div id="noTiming" class="banner" hidden></div>
-
-    <div class="card now" id="now"></div>
-
     <div class="tools" id="tools">
     <div class="card phone-only" id="phoneBar"><b><span class="te" id="colNative2"></span><span id="colTitle2"></span> · Sing Along</b><span class="grow"></span><button id="addSongBtn2">+ Your own song</button><button id="lyricsOnlyBtn2" title="Hide the video and audio and show only the lyrics">Lyrics only</button></div>
-    <div class="card sync-bar" id="syncBar">
-      <span><span class="rec-dot"></span><b>Setting timing</b></span>
-      <button class="primary bigbtn" id="markBtn">Next line <kbd>Space</kbd></button>
-      <button id="breakBtn">Music break <kbd>B</kbd></button>
-      <button id="undoBtn">Undo <kbd>⌫</kbd></button>
-      <button id="restartBtn">Start over</button>
-      <span class="hint" style="flex-basis:100%">Play the song and tap <b>Next line</b> the moment each line begins. When the singer repeats an earlier line, <b>click that line</b> in the list instead. Marking a line overwrites any later timing, so you can redo from any point.</span>
-    </div>
-
     <div class="card play-only">
       <div class="row">
-        <span class="label" id="practiceLbl">Practice</span>
-        <button id="loopBtn" title="Repeat the current line">Loop line</button>
-        <button id="prevBtn" title="Jump to the previous line">◀ Line</button>
-        <button id="nextBtn" title="Jump to the next line">Line ▶</button>
-        <span class="label" style="margin-left:6px">Speed</span>
+        <span class="label">Speed</span>
         <div class="seg" id="rateSeg">
           <button data-rate="0.25">0.25×</button><button data-rate="0.5">0.5×</button><button data-rate="0.75">0.75×</button><button data-rate="1" class="on">1×</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button>
         </div>
@@ -207,19 +167,7 @@
       <div class="row" style="margin-top:10px" id="textRow">
         <span class="label">Text</span>
         <button id="smallerBtn">A−</button><button id="biggerBtn">A+</button>
-        <span id="timingRow"><span class="label" style="margin-left:6px">Timing</span></span>
-        <button id="earlyBtn" title="Show lines a quarter-second earlier">−¼s</button>
-        <button id="lateBtn" title="Show lines a quarter-second later">+¼s</button>
-        <span id="offsetLbl" class="hint"></span>
       </div>
-      <div class="row" style="margin-top:10px" id="saveRow">
-        <span class="label">Save</span>
-        <button id="copyBtn" title="Copy this rendition's timing so it can be saved or shared">Copy timing</button>
-        <button id="importBtn">Paste timing</button>
-        <button id="lrcBtn" title="Download a synced-lyrics (.lrc) file">Download .lrc</button>
-        <button id="clearBtn">Clear timing</button>
-      </div>
-      <p class="hint" id="saveHint" style="margin:10px 0 0">Timing is saved in this browser automatically. Use <b>Copy timing</b> to keep a backup or move it to another device.</p>
       <div class="row" style="margin-top:10px" id="sheetRow">
         <span class="label">Sheet</span>
         <button id="copyVideosBtn2" title="Copy the recordings you added on this device, ready to paste into the Videos tab of your Sheet">Copy added videos</button>
@@ -232,13 +180,6 @@
 
   <section class="card lyrics" id="lyrics" aria-label="Lyrics"></section>
 </main>
-
-<dialog id="importDlg">
-  <h2>Paste timing</h2>
-  <p class="hint">Paste the text you copied with <b>Copy timing</b>. It replaces the timing for the song and rendition it was copied from.</p>
-  <textarea id="importText" spellcheck="false"></textarea>
-  <div class="row"><button id="importCancel">Cancel</button><button class="primary" id="importOk">Use this timing</button></div>
-</dialog>
 
 <dialog id="colDlg">
   <h2 tabindex="-1" autofocus>Collections</h2>  <!-- takes the opening focus, so the first collection does not look selected -->
@@ -270,7 +211,6 @@
 <script src="collections.js?v=19"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
-const BAKED_TIMINGS = {};
 
 /* ---------- storage (browser-local; may be unavailable) ---------- */
 /* Which collection this page is showing (?c=slug; the first one if missing). Saved data is kept apart per collection,
@@ -315,24 +255,15 @@ function allSongs() {
 
 /* ---------- state ---------- */
 const prefs = store.get("gg-prefs-v2", { script: "te", split: false, translit: false, slokas: false, meanings: false, size: 1, rate: 1 });
-const S = { songs: [], song: null, src: null, lines: [], timing: { events: [], offset: 0 },
-            mode: "play", loop: false, curIdx: -1, player: null, ready: false };
+const S = { songs: [], song: null, src: null, lines: [], player: null, ready: false };
 let userScript = prefs.script;  // the choice to remember, even when a collection has no text in that script
 function savePrefs() { store.set("gg-prefs-v2", { ...prefs, script: userScript }); }
 
-function timingKey() { return S.song && S.src ? `gg-sync:${S.song.key}:${S.src.id}:${S.src.start || 0}` : null; }
-function loadTiming() {
-  const k = timingKey(); const baked = BAKED_TIMINGS[k && k.slice(8)];
-  S.timing = store.get(k, null) || (baked ? JSON.parse(JSON.stringify(baked)) : { events: [], offset: 0 });
-  S.timing.events.sort((a, b) => a[0] - b[0]);
-}
-function saveTiming() { if (!store.set(timingKey(), S.timing)) toast("Couldn't save in this browser — use Copy timing"); }
-
-/* Visible lines get stable ids: s0.. for slokas, g0.. for the song itself */
+/* The lines on screen: opening slokas (when asked for), then the song */
 function buildLines() {
   const s = S.song, out = [];
-  if (prefs.slokas && s.slokas && s.slokas.length) s.slokas.forEach((l, i) => out.push({ ...l, id: `s${i}`, kind: "sloka" }));
-  s.lines.forEach((l, i) => out.push({ ...l, id: `g${i}`, kind: l.kind || "gitam" }));
+  if (prefs.slokas && s.slokas && s.slokas.length) s.slokas.forEach((l) => out.push({ ...l, kind: "sloka" }));
+  s.lines.forEach((l) => out.push({ ...l, kind: l.kind || "gitam" }));
   S.lines = out;
 }
 function textOf(l, which) {
@@ -375,27 +306,6 @@ class YouTubePlayer {
   setRate(r) { this.p && this.p.setPlaybackRate && this.p.setPlaybackRate(r); }
 }
 
-/* ---------- timing logic ---------- */
-function eventsVisible() { const ids = new Set(S.lines.map((l) => l.id)); ids.add("_");
-  return S.timing.events.filter((e) => ids.has(e[1])); }
-function activeEventIndex(t) {
-  const ev = eventsVisible(), off = S.timing.offset || 0; let lo = 0, hi = ev.length - 1, ans = -1;
-  while (lo <= hi) { const m = (lo + hi) >> 1; if (ev[m][0] + off <= t) { ans = m; lo = m + 1; } else hi = m - 1; }
-  return { ev, i: ans };
-}
-function mark(id, t) {
-  // overwrite anything at or after this moment, then record
-  S.timing.events = S.timing.events.filter((e) => e[0] < t - 0.05);
-  S.timing.events.push([+t.toFixed(2), id]);
-  saveTiming();
-}
-function nextLineId() {
-  const ev = S.timing.events.filter((e) => e[1] !== "_");
-  if (!ev.length) return S.lines.length ? S.lines[0].id : null;
-  const last = ev[ev.length - 1][1]; const pos = S.lines.findIndex((l) => l.id === last);
-  return pos >= 0 && pos + 1 < S.lines.length ? S.lines[pos + 1].id : null;
-}
-
 /* ---------- rendering ---------- */
 function renderSelectors() {
   S.songs = allSongs();
@@ -421,8 +331,6 @@ function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&am
 function scriptClass(w) { return w === "dev" ? "dev" : w === "en" ? "en" : "te"; }
 
 function renderLyrics() {
-  const marksById = {};
-  S.timing.events.forEach((e) => { (marksById[e[1]] = marksById[e[1]] || []).push(e[0]); });
   const sub = prefs.translit && prefs.script !== "en" ? "en" : null;
   let html = "", lastKind = null, lastV = null, pend = null, lastKey = null, mi = 0;
   const hasMeanings = S.lines.some((l) => l.mean); S.openMeans = S.openMeans || new Set();
@@ -438,64 +346,18 @@ function renderLyrics() {
     if (l.kind !== lastKind) { const head = l.kind === "sloka" ? "Opening slokas" : l.kind === "section" ? "" : CFG.part; if (head) html += `<div class="sep">${head}</div>`; lastKind = l.kind; }
     const showV = l.v !== lastV; lastV = l.v;
     const vtxt = !showV ? "" : escapeHtml(LiveData.verseLabel(l.v, prefs.script));
-    const m = S.mode === "sync" && marksById[l.id] ? `<div class="marks">⏱ ${marksById[l.id].map((t) => fmt(t).slice(0, 5)).join("  ")}</div>` : "";
-    html += `<div class="ln ${l.kind}" data-id="${l.id}"><div class="v">${vtxt}${l.mean ? `<br><button class="info" data-mid="${mi}" title="Meaning" aria-label="Meaning">ⓘ</button>` : ""}</div><div>
+    html += `<div class="ln ${l.kind}"><div class="v">${vtxt}${l.mean ? `<br><button class="info" data-mid="${mi}" title="Meaning" aria-label="Meaning">ⓘ</button>` : ""}</div><div>
       <div class="t ${scriptClass(prefs.script)}">${escapeHtml(textOf(l, prefs.script))}</div>
-      ${sub ? `<div class="s ${scriptClass(sub)}">${escapeHtml(textOf(l, sub))}</div>` : ""}${m}</div></div>`;
+      ${sub ? `<div class="s ${scriptClass(sub)}">${escapeHtml(textOf(l, sub))}</div>` : ""}</div></div>`;
   });
   if (pend) html += meanHtml(pend);
   if (hasMeanings) html += meaningNote(S.song.meanSrc, prefs.script === "te");  // only for songs that have meanings
   $("lyrics").innerHTML = html;
-  S.curIdx = -2; // force highlight refresh
-  const has = S.timing.events.length > 0;
-  $("noTiming").hidden = has || S.mode === "sync" || !S.lines.length;
-  $("noTiming").innerHTML = `No timing yet for this rendition. Choose <b>Set timing</b>, press play, and tap <kbd>Space</kbd> as each line begins — you only do this once per rendition.`;
-  $("offsetLbl").textContent = S.timing.offset ? `${S.timing.offset > 0 ? "+" : ""}${S.timing.offset.toFixed(2)}s` : "";
-}
-
-function renderNow(lineId) {
-  const el = $("now");
-  const l = S.lines.find((x) => x.id === lineId);
-  if (!l) {
-    const msg = S.mode === "sync" ? (nextLineId() ? "Press play, then tap <b>Next line</b> as the first line begins." : "All lines marked.")
-      : lineId === "_" ? "♪" : S.timing.events.length ? "♪" : "Press play to listen.";
-    el.innerHTML = `<div class="idle">${msg}</div>` + upcoming(); return;
-  }
-  const sub = prefs.translit && prefs.script !== "en" ? "en" : prefs.script === "en" ? "te" : null;
-  el.innerHTML = `<div class="main ${scriptClass(prefs.script)}">${escapeHtml(textOf(l, prefs.script))}</div>
-    ${sub ? `<div class="sub ${scriptClass(sub)}">${escapeHtml(textOf(l, sub))}</div>` : ""}` + upcoming();
-}
-function upcoming() {
-  if (S.mode !== "sync") return "";
-  const id = nextLineId(); const l = S.lines.find((x) => x.id === id);
-  return l ? `<div class="next">Next: <span class="${scriptClass(prefs.script)}">${escapeHtml(textOf(l, prefs.script))}</span></div>` : "";
-}
-
-function highlight(lineId) {
-  document.querySelectorAll(".ln.cur").forEach((n) => n.classList.remove("cur"));
-  const pos = S.lines.findIndex((l) => l.id === lineId);
-  document.querySelectorAll(".ln").forEach((n, i) => n.classList.toggle("past", pos >= 0 && i < pos));
-  const node = document.querySelector(`.ln[data-id="${lineId}"]`);
-  if (node) { node.classList.add("cur");
-    const box = $("lyrics"); const r = node.getBoundingClientRect(), b = box.getBoundingClientRect();
-    if (box.scrollHeight > box.clientHeight + 4) { if (r.top < b.top + 40 || r.bottom > b.bottom - 80) box.scrollTop += r.top - b.top - b.height * 0.35; }
-    else if (r.top < 70 || r.bottom > innerHeight - 60) node.scrollIntoView({ block: "center" });
-  }
 }
 
 /* ---------- main loop ---------- */
-function tick() {
-  if (S.player && S.song) {
-    const t = S.player.time();
-    // stay inside this song's chapter of a compilation
-    if (S.src && S.src.end && t >= S.src.end - 0.2 && S.player.isPlaying()) { S.player.pause(); S.player.seek(S.src.end - 0.25); }
-    const { ev, i } = activeEventIndex(t);
-    const id = i >= 0 ? ev[i][1] : null;
-    if (S.loop && S.mode === "play" && i >= 0 && i + 1 < ev.length && t >= ev[i + 1][0] + (S.timing.offset || 0) - 0.05) {
-      S.player.seek(ev[i][0] + (S.timing.offset || 0)); }
-    const key = `${i}|${id}|${S.mode}`;
-    if (key !== S.curIdx) { S.curIdx = key; highlight(id); renderNow(id); }
-  }
+function tick() {  // stay inside this song's chapter of a longer video
+  if (S.player && S.src && S.src.end && S.player.isPlaying() && S.player.time() >= S.src.end - 0.2) { S.player.pause(); S.player.seek(S.src.end - 0.25); }
   requestAnimationFrame(tick);
 }
 
@@ -506,38 +368,15 @@ function selectSong(key, srcIndex) {
   applyAvailableScripts(); syncPrefButtons();  // each song can have different scripts
   S.src = S.song.sources[srcIndex != null ? srcIndex : store.get(`gg-src:${S.song.key}`, 0)] || S.song.sources[0] || null;
   $("songSel").value = S.song.key; renderSources();
-  buildLines(); loadTiming(); S.loop = false; $("loopBtn").classList.remove("on");
+  buildLines();
   $("videoMsg").hidden = true;
   if (S.src && S.player) S.player.load(S.src.id, S.src.start || 0);
-  renderLyrics(); renderNow(null);
+  renderLyrics();
   store.set("gg-last-song", { key: S.song.key, label: S.song.title });
   try { history.replaceState(null, "", `#${S.song.key}`); } catch {}
 }
 
 /* ---------- UI wiring ---------- */
-function setMode(m) {
-  S.mode = m; document.body.classList.toggle("syncing", m === "sync");
-  $("modePlay").classList.toggle("on", m === "play"); $("modeSync").classList.toggle("on", m === "sync");
-  if (m === "sync") { S.loop = false; $("loopBtn").classList.remove("on"); }
-  renderLyrics();
-}
-function doMark(id) {
-  if (!id) { toast("That was the last line"); return; }
-  if (!S.player.isPlaying()) { toast("Press play on the video first"); return; }
-  mark(id, S.player.time()); renderLyrics();
-}
-function seekToLine(id) {
-  const off = S.timing.offset || 0, t = S.player.time();
-  const evs = S.timing.events.filter((e) => e[1] === id);
-  if (!evs.length) { toast("That line hasn't been timed yet"); return; }
-  const target = (evs.find((e) => e[0] + off > t + 0.3) || evs[0])[0] + off;
-  S.player.seek(Math.max(0, target - 0.15)); S.player.play();
-}
-function stepLine(dir) {
-  const { ev, i } = activeEventIndex(S.player.time()); const j = Math.min(ev.length - 1, Math.max(0, i + dir));
-  if (ev[j]) { S.player.seek(ev[j][0] + (S.timing.offset || 0)); S.player.play(); }
-}
-
 $("songSel").onchange = (e) => selectSong(e.target.value);
 $("srcSel").onchange = (e) => {
   const v = e.target.value;
@@ -545,22 +384,9 @@ $("srcSel").onchange = (e) => {
   if (v === "edit") { openSongDialog(S.song); renderSources(); return; }
   store.set(`gg-src:${S.song.key}`, +v); selectSong(S.song.key, +v);
 };
-$("modePlay").onclick = () => setMode("play");
-$("modeSync").onclick = () => setMode("sync");
-$("markBtn").onclick = () => doMark(nextLineId());
-$("breakBtn").onclick = () => doMark("_");
-$("undoBtn").onclick = () => { S.timing.events.pop(); saveTiming(); renderLyrics(); };
-$("restartBtn").onclick = () => {
-  if (S.timing.events.length && !$("restartBtn").dataset.armed) { $("restartBtn").dataset.armed = 1; $("restartBtn").textContent = "Tap again to erase";
-    setTimeout(() => { delete $("restartBtn").dataset.armed; $("restartBtn").textContent = "Start over"; }, 3000); return; }
-  delete $("restartBtn").dataset.armed; $("restartBtn").textContent = "Start over";
-  S.timing = { events: [], offset: 0 }; saveTiming(); S.player.seek(S.src ? S.src.start || 0 : 0); S.player.play(); renderLyrics();
-};
 $("lyrics").onclick = (e) => {
   const info = e.target.closest(".info");
-  if (info) { const id = +info.dataset.mid, el = $("mean-" + id); if (el) { el.hidden = !el.hidden; el.hidden ? S.openMeans.delete(id) : S.openMeans.add(id); } return; }
-  const row = e.target.closest(".ln"); if (!row) return;
-  if (S.mode === "sync") doMark(row.dataset.id); else seekToLine(row.dataset.id);
+  if (info) { const id = +info.dataset.mid, el = $("mean-" + id); if (el) { el.hidden = !el.hidden; el.hidden ? S.openMeans.delete(id) : S.openMeans.add(id); } }
 };
 // A meaning you opened closes when you tap anywhere else (not inside a meaning, and not while All meanings is on).
 document.addEventListener("click", (e) => {
@@ -569,27 +395,19 @@ document.addEventListener("click", (e) => {
   [...S.openMeans].forEach((id) => { if (id === keep) return; const el = $("mean-" + id); if (el) el.hidden = true; S.openMeans.delete(id); });
   if ($("lyrics").contains(e.target)) $("lyrics").scrollBy({ top: e.target.getBoundingClientRect().top - top, behavior: "instant" });  // what you tapped stays put
 }, true);
-$("loopBtn").onclick = () => { S.loop = !S.loop; $("loopBtn").classList.toggle("on", S.loop); };
-$("prevBtn").onclick = () => stepLine(-1);
-$("nextBtn").onclick = () => stepLine(1);
 $("rateSeg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; prefs.rate = +b.dataset.rate; savePrefs(); S.player.setRate(prefs.rate);
   [...$("rateSeg").children].forEach((x) => x.classList.toggle("on", x === b)); };
-$("scriptSel").onchange = (e) => { prefs.script = userScript = e.target.value; savePrefs(); syncPrefButtons(); renderLyrics(); S.curIdx = -3; };
-$("scriptSeg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; prefs.script = userScript = b.dataset.script; savePrefs(); syncPrefButtons(); renderLyrics(); S.curIdx = -3; };
-$("splitBtn").onclick = () => { prefs.split = !prefs.split; savePrefs(); syncPrefButtons(); renderLyrics(); S.curIdx = -3; };
-$("translitBtn").onclick = () => { prefs.translit = !prefs.translit; savePrefs(); syncPrefButtons(); renderLyrics(); S.curIdx = -3; };
+$("scriptSel").onchange = (e) => { prefs.script = userScript = e.target.value; savePrefs(); syncPrefButtons(); renderLyrics(); };
+$("scriptSeg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; prefs.script = userScript = b.dataset.script; savePrefs(); syncPrefButtons(); renderLyrics(); };
+$("splitBtn").onclick = () => { prefs.split = !prefs.split; savePrefs(); syncPrefButtons(); renderLyrics(); };
+$("translitBtn").onclick = () => { prefs.translit = !prefs.translit; savePrefs(); syncPrefButtons(); renderLyrics(); };
 $("slokaBtn").onclick = () => { prefs.slokas = !prefs.slokas; savePrefs(); syncPrefButtons(); buildLines(); renderLyrics(); };
-$("meaningBtn").onclick = () => { prefs.meanings = !prefs.meanings; savePrefs(); syncPrefButtons(); renderLyrics(); S.curIdx = -3; };
+$("meaningBtn").onclick = () => { prefs.meanings = !prefs.meanings; savePrefs(); syncPrefButtons(); renderLyrics(); };
 $("refreshBtn").onclick = () => location.reload();  // phones have no pull-to-refresh here: only the lyrics box scrolls
 $("toolsBtn").onclick = () => document.body.classList.toggle("tools-open");
 $("toolsDone").onclick = $("toolsShade").onclick = () => document.body.classList.remove("tools-open");
 $("smallerBtn").onclick =() => { prefs.size = Math.max(0.7, +(prefs.size - 0.1).toFixed(2)); savePrefs(); syncPrefButtons(); };
 $("biggerBtn").onclick = () => { prefs.size = Math.min(1.8, +(prefs.size + 0.1).toFixed(2)); savePrefs(); syncPrefButtons(); };
-$("earlyBtn").onclick = () => { S.timing.offset = +((S.timing.offset || 0) - 0.25).toFixed(2); saveTiming(); renderLyrics(); };
-$("lateBtn").onclick = () => { S.timing.offset = +((S.timing.offset || 0) + 0.25).toFixed(2); saveTiming(); renderLyrics(); };
-
-function exportPayload() { return JSON.stringify({ app: "gg-singalong", key: timingKey().slice(8), song: S.song.title,
-  video: S.src.id, start: S.src.start || 0, timing: S.timing }); }
 function copyText(text, okMsg) {
   const done = () => toast(okMsg);
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, okMsg));
@@ -599,33 +417,6 @@ function fallbackCopy(text, okMsg) {
   const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
   try { document.execCommand("copy"); toast(okMsg); } catch { toast("Couldn't copy — select the text manually"); } ta.remove();
 }
-$("copyBtn").onclick = () => { if (!S.timing.events.length) { toast("Nothing to copy yet"); return; } copyText(exportPayload(), "Timing copied"); };
-$("importBtn").onclick = () => { $("importText").value = ""; $("importDlg").showModal(); };
-$("importCancel").onclick = () => $("importDlg").close();
-$("importOk").onclick = () => {
-  try {
-    const p = JSON.parse($("importText").value);
-    if (p.app !== "gg-singalong" || !p.timing || !Array.isArray(p.timing.events)) throw 0;
-    store.set("gg-sync:" + p.key, p.timing); $("importDlg").close(); loadTiming(); renderLyrics();
-    toast(p.key === timingKey().slice(8) ? "Timing loaded" : `Saved timing for “${p.song}”`);
-  } catch { toast("That doesn't look like copied timing"); }
-};
-$("lrcBtn").onclick = () => {
-  const off = S.timing.offset || 0, base = S.src.start || 0;
-  const byId = Object.fromEntries(S.lines.map((l) => [l.id, l]));
-  const body = S.timing.events.map((e) => `[${fmt(Math.max(0, e[0] + off - base))}]${e[1] === "_" ? "" : textOf(byId[e[1]] || {}, prefs.script)}`).join("\n");
-  if (!body) { toast("Set the timing first"); return; }
-  const text = `[ti:${S.song.title}]\n[re:gg-singalong youtu.be/${S.src.id}${base ? "?t=" + base : ""}]\n${body}\n`;
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-  a.download = `${S.song.title.replace(/[^\w\- ]+/g, "").trim() || "song"}.lrc`; document.body.appendChild(a); a.click(); a.remove();
-};
-$("clearBtn").onclick = () => {
-  if (!$("clearBtn").dataset.armed) { $("clearBtn").dataset.armed = 1; $("clearBtn").textContent = "Tap again to clear";
-    setTimeout(() => { delete $("clearBtn").dataset.armed; $("clearBtn").textContent = "Clear timing"; }, 3000); return; }
-  delete $("clearBtn").dataset.armed; $("clearBtn").textContent = "Clear timing";
-  store.del(timingKey()); S.timing = { events: [], offset: 0 }; renderLyrics();
-};
-
 /* ---------- user songs ---------- */
 let editing = null, urlOnly = false;
 function openSongDialog(song) {
@@ -730,14 +521,9 @@ function syncPrefButtons() {
   $("splitBtn").hidden = prefs.script === "dev" || !(S.has && S.has.tes);
 }
 
-document.addEventListener("keydown", (e) => {
-  if (e.target.closest("input, textarea, select, dialog")) return;
-  if (S.mode === "sync") {
-    if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); doMark(nextLineId()); }
-    else if (e.code === "Backspace") { e.preventDefault(); $("undoBtn").click(); }
-    else if (e.key === "b" || e.key === "B") { e.preventDefault(); doMark("_"); }
-  } else if (e.code === "Space") { e.preventDefault(); S.player.isPlaying() ? S.player.pause() : S.player.play(); }
-  else if (e.code === "ArrowLeft") stepLine(-1); else if (e.code === "ArrowRight") stepLine(1);
+document.addEventListener("keydown", (e) => {  // space plays or pauses
+  if (e.code !== "Space" || e.target.closest("input, textarea, select, button, summary, dialog")) return;
+  e.preventDefault(); S.player.isPlaying() ? S.player.pause() : S.player.play();
 });
 
 /* ---------- data: read live from the published Google Sheet ---------- */

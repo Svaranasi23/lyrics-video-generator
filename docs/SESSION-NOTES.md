@@ -33,6 +33,9 @@ only after the user confirms).
 - Meaning source committed (3e881fa). Lines tab being renamed to Lyrics (code and README updated; tab IDs unchanged,
   so the rename and the push can happen in any order). Verses tabs and "Read me" tabs: other Claude chat.
 
+- All timing code removed from player.html (2026-12-03): tapping a line does nothing; Space plays/pauses; speed and
+  chapter end-stop kept. To commit, push and try on the phone. Old gg-sync keys may remain in browser storage, unused.
+
 ## Open items
 (Reviewed with the user 2026-12-03.)
 - Missing lyrics: Ashtapadi 16, 21, 22 (as of the test export).
