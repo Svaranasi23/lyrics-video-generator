@@ -70,7 +70,7 @@
     body.tools-open #toolsShade { display:block; position:fixed; inset:0; z-index:9; }  /* a tap outside the panel closes it, without also hitting what's underneath */
     body.tools-open #toolsDone { display:block; position:sticky; bottom:0; width:100%; margin:0; }
     .lyrics { flex:1; min-height:0; max-height:none; border-radius:0; border-width:1px 0 0; padding:4px; }
-    .ln { grid-template-columns:40px 1fr; gap:6px; padding:8px 4px; }
+    .ln { grid-template-columns:40px minmax(0,1fr); gap:6px; padding:8px 4px; }
     .mean { margin-left:50px; }
   }
   .video { position:relative; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; }
@@ -85,7 +85,10 @@
   .banner { background:var(--accent-soft); border:1px solid var(--accent); color:var(--ink); border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.5; }
   .lyrics { max-height:calc(100vh - 110px); overflow:auto; padding:6px; scroll-behavior:smooth; }
   @media (max-width: 860px) { .lyrics { max-height:none; } }
-  .ln { display:grid; grid-template-columns:44px 1fr; gap:8px; padding:9px 10px; border-radius:10px; border:1px solid transparent; }
+  .ln { display:grid; grid-template-columns:44px minmax(0,1fr); gap:8px; padding:9px 10px; border-radius:10px; border:1px solid transparent; }
+  /* Large text (a phone's font setting, or A+): long Telugu compounds wrap instead of pushing the page wider than the screen */
+  main, .left, .lyrics { min-width:0; }
+  .ln .t, .ln .s, .mean, .songContext, .sep { overflow-wrap:anywhere; }
   .ln .v { font-size:11px; color:var(--muted); padding-top:6px; text-align:right; }
   .ln .t { font-size:calc(19px * var(--size)); line-height:1.55; white-space:pre-line; }  /* lines break where Enter was pressed in the Sheet */
   .ln .s { font-size:calc(13.5px * var(--size)); color:var(--muted); line-height:1.5; white-space:pre-line; }

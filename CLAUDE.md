@@ -1,7 +1,7 @@
 # Sing Along: Jayadeva Ashtapadi (lyric page app)
 
-Static web page: embeds YouTube and shows the lyrics (and optional verse meanings) underneath, read live from a Google Sheet.
-Learning tool. No audio downloads (YouTube ToS). Full context: [docs/HANDOFF.md](docs/HANDOFF.md).
+Static web page: embeds YouTube and shows the lyrics (with optional meanings and song context) underneath, read live
+from one Google Sheet per collection. Learning tool. No audio downloads (YouTube ToS). How it works: [README.md](README.md).
 
 ## Where things are
 - The site is `docs/` (published by GitHub Pages from `main` `/docs`): `index.html` home page, `player.html` the
@@ -9,10 +9,12 @@ Learning tool. No audio downloads (YouTube ToS). Full context: [docs/HANDOFF.md]
 - The page reads each collection's published Google Sheet live (tabs Songs, Lyrics, Videos). No build step
   for data. The Sheet is the master copy; `src/data/*.xlsx` exports are throwaway, used only by the tests.
 - `src/build.py` (old Python build) stays as a cross-check; `src/tests/parity_live.py` proves the JS reader matches it.
-  `src/convert_to_template.py` was the one-time converter from the old sheet.
-- Design decisions: no per-line timing (just lyrics under the video), meanings optional per verse (tap to reveal),
+  `src/convert_to_template.py` was the one-time converter from the old sheet (outdated tab layout).
+- The `verse` column on the Lyrics tab is a code (P, A, C, S, D) that sets the row's type and label (README "Verse codes").
+  There is no Verses tab.
+- Design decisions: no per-line timing (the timing code was removed), meanings optional per verse (tap to reveal),
   saved data in the browser is per collection, "Copy added videos" moves browser-added recordings into the Sheet.
-- Phase 1 research: `Sri_Gigs/LyricVideo/phase1-market-research.md`. Older handoff: [docs/HANDOFF.md](docs/HANDOFF.md).
+- Phase 1 research: `Sri_Gigs/LyricVideo/phase1-market-research.md`. [docs/HANDOFF.md](docs/HANDOFF.md) is old history.
 
 ## How the user works
 - Explicit Plan, Build, Test steps. Do not collapse them.
@@ -27,7 +29,5 @@ Learning tool. No audio downloads (YouTube ToS). Full context: [docs/HANDOFF.md]
 Page behaviour is checked in a browser with `?fixture=fixture` (reads local CSVs from `docs/fixture/`, not in Git).
 
 ## Next steps
-Latest state and open items: [docs/SESSION-NOTES.md](docs/SESSION-NOTES.md) (read this first).
-
-Publish (push, then Pages setting), try it on a phone, add lyrics for songs 16, 21 and 22 in the Sheet, then more
-collections. Auto-timing and MP4 export from the old plan are dropped for now.
+Latest state and open items: [docs/SESSION-NOTES.md](docs/SESSION-NOTES.md) (read this first). The site is published on
+GitHub Pages; Sheet content is also edited by a separate Claude chat, so check live data before relying on it.
