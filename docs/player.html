@@ -38,6 +38,7 @@
   summary { cursor:pointer; font-weight:500; color:var(--muted); }
   @media (min-width: 861px) { .left { position:sticky; top:84px; align-self:start; } }
   .phone-only { display:none; }
+  #toolsShade, #toolsDone { display:none; }
   .tools { display:contents; }
   .mean { margin:2px 10px 10px 44px; padding:8px 12px; border-left:3px solid var(--accent); background:var(--accent-soft);
           border-radius:0 8px 8px 0; font-size:calc(14.5px * var(--size)); line-height:1.6; white-space:pre-line; }
@@ -65,6 +66,8 @@
     body.tools-open .tools, body.syncing .tools { display:block; position:fixed; left:0; right:0; bottom:0; max-height:60dvh; overflow:auto;
       background:var(--bg); padding:10px; border-top:1px solid var(--line); z-index:10; box-shadow:0 -6px 20px rgba(0,0,0,.18); }
     .tools > * { margin-bottom:10px; }
+    body.tools-open #toolsShade { display:block; position:fixed; inset:0; z-index:9; }  /* a tap outside the panel closes it, without also hitting what's underneath */
+    body.tools-open:not(.syncing) #toolsDone { display:block; position:sticky; bottom:0; width:100%; margin:0; }
     .lyrics { flex:1; min-height:0; max-height:none; border-radius:0; border-width:1px 0 0; padding:4px; }
     .ln { grid-template-columns:26px 1fr; padding:8px 6px; }
     .mean { margin-left:34px; }
@@ -221,7 +224,9 @@
         <button id="copyVideosBtn2" title="Copy the recordings you added on this device, ready to paste into the Videos tab of your Sheet">Copy added videos</button>
       </div>
     </details>
+    <button id="toolsDone" class="primary">Done</button>
     </div>
+    <div id="toolsShade"></div>
   </section>
 
   <section class="card lyrics" id="lyrics" aria-label="Lyrics"></section>
@@ -571,6 +576,7 @@ $("slokaBtn").onclick = () => { prefs.slokas = !prefs.slokas; savePrefs(); syncP
 $("meaningBtn").onclick = () => { prefs.meanings = !prefs.meanings; savePrefs(); syncPrefButtons(); renderLyrics(); S.curIdx = -3; };
 $("refreshBtn").onclick = () => location.reload();  // phones have no pull-to-refresh here: only the lyrics box scrolls
 $("toolsBtn").onclick = () => document.body.classList.toggle("tools-open");
+$("toolsDone").onclick = $("toolsShade").onclick = () => document.body.classList.remove("tools-open");
 $("smallerBtn").onclick =() => { prefs.size = Math.max(0.7, +(prefs.size - 0.1).toFixed(2)); savePrefs(); syncPrefButtons(); };
 $("biggerBtn").onclick = () => { prefs.size = Math.min(1.8, +(prefs.size + 0.1).toFixed(2)); savePrefs(); syncPrefButtons(); };
 $("earlyBtn").onclick = () => { S.timing.offset = +((S.timing.offset || 0) - 0.25).toFixed(2); saveTiming(); renderLyrics(); };

@@ -19,17 +19,19 @@ Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUD
 - `sh src/check.sh` passes.
 
 ## Open items
-- User to look at the AI note on the phone (never seen rendered).
-- Sthotralu: a blank Lines row (row 1558, song 33, G1, no Verses entry) stopped the whole collection loading on
-  2026-11-30. Not re-checked since. Any line whose verse is missing from Verses does this. Offered nothing yet to
-  make the reader skip rows with no Telugu.
-- Missing lyrics: Ashtapadi 16, 21, 22 (as of the test export); the three singer-derived collections had few or none.
-- Many videos (mostly SVBC TTD, Annamayya) have embedding off; list from mid-November in
-  `src/data/videos-embedding-off.csv` (not in Git). New collections not checked. User stopped the replacement search.
-- Parked by user: a better song picker for long lists (Annamayya, 279 songs on 2026-11-30): search with spelling
-  tolerance, Telugu letter groups, favourites/recent, later themes.
-- Older, not re-checked: six speed buttons on one phone row; delete the old GitHub token; "Listen on YouTube" link in
-  Lyrics-only mode (needs go-ahead).
+(Reviewed with the user 2026-12-03.)
+- Missing lyrics: Ashtapadi 16, 21, 22 (as of the test export).
+- Gear menu (phone): now closes on a tap outside or the new Done button, and stays open between selections
+  (2026-12-03). User to try on the phone after pushing.
+- AI note: user recalls seeing it once, will keep looking. It shows at the end of lyrics only for songs with meanings,
+  and at the bottom of the home page.
+- Videos with embedding off: ongoing; user replaces them as they come across them. User believes the newer collections
+  were given only working videos. Old list: `src/data/videos-embedding-off.csv` (not in Git).
+- Blank Lines row stopping a collection: Sthotralu loads fine per user. The reader has not been changed.
+
+Closed or parked: six speed buttons fit one phone row (user saw); old GitHub token deleted, new one active;
+"Listen on YouTube" link in Lyrics-only mode not added (Show video is in the gear menu); better song picker parked
+(long list is OK for now).
 
 ## Working notes
 - Sandbox cannot push, run servers, or reach docs.google.com from the shell. The user pushes from their own terminal.
