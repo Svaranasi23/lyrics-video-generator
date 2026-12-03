@@ -30,6 +30,8 @@ User confirmed on the phone that all of this session's fixes work.
 - Shared scripts are at `?v=21` in index.html and player.html. Bump when collections.js or live_data.js changes.
 
 ## Open items
+- Phone width varied by song (short lyrics gave a narrow video and lyrics box): fixed 2026-12-03 with `width:100%;
+  margin:0` on the phone `main`. To commit, push and try.
 - Phone lyric layout (2026-12-03): verse code and ⓘ moved above each verse so lyrics start at the song context's left
   edge. To push and try on the phone.
 - Large phone fonts cut off lyrics (seen on the user's mother's phone): wrapping fix built 2026-12-03, verified with
