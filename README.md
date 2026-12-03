@@ -49,7 +49,6 @@ Other tabs (such as Read me) are ignored by the page. Columns are found by their
 |---|---|
 | `song_no` | the song |
 | `verse` | verse code (below) |
-| `line_no` | order of rows within a verse; may be blank if the verse is one row |
 | `telugu` | required: a row without it is not shown |
 | `devanagari`, `transliteration` | optional |
 | `telugu_phonetic` | optional: Telugu with word breaks |
@@ -71,6 +70,7 @@ The Sheet holds only the code; the page translates the label.
 - Numbers may have a dot: `S1.1` is Gita Govindam sarga 1, sloka 1.
 - `S` rows are tucked behind **Opening slokas** only when the same song also has `P` or `C` rows. Otherwise they show.
 - Rows of one song with the same code are one verse, so give a repeated verse its own number.
+- Lines show in the Sheet's row order, so insert a new line where it belongs.
 
 ### Meanings
 The page shows the meaning in the chosen language: Telugu shows `meaning_te`; English and Devanagari show

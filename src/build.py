@@ -87,11 +87,9 @@ def build_data(path, title=DEFAULT_TITLE):
         no = to_int(r.get("song_no"), f"Lyrics row {r['_row']} song_no")
         if no not in songs:
             raise ValueError(f"Lyrics row {r['_row']}: song {no} is not in the Songs tab")
-        verse, line_no = cell(r.get("verse")), cell(r.get("line_no"))
-        numeric = bool(re.fullmatch(r"\d+(\.\d+)?", line_no))
-        code = verse or ("" if numeric else line_no)
-        key = (no, verse.upper() if verse else f"#row{r['_row']}")
-        info = verses.setdefault(key, {"code": code.upper() if verse_type(code) else code, "mean": {}, "lines": []})
+        verse = cell(r.get("verse"))
+        key = (no, verse.upper() if verse else f"#row{r['_row']}")  # with no verse, each row is its own section
+        info = verses.setdefault(key, {"code": verse.upper() if verse_type(verse) else verse, "mean": {}, "lines": []})
         for k in ("te", "en"):
             m = cell(r.get(f"meaning_{k}"))
             if m and k not in info["mean"]:
@@ -100,12 +98,11 @@ def build_data(path, title=DEFAULT_TITLE):
                 "en": cell(r.get("transliteration")), "tes": cell(r.get("telugu_phonetic"))}
         if not line["te"]:
             continue  # Telugu is required; a row without it is ignored
-        order = int(float(line_no)) if numeric else r["_row"]
-        info["lines"].append((order, line))
+        info["lines"].append(line)
 
     has_body = {no for (no, _), i in verses.items() if verse_type(i["code"]) in ("P", "C", "G") and i["lines"]}
     for (no, _), info in verses.items():
-        ls = [l for _, l in sorted(info["lines"], key=lambda x: x[0])]
+        ls = info["lines"]  # in the Sheet's row order
         for i, l in enumerate(ls):
             l["v"] = info["code"]
             if i == 0 and info["mean"]:

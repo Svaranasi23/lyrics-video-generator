@@ -22,7 +22,7 @@ def make(songs, lines, videos):
     wb.remove(wb.active)
     for name, header, data in (
         ("Songs", ["song_no", "title", "raga"], songs),
-        ("Lyrics", ["song_no", "verse", "line_no", "devanagari", "telugu", "transliteration", "telugu_phonetic", "meaning_te", "meaning_en"], lines),
+        ("Lyrics", ["song_no", "verse", "devanagari", "telugu", "transliteration", "telugu_phonetic", "meaning_te", "meaning_en"], lines),
         ("Videos", ["song_no", "label", "youtube_url", "start_sec", "end_sec"], videos),
     ):
         ws = wb.create_sheet(name)
@@ -43,9 +43,9 @@ def raises(f, text):
 
 
 S = [[1, "Alpha", "Todi"], [2, "Beta", None], [3, "Stotra", None]]
-L = [[1, "C1", 2, "d2", "t2", "e2", "p2"], [1, "C1", 1, "d1", "t1", "e1", "p1", "అర్థం", "meaning one"],
-     [1, "S1.1", 1, "ds", "ts", "es", "ps"], [1, "C2", 1, "d3", "t3", "e3", "p3"], [1, "C2", 2, "", "", "", ""],
-     [3, "S1", 1, "", "one", "", ""], [3, "D1", 1, "", "two", "", ""]]
+L = [[1, "C1", "d1", "t1", "e1", "p1", "అర్థం", "meaning one"], [1, "C1", "d2", "t2", "e2", "p2"],
+     [1, "S1.1", "ds", "ts", "es", "ps"], [1, "C2", "d3", "t3", "e3", "p3"], [1, "C2", "", "", "", ""],
+     [3, "S1", "", "one", "", ""], [3, "D1", "", "two", "", ""]]
 VID = [[1, "Final pick", "https://www.youtube.com/watch?v=abc123", None, None],
        [1, "Chapter", "https://www.youtube.com/watch?v=zzz999&t=30", None, 120],
        [1, "Blank link", None, None, None],
@@ -54,7 +54,7 @@ VID = [[1, "Final pick", "https://www.youtube.com/watch?v=abc123", None, None],
 d = build.build_data(make(S, L, VID))
 s1, s2, s3 = d["songs"]
 check("songs sorted", [s["no"] for s in d["songs"]] == [1, 2, 3])
-check("lines ordered by line_no", [l["te"] for l in s1["lines"][:2]] == ["t1", "t2"])
+check("lines keep the sheet's row order", [l["te"] for l in s1["lines"][:2]] == ["t1", "t2"])
 check("sloka goes to slokas, not lines", [l["te"] for l in s1["slokas"]] == ["ts"] and len(s1["lines"]) == 3)
 check("blank Telugu row ignored", len(s1["lines"]) == 3)
 check("verse codes kept", s1["lines"][0]["v"] == "C1" and s1["slokas"][0]["v"] == "S1.1")

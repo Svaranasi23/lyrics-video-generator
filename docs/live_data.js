@@ -113,23 +113,20 @@
     for (const r of rowsOf(tabs.lyrics)) {
       const no = toInt(r.song_no, `Lyrics row ${r._row} song_no`), verse = cell(r.verse);
       if (!songs.has(no)) throw new Error(`Lyrics row ${r._row}: song ${no} is not in the Songs tab`);
-      const lineNo = cell(r.line_no), numeric = /^\d+(\.\d+)?$/.test(lineNo);
-      // With no verse, each row is its own section, and a text line_no (P1, C1...) is its code.
-      const code = verse || (numeric ? "" : lineNo), key = no + "|" + (verse ? verse.toUpperCase() : "#row" + r._row);
+      const key = no + "|" + (verse ? verse.toUpperCase() : "#row" + r._row);  // with no verse, each row is its own section
       // A cell may hold several lines (Enter inside the cell); the page shows them as typed.
       const line = { dev: cell(r.devanagari), te: cell(r.telugu), en: cell(r.transliteration), tes: cell(r.telugu_phonetic) };
-      const order = lineNo && numeric ? toInt(lineNo, `Lyrics row ${r._row} line_no`) : r._row;
-      if (!verses.has(key)) verses.set(key, { no, code: parseCode(code) ? code.toUpperCase() : code, mean: {}, lines: [] });
+      if (!verses.has(key)) verses.set(key, { no, code: parseCode(verse) ? verse.toUpperCase() : verse, mean: {}, lines: [] });
       const info = verses.get(key);  // optional meaning_te / meaning_en, on the verse's first line row
       for (const k of ["te", "en"]) { const m = cell(r["meaning_" + k]); if (m && !info.mean[k]) info.mean[k] = m; }
-      if (line.te) info.lines.push({ order, line });  // Telugu is required; a row without it is ignored
+      if (line.te) info.lines.push(line);  // Telugu is required; a row without it is ignored
     }
     // Slokas that share a song with a pallavi or charanam open it and are shown only on request. Otherwise they are the song.
     const typeOf = (info) => (parseCode(info.code) || {}).type;
     const hasBody = new Set([...verses.values()].filter((i) => ["P", "C", "G"].includes(typeOf(i)) && i.lines.length).map((i) => i.no));
     for (const info of verses.values()) {
       const opening = typeOf(info) === "S" && hasBody.has(info.no);
-      const ls = info.lines.map((x, i) => ({ ...x, i })).sort((a, b) => a.order - b.order || a.i - b.i).map((x) => x.line);
+      const ls = info.lines;  // in the Sheet's row order
       ls.forEach((l, i) => {
         l.v = info.code;
         if (i === 0 && Object.keys(info.mean).length) l.mean = info.mean;

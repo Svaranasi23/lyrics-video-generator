@@ -1,4 +1,4 @@
-# Session notes (as of 2026-12-03, code at a7240af, pushed)
+# Session notes (as of 2026-12-03, code at 35fc7cb, pushed)
 
 Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUDE.md; how the page and Sheets work is
 in README.md (rewritten 2026-12-03).
@@ -40,9 +40,13 @@ large-font check on the user's mother's phone is still unconfirmed.
   "Display settings" heading or Copy added videos there. Pickers are narrow (about 85px at 375px wide).
 - Shared scripts are at `?v=22` in index.html and player.html. Bump when collections.js or live_data.js changes.
 
-## Writer line (built after a7240af, not pushed yet)
+## Writer line (35fc7cb, pushed)
 - Above the first verse: "Writer: <name>" (label follows the language; name as typed in the Sheet). Hidden when the
   collection title contains the name (Jayadeva, Annamayya). `LiveData.writerLine`, unit tested.
+
+## Line numbers removed (after 35fc7cb, not pushed yet)
+- Neither reader uses `line_no`; lines follow the Sheet's row order and codes come only from `verse`. Shared scripts
+  are at `?v=23`. The user removed the column from the Ashtapadi Sheet; the others may still have it (ignored).
 
 ## Open items
 - Large phone fonts: not yet confirmed on the user's mother's phone. If still cut off, ask iPhone or Android and for a
