@@ -74,6 +74,9 @@ def build_data(path, title=DEFAULT_TITLE):
         songs[no] = {"no": no, "title": cell(r.get("title")), "raga": cell(r.get("raga")),
                      "writer": cell(r.get("writer")),
                      "sources": [], "slokas": [], "lines": []}
+        src = cell(r.get("Meaning source") or r.get("meaning_source") or r.get("Meanings_src"))
+        if src and not re.search(r"not recorded|unknown|possibly ai|^ai\b", src, re.I):
+            songs[no]["meanSrc"] = src
 
     verses = {}  # (song, verse) -> info, in the order verses first appear on the Lines tab
     for r in rows(wb["Lines"]):

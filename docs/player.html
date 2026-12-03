@@ -44,6 +44,7 @@
           border-radius:0 8px 8px 0; font-size:calc(14.5px * var(--size)); line-height:1.6; white-space:pre-line; }
   .mean div + div { margin-top:6px; }
   .aiNote { margin:14px 10px 8px; font-style:italic; text-align:center; }
+  .srcNote { font-style:normal; text-align:left; overflow-wrap:anywhere; }
   /* Phone: video on top, lyrics + meanings fill the rest of the screen, everything else behind the gear button */
   @media (max-width: 860px) {
     body { height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
@@ -265,8 +266,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=17"></script>
-<script src="collections.js?v=17"></script>
+<script src="live_data.js?v=18"></script>
+<script src="collections.js?v=18"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 const BAKED_TIMINGS = {};
@@ -443,9 +444,7 @@ function renderLyrics() {
       ${sub ? `<div class="s ${scriptClass(sub)}">${escapeHtml(textOf(l, sub))}</div>` : ""}${m}</div></div>`;
   });
   if (pend) html += meanHtml(pend);
-  if (hasMeanings) html += prefs.script === "te"  // one general note, only for songs that have meanings
-    ? `<p class="hint te aiNote">చాలా అర్థాలు AI ద్వారా రూపొందించబడ్డాయి; తప్పులు ఉండవచ్చు.</p>`
-    : `<p class="hint aiNote">Most meanings are AI-generated and may contain errors.</p>`;
+  if (hasMeanings) html += meaningNote(S.song.meanSrc, prefs.script === "te");  // only for songs that have meanings
   $("lyrics").innerHTML = html;
   S.curIdx = -2; // force highlight refresh
   const has = S.timing.events.length > 0;
@@ -686,6 +685,12 @@ window.onVideoError = (code) => {  // show the reason and a way to watch it on Y
   $("videoMsg").innerHTML = `${escapeHtml(why)} <a href="${link}" target="_blank" rel="noopener">Watch it on YouTube ↗</a> <span class="hint">(error ${escapeHtml(code)})</span>`;
   $("videoMsg").hidden = false;
 };
+function meaningNote(src, te) {  // under the lyrics: where the meanings came from, else the AI warning
+  const cls = te ? "hint te aiNote" : "hint aiNote";
+  if (!src) return `<p class="${cls}">${te ? "చాలా అర్థాలు AI ద్వారా రూపొందించబడ్డాయి; తప్పులు ఉండవచ్చు." : "Most meanings are AI-generated and may contain errors."}</p>`;
+  const body = LiveData.linkParts(src).map((x) => x.url ? `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${te ? "లింక్" : "link"} ↗</a>` : escapeHtml(x.text)).join("");
+  return `<p class="${cls} srcNote"><b>${te ? "అర్థాల మూలం" : "Meaning source"}:</b> ${body}</p>`;
+}
 function applyLyricsOnly() {
   const on = prefs.lyricsOnly === true; document.body.classList.toggle("lyrics-only", on);
   ["lyricsOnlyBtn", "lyricsOnlyBtn2"].forEach((id) => { const b = $(id); b.classList.toggle("on", on); b.textContent = on ? "Show video" : "Lyrics only";

@@ -19,7 +19,7 @@ Three tabs, described on the Sheet's own **Read me** tab:
 
 | Tab | One row is… |
 |---|---|
-| Songs | a song (number, title, raga) |
+| Songs | a song (number, title, raga); optional `Meaning source` (or `Meanings_src`) |
 | Lines | one line (or one cell of lines) of lyrics, in each script, with its verse code; optional `meaning_te` / `meaning_en` on the verse's first row |
 | Videos | one recording of a song, with optional start and end seconds |
 
@@ -42,6 +42,9 @@ The `verse` column on Lines says what each row is. The Sheet holds only the code
 
 Meanings are typed once, on the verse's first row. The page shows only the language chosen in the dropdown: Telugu shows
 `meaning_te`, English shows `meaning_en` (and falls back to the other if one is blank). A Verses tab is no longer read.
+
+Under the lyrics of a song with meanings, the page shows its meaning source from the Songs tab (web addresses become
+links). If that cell is blank or says the source is not recorded or possibly AI-generated, it shows the AI warning.
 
 The Sheet must be published: **File → Share → Publish to web → Entire document → Web page**.
 

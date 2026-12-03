@@ -25,6 +25,11 @@ duplicates; hidden slokas only in Jayadeva). User checked the labels on the phon
 to push and try). Pending: Verses tabs removed (other Claude chat,
 only after the user confirms).
 
+- Meaning source (built 2026-12-03): shown under the lyrics from the Songs tab (`Meaning source` / `Meanings_src`),
+  else the AI warning. To commit, push and try on the phone.
+- Verses tab check 2026-12-03: Sthotralu matches Lines; Jayadeva Verses holds older meanings (Lines rewritten, likely
+  from the 1877 source; user to confirm). No Verses tab deleted yet.
+
 ## Open items
 (Reviewed with the user 2026-12-03.)
 - Missing lyrics: Ashtapadi 16, 21, 22 (as of the test export).

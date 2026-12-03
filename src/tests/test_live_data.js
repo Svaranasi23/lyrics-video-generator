@@ -1,6 +1,6 @@
 // Unit tests for docs/live_data.js. Run: node tests/test_live_data.js
 const assert = require("assert");
-const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, verseLabel } = require("../../docs/live_data.js");
+const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, verseLabel, meaningSource, linkParts } = require("../../docs/live_data.js");
 
 let fails = 0;
 function check(name, fn) {
@@ -167,5 +167,20 @@ check("song list: numbers in Telugu names sort by number too", () =>
   assert.deepStrictEqual(numbered(["a", "b", "c"], ["12. క", "2. ఖ", "1. గ"]), ["1. గ", "2. ఖ", "12. క"]));
 check("song list: numbers inside a name (Song 2, Song 10) sort by value", () =>
   assert.deepStrictEqual(numbered(["Song 10", "Song 2", "Song 1"]), ["Song 1", "Song 2", "Song 10"]));
+
+check("meaning source: read from either column name; kept only when a source is named", () => {
+  for (const head of ["Meaning source", "Meanings_src"]) {
+    const s = buildData({ songs: `song_no,title,${head}\n1,A,"Some Book (1916). https://example.org/x"\n2,B,Double check – source not recorded; possibly AI-generated\n3,C,-\n`, lines: "", videos: "" }, "T").songs;
+    assert.deepStrictEqual(s.map((x) => x.meanSrc), ["Some Book (1916). https://example.org/x", undefined, undefined]);
+  }
+  assert.strictEqual(meaningSource("Not recorded"), "");
+  assert.strictEqual(meaningSource("AI-generated"), "");
+  assert.strictEqual(meaningSource("Vavilla (1929). English: Claude's translation."), "Vavilla (1929). English: Claude's translation.");
+});
+check("links: web addresses split out, closing punctuation stays text", () => {
+  assert.deepStrictEqual(linkParts("see (1877; https://archive.org/details/in.ernet.2015.1), p. 5"),
+    [{ text: "see (1877; " }, { url: "https://archive.org/details/in.ernet.2015.1" }, { text: "), p. 5" }]);
+  assert.deepStrictEqual(linkParts("no link"), [{ text: "no link" }]);
+});
 
 process.exit(fails ? 1 : 0);

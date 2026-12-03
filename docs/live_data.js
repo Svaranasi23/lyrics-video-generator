@@ -72,6 +72,18 @@
     return c.type === "G" ? c.num : (LABELS[c.type][script] || LABELS[c.type].en) + c.num;
   }
 
+  /** The Songs tab's meaning source, or "" when no real source is named (blank, "source not recorded", "possibly AI-generated"). */
+  function meaningSource(v) {
+    const s = cell(v);
+    return /not recorded|unknown|possibly ai|^ai\b/i.test(s) ? "" : s;
+  }
+  /** Text split into plain and web-address pieces: [{text}, {url}, ...]. Punctuation after an address stays text. */
+  function linkParts(text) {
+    const out = [];
+    String(text || "").split(/(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]])/).forEach((x, i) => { if (x) out.push(i % 2 ? { url: x } : { text: x }); });
+    return out;
+  }
+
   /** tabs = { songs, lines, videos } as CSV text. */
   function buildData(tabs, title) {
     const songs = new Map();
@@ -81,6 +93,8 @@
       const names = {};  // optional title_te, title_dev: the song list in that language
       for (const k of ["title_te", "title_dev"]) { const v = cell(r[k]); if (v) names[k] = v; }
       if (Object.keys(names).length) song.names = names;
+      const src = meaningSource(r.meaning_source || r.meanings_source || r.meanings_src || r.meaning_src);
+      if (src) song.meanSrc = src;
       songs.set(no, song);
     }
     const verses = new Map();  // "song|verse" -> info, in the order verses first appear on the Lines tab
@@ -162,6 +176,6 @@
     return has;
   }
 
-  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel };
+  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);
