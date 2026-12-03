@@ -71,7 +71,7 @@ window.COLLECTIONS = [
     slug: "sp-balasubrahmanyam-songs",
     title: "SP Balasubrahmanyam - Private Songs",
     native: "ఎస్.పి. బాలసుబ్రహ్మణ్యం ప్రైవేట్ పాటలు",
-    names: { te: "ఎస్.పి. బాలసుబ్రహ్మణ్యం ప్రైవేట్ పాటలు", en: "SP Balasubrahmanyam - Private Songs" },
+    names: { te: "ఎస్.పి.బి ప్రైవేట్ పాటలు", en: "SP Balasubrahmanyam - Private Songs" },
     part: "",
     blurb: "Private songs sung by S.P. Balasubrahmanyam",
     pubId: "2PACX-1vSsOpRtbr1HOkakzJqmwRC8YteRvmJBLo5E5K2yyhblNdy4TbFOZHQpB8-FwVcvDhORlLG0ixTKe3Qu",

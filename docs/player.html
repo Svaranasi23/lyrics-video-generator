@@ -54,7 +54,8 @@
     .phone-only { display:inline-block; }
     #phoneBar { display:flex; align-items:center; gap:8px; }
     #colBar { display:flex; align-items:center; gap:8px; padding:6px 10px; background:var(--panel); border-bottom:1px solid var(--line); font-size:14px; }
-    #colBar button { padding:4px 10px; font-size:13px; }
+    #colBar b { font-size:19px; font-weight:600; line-height:1.35; min-width:0; }  /* as large as the lyrics; a long name wraps */
+    #colBar button { padding:4px 10px; font-size:13px; flex:none; white-space:nowrap; }
     header #colBtn { display:none; }
     header #copyVideosBtn, header #lyricsOnlyBtn { display:none; }
     #phoneBar { flex-wrap:wrap; }  /* on a phone the button lives in the gear panel */
@@ -208,8 +209,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=20"></script>
-<script src="collections.js?v=20"></script>
+<script src="live_data.js?v=21"></script>
+<script src="collections.js?v=21"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 
