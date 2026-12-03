@@ -40,6 +40,7 @@ Other tabs (such as Read me) are ignored by the page. Columns are found by their
 | `title_te`, `title_dev` | optional: song name in Telugu or Devanagari, used in the song list |
 | `raga`, `writer` | optional |
 | `Meaning source` or `Meanings_src` | optional: where the meanings came from |
+| `Song_Context`, `Song_Context_en` | optional: what the song is about, in Telugu and English; shown above the first verse |
 
 ### Lyrics
 | Column | Use |

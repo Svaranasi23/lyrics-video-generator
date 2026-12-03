@@ -78,6 +78,9 @@ def build_data(path, title=DEFAULT_TITLE):
         src = cell(r.get("Meaning source") or r.get("meaning_source") or r.get("Meanings_src"))
         if src and not re.search(r"not recorded|unknown|possibly ai|^ai\b", src, re.I):
             songs[no]["meanSrc"] = src
+        context = {k: cell(r.get(h)) for k, h in (("te", "Song_Context"), ("en", "Song_Context_en"))}
+        if any(context.values()):
+            songs[no]["context"] = {k: v for k, v in context.items() if v}
 
     verses = {}  # (song, verse) -> info, in the order verses first appear on the Lyrics tab
     for r in rows(wb[lyrics_tab]):

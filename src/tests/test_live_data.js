@@ -183,4 +183,11 @@ check("links: web addresses split out, closing punctuation stays text", () => {
   assert.deepStrictEqual(linkParts("no link"), [{ text: "no link" }]);
 });
 
+check("song context: both languages read, blank ones left out, picked by script", () => {
+  const s = buildData({ songs: "song_no,title,Song_Context,Song_Context_en\n1,A,నేపథ్యం,Background\n2,B,,Only English\n3,C,-,\n", lyrics: "", videos: "" }, "T").songs;
+  assert.deepStrictEqual(s.map((x) => x.context), [{ te: "నేపథ్యం", en: "Background" }, { en: "Only English" }, undefined]);
+  assert.strictEqual(pickMeaning(s[0].context, "dev").text, "Background");
+  assert.strictEqual(pickMeaning(s[1].context, "te").text, "Only English");
+});
+
 process.exit(fails ? 1 : 0);

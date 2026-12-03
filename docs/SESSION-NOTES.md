@@ -36,6 +36,9 @@ only after the user confirms).
 - All timing code removed from player.html (2026-12-03): tapping a line does nothing; Space plays/pauses; speed and
   chapter end-stop kept. To commit, push and try on the phone. Old gg-sync keys may remain in browser storage, unused.
 
+- Song context (Ashtapadi `Song_Context`, `Song_Context_en`) shows above the first verse, in place of the
+  "Ashtapadi" heading (which returns after opening slokas). Built 2026-12-03; to commit, push, try on phone.
+
 ## Open items
 (Reviewed with the user 2026-12-03.)
 - Missing lyrics: Ashtapadi 16, 21, 22 (as of the test export).

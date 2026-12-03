@@ -95,6 +95,9 @@
       if (Object.keys(names).length) song.names = names;
       const src = meaningSource(r.meaning_source || r.meanings_source || r.meanings_src || r.meaning_src);
       if (src) song.meanSrc = src;
+      const context = {};  // optional song_context (Telugu) and song_context_en: what the song is about
+      for (const [k, h] of [["te", "song_context"], ["en", "song_context_en"]]) { const v = cell(r[h]); if (v) context[k] = v; }
+      if (Object.keys(context).length) song.context = context;
       songs.set(no, song);
     }
     const verses = new Map();  // "song|verse" -> info, in the order verses first appear on the Lyrics tab
