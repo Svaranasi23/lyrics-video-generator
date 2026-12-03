@@ -9,7 +9,7 @@ never needs a rebuild or a push: edit the Sheet, then refresh the page.
 
 ## Using the page
 - Pick a **song**, a **recording** and a **language** at the top.
-- A small **ⓘ** beside a verse opens its meaning. **All meanings** (in Display settings) opens them all.
+- A small **ⓘ** beside a verse opens its meaning; tapping anywhere else closes it. **All meanings** (in Display settings) opens them all.
 - **Other YouTube link…** in the recording list adds a recording on that device only. To keep it for good,
   press **Copy added videos** and paste the rows under the last row of the Sheet's **Videos** tab.
 - On a phone, the **⚙** button opens the settings, the speed control and **+ Your own song**.

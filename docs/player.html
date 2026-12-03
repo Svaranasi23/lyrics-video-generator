@@ -563,6 +563,13 @@ $("lyrics").onclick = (e) => {
   const row = e.target.closest(".ln"); if (!row) return;
   if (S.mode === "sync") doMark(row.dataset.id); else seekToLine(row.dataset.id);
 };
+// A meaning you opened closes when you tap anywhere else (not inside a meaning, and not while All meanings is on).
+document.addEventListener("click", (e) => {
+  if (prefs.meanings === true || !S.openMeans || !S.openMeans.size || e.target.closest(".mean")) return;
+  const info = e.target.closest(".info"), keep = info ? +info.dataset.mid : null, top = e.target.getBoundingClientRect().top;
+  [...S.openMeans].forEach((id) => { if (id === keep) return; const el = $("mean-" + id); if (el) el.hidden = true; S.openMeans.delete(id); });
+  if ($("lyrics").contains(e.target)) $("lyrics").scrollBy({ top: e.target.getBoundingClientRect().top - top, behavior: "instant" });  // what you tapped stays put
+}, true);
 $("loopBtn").onclick = () => { S.loop = !S.loop; $("loopBtn").classList.toggle("on", S.loop); };
 $("prevBtn").onclick = () => stepLine(-1);
 $("nextBtn").onclick = () => stepLine(1);

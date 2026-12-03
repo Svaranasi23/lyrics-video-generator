@@ -20,13 +20,10 @@ Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUD
 
 ## Verse codes (built 2026-12-03; see README "Verse codes")
 The reader no longer reads the Verses tab; type comes from the verse code; labels are translated in the page.
-After the push, recode the Sheets, then the user deletes the Verses tabs and updates each "Read me" tab:
-- Jayadeva Lines `verse`: G -> C (196 rows).
-- Sthotralu Lines `verse`: G -> D where the Verses kind is dhyana (6 rows), else S (1044 rows total). Until then the
-  S#.# slokas of songs 21, 34 and 41 sit behind "Opening slokas". Do this before deleting its Verses tab.
-- Lalitha Sangeetham (34 rows) and Harathi (82): copy the line_no code into the blank `verse`.
-- Annamayya: nothing. Rehearsed on the published data: no reordering, only Jayadeva has hidden slokas afterwards.
-- Tell the other Claude chat to use the new codes, put meanings on Lines and leave Verses alone.
+Pushed (13ad739). All Sheets recoded; checked on the published Sheets 2026-12-03 (only P, A, C, S, D codes, no split
+duplicates; hidden slokas only in Jayadeva). User checked the labels on the phone. A meaning opened with ⓘ now closes on a tap elsewhere (2026-12-03,
+to push and try). Pending: Verses tabs removed (other Claude chat,
+only after the user confirms).
 
 ## Open items
 (Reviewed with the user 2026-12-03.)
