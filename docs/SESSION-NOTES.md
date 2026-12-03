@@ -1,4 +1,4 @@
-# Session notes (as of 2026-12-03, code at 6bae309, pushed)
+# Session notes (as of 2026-12-03, code at 26d2d50, pushed)
 
 Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUDE.md and README.md.
 
@@ -18,18 +18,25 @@ Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUD
 - Shared scripts are at `?v=16` in index.html and player.html. Bump when collections.js or live_data.js changes.
 - `sh src/check.sh` passes.
 
+## Verse codes (built 2026-12-03; see README "Verse codes")
+The reader no longer reads the Verses tab; type comes from the verse code; labels are translated in the page.
+After the push, recode the Sheets, then the user deletes the Verses tabs and updates each "Read me" tab:
+- Jayadeva Lines `verse`: G -> C (196 rows).
+- Sthotralu Lines `verse`: G -> D where the Verses kind is dhyana (6 rows), else S (1044 rows total). Until then the
+  S#.# slokas of songs 21, 34 and 41 sit behind "Opening slokas". Do this before deleting its Verses tab.
+- Lalitha Sangeetham (34 rows) and Harathi (82): copy the line_no code into the blank `verse`.
+- Annamayya: nothing. Rehearsed on the published data: no reordering, only Jayadeva has hidden slokas afterwards.
+- Tell the other Claude chat to use the new codes, put meanings on Lines and leave Verses alone.
+
 ## Open items
 (Reviewed with the user 2026-12-03.)
 - Missing lyrics: Ashtapadi 16, 21, 22 (as of the test export).
-- Gear menu (phone): now closes on a tap outside or the new Done button, and stays open between selections
-  (2026-12-03). User to try on the phone after pushing.
-- AI note: user recalls seeing it once, will keep looking. It shows at the end of lyrics only for songs with meanings,
-  and at the bottom of the home page.
 - Videos with embedding off: ongoing; user replaces them as they come across them. User believes the newer collections
   were given only working videos. Old list: `src/data/videos-embedding-off.csv` (not in Git).
 - Blank Lines row stopping a collection: Sthotralu loads fine per user. The reader has not been changed.
 
-Closed or parked: six speed buttons fit one phone row (user saw); old GitHub token deleted, new one active;
+Closed or parked: gear menu closes on tap outside or Done (user verified on phone); AI note seen by user on a
+stotra with meanings; six speed buttons fit one phone row (user saw); old GitHub token deleted, new one active;
 "Listen on YouTube" link in Lyrics-only mode not added (Show video is in the gear menu); better song picker parked
 (long list is OK for now).
 

@@ -1,6 +1,6 @@
 // Unit tests for docs/live_data.js. Run: node tests/test_live_data.js
 const assert = require("assert");
-const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList } = require("../../docs/live_data.js");
+const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, verseLabel } = require("../../docs/live_data.js");
 
 let fails = 0;
 function check(name, fn) {
@@ -21,9 +21,8 @@ check("youtube ids", () => {
 
 const T = {
   songs: "song_no,title,raga,writer\n1,Alpha,Todi,Jayadeva\n2,Beta,,\n",
-  verses: "song_no,verse,kind,meaning_te,meaning_en\n1,S1.1,sloka,,\n1,G1,gitam,అర్థం,meaning one\n1,G2,gitam,-,\n",
-  lines: "song_no,verse,line_no,devanagari,telugu,transliteration,telugu_phonetic\n" +
-    "1,G1,2,d2,t2,e2,p2\n1,G1,1,d1,t1,e1,p1\n1,S1.1,1,ds,ts,es,ps\n1,G2,1,d3,t3,e3,p3\n1,G2,2,,,,\n",
+  lines: "song_no,verse,line_no,devanagari,telugu,transliteration,telugu_phonetic,meaning_te,meaning_en\n" +
+    "1,C1,2,d2,t2,e2,p2,,\n1,C1,1,d1,t1,e1,p1,అర్థం,meaning one\n1,S1.1,1,ds,ts,es,ps,,\n1,C2,1,d3,t3,e3,p3,-,\n1,C2,2,,,,,,\n",
   videos: "song_no,label,youtube_url,start_sec,end_sec\n1,Final,https://www.youtube.com/watch?v=abc123,,\n" +
     "1,Chapter,https://www.youtube.com/watch?v=zzz999&t=30,,120\n1,Blank,,,\n2,Short,https://youtu.be/xyz?t=5,7,\n",
 };
@@ -31,13 +30,28 @@ const d = buildData(T, "Test");
 const [s1, s2] = d.songs;
 check("lines ordered by line_no", () => assert.deepStrictEqual(s1.lines.slice(0, 2).map((l) => l.te), ["t1", "t2"]));
 check("sloka separate, blank-Telugu row ignored", () => { assert.deepStrictEqual(s1.slokas.map((l) => l.te), ["ts"]); assert.strictEqual(s1.lines.length, 3); });
-check("verse labels", () => { assert.strictEqual(s1.lines[0].v, 1); assert.strictEqual(s1.slokas[0].v, "Sarga 1.1"); });
-check("a song of slokas only shows them as its lyrics, numbered plainly", () => {
-  const [a, b] = buildData({ ...T, verses: T.verses + "2,G1,sloka,,\n2,G2,sloka,,\n",
-    lines: T.lines + "2,G1,1,,one,,\n2,G2,1,,two,,\n" }, "Test").songs;
-  assert.deepStrictEqual(b.lines.map((l) => [l.te, l.v]), [["one", 1], ["two", 2]]);
+check("verse codes kept", () => { assert.strictEqual(s1.lines[0].v, "C1"); assert.strictEqual(s1.slokas[0].v, "S1.1"); });
+check("verse labels follow the script", () => {
+  const all = (v) => ["en", "te", "dev"].map((x) => verseLabel(v, x));
+  assert.deepStrictEqual(all("P1"), ["P1", "ప1", "प1"]);
+  assert.deepStrictEqual(all("A1"), ["A1", "అ.ప1", "अ.प1"]);
+  assert.deepStrictEqual(all("c2"), ["C2", "చ2", "च2"]);
+  assert.deepStrictEqual(all("S1.1"), ["S1.1", "శ్లో1.1", "श्लो1.1"]);
+  assert.deepStrictEqual(all("D3"), ["D3", "ధ్యా3", "ध्या3"]);
+  assert.deepStrictEqual(all("G4"), ["4", "4", "4"]);  // old Ashtapadi code
+  assert.deepStrictEqual(all("V1"), ["V1", "V1", "V1"]);
+  assert.strictEqual(verseLabel("", "te"), "");
+});
+check("a song of slokas (and dhyana slokas) shows them as its lyrics", () => {
+  const b = buildData({ ...T, lines: T.lines + "2,D1,1,,one,,,,\n2,S1,1,,two,,,,\n" }, "Test").songs[1];
+  assert.deepStrictEqual(b.lines.map((l) => [l.te, l.v]), [["one", "D1"], ["two", "S1"]]);
   assert.deepStrictEqual(b.slokas, []);
-  assert.deepStrictEqual(a.slokas.map((l) => l.v), ["Sarga 1.1"]);  // a song with a gitam keeps its opening slokas
+});
+check("opening slokas: hidden beside a pallavi or charanam, including codes typed on line_no; old G still counts", () => {
+  for (const [verse, lineNo] of [["P1", "1"], ["", "C1"], ["G1", "1"]]) {
+    const s = buildData({ songs: "song_no,title\n1,A\n", lines: `song_no,verse,line_no,telugu\n1,S1,1,s\n1,${verse},${lineNo},body\n` }, "T").songs[0];
+    assert.deepStrictEqual([s.slokas.map((l) => l.te), s.lines.map((l) => l.te)], [["s"], ["body"]]);
+  }
 });
 check("meaning on first line only; blank and '-' publish nothing", () => {
   assert.deepStrictEqual(s1.lines[0].mean, { te: "అర్థం", en: "meaning one" });
@@ -50,8 +64,10 @@ check("videos: several, blank link skipped, start/end rules", () => {
 check("song with no lines kept; raga blank; writer read", () => { assert.deepStrictEqual(s2.lines, []); assert.strictEqual(s2.raga, ""); assert.strictEqual(s1.writer, "Jayadeva"); assert.strictEqual(s2.writer, ""); });
 
 const bad = (patch, text) => () => assert.throws(() => buildData({ ...T, ...patch }), (e) => e.message.includes(text));
-check("error: line for unknown verse", bad({ lines: "song_no,verse,line_no,telugu\n1,G9,1,x\n" }, "G9"));
-check("error: duplicate verse", bad({ verses: T.verses + "1,G1,gitam,,\n" }, "duplicate"));
+check("a Verses tab is ignored, and a stray row with no Telugu does no harm", () => {
+  const x = buildData({ ...T, verses: "song_no,verse,kind\n9,Z,sloka\n", lines: T.lines + "2,G9,,,,,,,\n" }, "Test");
+  assert.deepStrictEqual(x.songs[0], s1); assert.deepStrictEqual(x.songs[1].lines, []);
+});
 check("error: video for unknown song", bad({ videos: "song_no,label,youtube_url\n9,x,https://youtu.be/a\n" }, "song 9"));
 check("error: TBD in start_sec names the row", bad({ videos: "song_no,label,youtube_url,start_sec,end_sec\n2,x,https://youtu.be/a,TBD,TBD\n" }, "Videos row 2"));
 
@@ -67,13 +83,13 @@ check("added videos: songs with none give no rows; TSV pastes as columns", () =>
 // A looser sheet, like "Traditional songs": no Verses tab, capitalised headers, only Telugu, sections labelled P1/C1.
 const L2 = {
   songs: "Song_No,Title,Raga\n1,Aarti,\n2,Mangalam,Sindhu Bhairavi\n",
-  verses: "",
+ 
   lines: 'song_no,verse,line_no,DEVANAGARI,Telugu,transliteration,telugu_phonetic\n' +
     '1,,P1,,"line a\nline b",,\n1,,C1,,"line c",,\n2,,c1,,"line d\nline e\nline f",,\n1,,P1,,"line g",,\n',
   videos: "song_no,label,youtube_url,start_sec,end_sec\n1,Short,https://youtube.com/shorts/ABC123?si=xyz,0,\n2,Embed,https://www.youtube.com/embed/EMB456,,\n",
 };
 const d2 = buildData(L2, "T");
-check("loose sheet: capitalised headers and a missing Verses tab work", () => {
+check("loose sheet: capitalised headers work", () => {
   assert.strictEqual(d2.songs.length, 2);
   assert.deepStrictEqual(d2.songs[0].lines.map((l) => l.te), ["line a\nline b", "line c", "line g"]);
 });
@@ -83,11 +99,11 @@ check("loose sheet: P1/C1 labels (upper-cased), cell line breaks kept, sheet ord
   assert.strictEqual(d2.songs[1].lines[0].v, "C1");
 });
 check("loose sheet: named verse without a Verses tab still groups", () => {
-  const d = buildData({ songs: "song_no,title\n1,A\n", verses: undefined, lines: "song_no,verse,line_no,telugu\n1,V1,2,two\n1,V1,1,one\n", videos: "" }, "T");
+  const d = buildData({ songs: "song_no,title\n1,A\n", lines: "song_no,verse,line_no,telugu\n1,V1,2,two\n1,V1,1,one\n", videos: "" }, "T");
   assert.deepStrictEqual(d.songs[0].lines.map((l) => l.te), ["one", "two"]);
 });
 check("loose sheet: missing videos tab is fine; line for an unknown song errors", () => {
-  assert.deepStrictEqual(buildData({ songs: "song_no,title\n1,A\n", lines: "", verses: "", videos: undefined }, "T").songs[0].sources, []);
+  assert.deepStrictEqual(buildData({ songs: "song_no,title\n1,A\n", lines: "", videos: undefined }, "T").songs[0].sources, []);
   assert.throws(() => buildData({ songs: "song_no,title\n1,A\n", lines: "song_no,telugu\n9,x\n" }, "T"), (e) => e.message.includes("song 9"));
 });
 check("youtube: Shorts and embed links", () => {
@@ -100,18 +116,13 @@ check("scripts: only the ones with text are reported", () => {
   assert.deepStrictEqual(scriptsIn(d.songs), { te: true, dev: true, en: true, tes: true });
 });
 
-check("meanings can sit on a Lines row (sheets with no Verses tab)", () => {
-  const d = buildData({ songs: "song_no,title\n1,A\n", verses: "", videos: "",
+check("meanings on codes typed in line_no", () => {
+  const d = buildData({ songs: "song_no,title\n1,A\n", videos: "",
     lines: 'song_no,verse,line_no,telugu,meaning_te,meaning_en\n1,,P1,"a\nb",,Pallavi meaning\n1,,C1,c,అర్థం,\n1,,C2,d,,\n' }, "T");
   const ls = d.songs[0].lines;
   assert.deepStrictEqual(ls[0].mean, { en: "Pallavi meaning" });
   assert.deepStrictEqual(ls[1].mean, { te: "అర్థం" });
   assert.ok(!("mean" in ls[2]));
-});
-check("a Verses-tab meaning wins over a Lines-row meaning for the same verse", () => {
-  const d = buildData({ songs: "song_no,title\n1,A\n", videos: "", verses: "song_no,verse,kind,meaning_en\n1,G1,gitam,from verses\n",
-    lines: "song_no,verse,line_no,telugu,meaning_en\n1,G1,1,x,from lines\n" }, "T");
-  assert.strictEqual(d.songs[0].lines[0].mean.en, "from verses");
 });
 
 check("meaning follows the script: Telugu -> te, English/Devanagari -> en, with a fallback", () => {
@@ -138,7 +149,7 @@ check("collections: first keeps old storage keys, others get a prefix", () => {
   assert.strictEqual(storageNS([], null), "");
 });
 
-const named = () => buildData({ verses: "", videos: "", lines: "song_no,telugu\n1,x\n2,y\n",
+const named = () => buildData({ videos: "", lines: "song_no,telugu\n1,x\n2,y\n",
   songs: "song_no,title,writer,title_te,writer_te\n1,Alpha,Zed,హ,అ\n2,Beta,Abe,క,హ\n3,Gamma,,,\n" }, "T").songs;
 const labelsOf = (script) => songList(named(), script).map((x) => x.label);
 check("song list: names only, sorted by name (no writer, raga or notes)", () =>
@@ -147,7 +158,7 @@ check("song list: Telugu names, sorted in Telugu; a blank one stays in English",
   assert.deepStrictEqual(labelsOf("te"), ["Gamma", "క", "హ"].sort((a, b) => a.localeCompare(b, "te"))));
 check("song list: no Devanagari column -> same as English", () => assert.deepStrictEqual(labelsOf("dev"), labelsOf("en")));
 
-const numbered = (titles, tes) => songList(buildData({ verses: "", videos: "", lines: "",
+const numbered = (titles, tes) => songList(buildData({ videos: "", lines: "",
   songs: "song_no,title,title_te\n" + titles.map((t, i) => `${i + 1},${t},${tes ? tes[i] : ""}`).join("\n") + "\n" }, "T").songs, tes ? "te" : "en").map((x) => x.label);
 check("song list: numbered names sort by number (2 before 11), not as text", () =>
   assert.deepStrictEqual(numbered(["10. Ten", "2. Two", "1. One", "11. Eleven", "Alpha", "3. Three"]),

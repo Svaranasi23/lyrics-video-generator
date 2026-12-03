@@ -28,7 +28,7 @@ def tab_csv(name):
     return out.getvalue()
 
 
-tabs = {k: tab_csv(v) for k, v in {"songs": "Songs", "verses": "Verses", "lines": "Lines", "videos": "Videos"}.items()}
+tabs = {k: tab_csv(v) for k, v in {"songs": "Songs", "lines": "Lines", "videos": "Videos"}.items()}
 js = ("const {buildData}=require(process.argv[1]);"
       "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>"
       "process.stdout.write(JSON.stringify(buildData(JSON.parse(s),'T'))));")

@@ -57,14 +57,22 @@
     return out;
   }
 
-  function verseLabel(verse, kind) {
-    const m = /^[GS]?(\d+(?:\.\d+)?)$/.exec(verse);
-    const num = m ? m[1] : verse;
-    if (kind === "sloka") return "Sarga " + num;
-    return /^\d+$/.test(num) ? parseInt(num, 10) : num;
+  // The verse code on a Lines row says what the row is: P1 pallavi, A1 anupallavi, C1 charanam, S1 sloka, D1 dhyana sloka.
+  const LABELS = { P: { en: "P", te: "ప", dev: "प" }, A: { en: "A", te: "అ.ప", dev: "अ.प" }, C: { en: "C", te: "చ", dev: "च" },
+    S: { en: "S", te: "శ్లో", dev: "श्लो" }, D: { en: "D", te: "ధ్యా", dev: "ध्या" } };
+  /** "c2" -> {type: "C", num: "2"}; null for anything that is not a code. G is the old Ashtapadi code for a charanam. */
+  function parseCode(v) {
+    const m = /^([PACSDG])(\d+(?:\.\d+)?)?$/i.exec(String(v == null ? "" : v).trim());
+    return m ? { type: m[1].toUpperCase(), num: m[2] || "" } : null;
+  }
+  /** What the page shows beside a verse, in the chosen script. An old G code shows its number only; other text shows as typed. */
+  function verseLabel(v, script) {
+    const c = parseCode(v);
+    if (!c) return String(v == null ? "" : v);
+    return c.type === "G" ? c.num : (LABELS[c.type][script] || LABELS[c.type].en) + c.num;
   }
 
-  /** tabs = { songs, verses, lines, videos } as CSV text. */
+  /** tabs = { songs, lines, videos } as CSV text. */
   function buildData(tabs, title) {
     const songs = new Map();
     for (const r of rowsOf(tabs.songs)) {
@@ -75,49 +83,32 @@
       if (Object.keys(names).length) song.names = names;
       songs.set(no, song);
     }
-    const verses = new Map();  // "song|verse" -> info, insertion order = sheet order
-    for (const r of rowsOf(tabs.verses)) {
-      const no = toInt(r.song_no, `Verses row ${r._row} song_no`);
-      if (!songs.has(no)) throw new Error(`Verses row ${r._row}: song ${no} is not in the Songs tab`);
-      const verse = cell(r.verse), kind = (cell(r.kind) || "gitam").toLowerCase(), key = no + "|" + verse;
-      if (verses.has(key)) throw new Error(`Verses row ${r._row}: duplicate verse ${verse} in song ${no}`);
-      const mean = {};
-      for (const k of ["te", "en"]) { const v = cell(r["meaning_" + k]); if (v) mean[k] = v; }
-      verses.set(key, { no, verse, kind, mean, lines: [] });
-    }
-    const strict = verses.size > 0;  // a Verses tab with rows means every line's verse must be listed there
+    const verses = new Map();  // "song|verse" -> info, in the order verses first appear on the Lines tab
     for (const r of rowsOf(tabs.lines)) {
       const no = toInt(r.song_no, `Lines row ${r._row} song_no`), verse = cell(r.verse);
       if (!songs.has(no)) throw new Error(`Lines row ${r._row}: song ${no} is not in the Songs tab`);
       const lineNo = cell(r.line_no), numeric = /^\d+(\.\d+)?$/.test(lineNo);
-      let key;
-      if (verse) {
-        key = no + "|" + verse;
-        if (!verses.has(key)) {
-          if (strict) throw new Error(`Lines row ${r._row}: verse ${verse} of song ${no} is not in the Verses tab`);
-          verses.set(key, { no, verse, kind: "gitam", mean: {}, lines: [] });
-        }
-      } else {  // no verse: each row is its own section, labelled by line_no when that is text (P1, C1...)
-        key = no + "|#row" + r._row;
-        verses.set(key, { no, verse: "", label: lineNo && !numeric ? lineNo.toUpperCase() : "", kind: "gitam", mean: {}, lines: [] });
-      }
+      // With no verse, each row is its own section, and a text line_no (P1, C1...) is its code.
+      const code = verse || (numeric ? "" : lineNo), key = no + "|" + (verse ? verse.toUpperCase() : "#row" + r._row);
       // A cell may hold several lines (Enter inside the cell); the page shows them as typed.
       const line = { dev: cell(r.devanagari), te: cell(r.telugu), en: cell(r.transliteration), tes: cell(r.telugu_phonetic) };
       const order = lineNo && numeric ? toInt(lineNo, `Lines row ${r._row} line_no`) : r._row;
-      const info = verses.get(key);  // optional meaning_te / meaning_en on a Lines row (for sheets with no Verses tab)
+      if (!verses.has(key)) verses.set(key, { no, code: parseCode(code) ? code.toUpperCase() : code, mean: {}, lines: [] });
+      const info = verses.get(key);  // optional meaning_te / meaning_en, on the verse's first line row
       for (const k of ["te", "en"]) { const m = cell(r["meaning_" + k]); if (m && !info.mean[k]) info.mean[k] = m; }
       if (line.te) info.lines.push({ order, line });  // Telugu is required; a row without it is ignored
     }
-    // Slokas normally open a gitam and are shown only on request. In a song made of slokas alone (a stotra) they ARE the song.
-    const hasGitam = new Set([...verses.values()].filter((i) => i.kind !== "sloka" && i.lines.length).map((i) => i.no));
+    // Slokas that share a song with a pallavi or charanam open it and are shown only on request. Otherwise they are the song.
+    const typeOf = (info) => (parseCode(info.code) || {}).type;
+    const hasBody = new Set([...verses.values()].filter((i) => ["P", "C", "G"].includes(typeOf(i)) && i.lines.length).map((i) => i.no));
     for (const info of verses.values()) {
-      const kind = info.kind === "sloka" && !hasGitam.has(info.no) ? "gitam" : info.kind;
+      const opening = typeOf(info) === "S" && hasBody.has(info.no);
       const ls = info.lines.map((x, i) => ({ ...x, i })).sort((a, b) => a.order - b.order || a.i - b.i).map((x) => x.line);
       ls.forEach((l, i) => {
-        l.v = info.label !== undefined ? info.label : verseLabel(info.verse, kind);
+        l.v = info.code;
         if (i === 0 && Object.keys(info.mean).length) l.mean = info.mean;
       });
-      songs.get(info.no)[kind === "sloka" ? "slokas" : "lines"].push(...ls);
+      songs.get(info.no)[opening ? "slokas" : "lines"].push(...ls);
     }
     for (const r of rowsOf(tabs.videos)) {
       const no = toInt(r.song_no, `Videos row ${r._row} song_no`);
@@ -171,6 +162,6 @@
     return has;
   }
 
-  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList };
+  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);

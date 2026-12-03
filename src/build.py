@@ -2,7 +2,7 @@
 
 Usage: python build.py data/gg-template.xlsx template.html dist/index.html [collection title]
 
-The workbook has tabs Songs, Verses, Lines, Videos (see its "Read me" tab).
+The workbook has tabs Songs, Lines, Videos (see its "Read me" tab).
 Meanings are optional per verse: a blank cell publishes nothing.
 """
 import json
@@ -56,18 +56,15 @@ def rows(ws):
             yield d
 
 
-def verse_label(verse, kind):
-    """What the page shows beside a verse: a number for gitam verses, 'Sarga 1.1' for slokas."""
-    m = re.fullmatch(r"[GS]?(\d+(?:\.\d+)?)", verse)
-    num = m.group(1) if m else verse
-    if kind == "sloka":
-        return f"Sarga {num}"
-    return int(num) if num.isdigit() else num
+def verse_type(code):
+    """The letter of a verse code (P, A, C, S, D, or the old G), or '' for other text."""
+    m = re.fullmatch(r"([PACSDG])(\d+(?:\.\d+)?)?", code, re.I)
+    return m.group(1).upper() if m else ""
 
 
 def build_data(path, title=DEFAULT_TITLE):
     wb = openpyxl.load_workbook(path, data_only=True)
-    for tab in ("Songs", "Verses", "Lines", "Videos"):
+    for tab in ("Songs", "Lines", "Videos"):
         if tab not in wb.sheetnames:
             raise ValueError(f"missing tab: {tab}")
 
@@ -78,36 +75,36 @@ def build_data(path, title=DEFAULT_TITLE):
                      "writer": cell(r.get("writer")),
                      "sources": [], "slokas": [], "lines": []}
 
-    verses = {}  # (song, verse) -> info, in sheet order
-    for r in rows(wb["Verses"]):
-        no = to_int(r.get("song_no"), f"Verses row {r['_row']} song_no")
-        if no not in songs:
-            raise ValueError(f"Verses row {r['_row']}: song {no} is not in the Songs tab")
-        verse, kind = cell(r.get("verse")), (cell(r.get("kind")) or "gitam").lower()
-        if (no, verse) in verses:
-            raise ValueError(f"Verses row {r['_row']}: duplicate verse {verse} in song {no}")
-        mean = {k: cell(r.get(f"meaning_{k}")) for k in ("te", "en")}
-        verses[(no, verse)] = {"kind": kind, "mean": {k: v for k, v in mean.items() if v}, "lines": []}
-
+    verses = {}  # (song, verse) -> info, in the order verses first appear on the Lines tab
     for r in rows(wb["Lines"]):
         no = to_int(r.get("song_no"), f"Lines row {r['_row']} song_no")
-        verse = cell(r.get("verse"))
-        if (no, verse) not in verses:
-            raise ValueError(f"Lines row {r['_row']}: verse {verse} of song {no} is not in the Verses tab")
+        if no not in songs:
+            raise ValueError(f"Lines row {r['_row']}: song {no} is not in the Songs tab")
+        verse, line_no = cell(r.get("verse")), cell(r.get("line_no"))
+        numeric = bool(re.fullmatch(r"\d+(\.\d+)?", line_no))
+        code = verse or ("" if numeric else line_no)
+        key = (no, verse.upper() if verse else f"#row{r['_row']}")
+        info = verses.setdefault(key, {"code": code.upper() if verse_type(code) else code, "mean": {}, "lines": []})
+        for k in ("te", "en"):
+            m = cell(r.get(f"meaning_{k}"))
+            if m and k not in info["mean"]:
+                info["mean"][k] = m
         line = {"dev": cell(r.get("devanagari")), "te": cell(r.get("telugu")),
                 "en": cell(r.get("transliteration")), "tes": cell(r.get("telugu_phonetic"))}
         if not line["te"]:
             continue  # Telugu is required; a row without it is ignored
-        order = to_int(r.get("line_no"), f"Lines row {r['_row']} line_no") if cell(r.get("line_no")) else r["_row"]
-        verses[(no, verse)]["lines"].append((order, line))
+        order = int(float(line_no)) if numeric else r["_row"]
+        info["lines"].append((order, line))
 
-    for (no, verse), info in verses.items():
+    has_body = {no for (no, _), i in verses.items() if verse_type(i["code"]) in ("P", "C", "G") and i["lines"]}
+    for (no, _), info in verses.items():
         ls = [l for _, l in sorted(info["lines"], key=lambda x: x[0])]
         for i, l in enumerate(ls):
-            l["v"] = verse_label(verse, info["kind"])
+            l["v"] = info["code"]
             if i == 0 and info["mean"]:
                 l["mean"] = info["mean"]  # meaning rides on the first line of its verse
-        songs[no]["slokas" if info["kind"] == "sloka" else "lines"].extend(ls)
+        opening = verse_type(info["code"]) == "S" and no in has_body
+        songs[no]["slokas" if opening else "lines"].extend(ls)
 
     for r in rows(wb["Videos"]):
         no = to_int(r.get("song_no"), f"Videos row {r['_row']} song_no")
