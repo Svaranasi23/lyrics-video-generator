@@ -32,7 +32,8 @@ User confirmed the session's fixes on the phone, including full width. Only the 
   (`width:100%; margin:0` on the phone `main`).
 - "+ Your own song" is hidden (`OWN_SONGS = false` in player.html), including songs saved earlier in a browser. A song
   without lyrics now says "Lyrics have not been added to the app yet." Deleted `src/convert_to_template.py`.
-- "Lyrics only" is inactive for a song without lyrics (its video shows; the saved choice returns on the next song).
+- The video switch is solid accent colour; for a song without lyrics it reads "No lyrics", greyed and dashed, and the
+  video shows (the saved choice returns on the next song). This styling is committed; to push and try.
 - Phone top: name with ↻ ⇄ ⚙; song, recording, Lyrics only / Show video and language on the second line. ⚙ opens a
   small menu (speed 0.5 to 1.25, display toggles shown only when the song has them, A−/A+); no title card, Done button,
   "Display settings" heading or Copy added videos there. Pickers are narrow (about 85px at 375px wide).

@@ -119,6 +119,9 @@
   .colitem { display:block; padding:12px 14px; border:1px solid var(--line); border-radius:10px; margin:8px 0; color:inherit; text-decoration:none; }
   .colitem:hover, .colitem.cur { border-color:var(--accent); } .colitem .nm { font-size:18px; font-weight:600; } .colitem .bl { color:var(--muted); font-size:13px; }
   button:disabled { opacity:.45; cursor:not-allowed; } button:disabled:hover { border-color:var(--line); }
+  /* The video switch must read at a glance, unlike the cream pickers beside it: solid when lyrics exist, flat and dashed when not */
+  #lyricsOnlyBtn { background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }  /* --bg stays readable in dark mode */
+  #lyricsOnlyBtn:disabled { background:transparent; border:1px dashed var(--muted); color:var(--muted); font-weight:400; opacity:.8; }
   #dataMsg { margin:10px 20px 0; }
   #dataMsg input { width:100%; }
   @media (max-width: 860px) {  /* phone: the verse code and ⓘ sit above the verse, so lyrics start where the song context does */
@@ -509,7 +512,7 @@ function applyLyricsOnly() {  // a song without lyrics keeps its video, and the 
   const on = prefs.lyricsOnly === true && has; document.body.classList.toggle("lyrics-only", on);
   if (S.player && on && !(S.player instanceof NullPlayer)) { try { S.player.pause(); } catch {} S.realPlayer = S.player; S.player = new NullPlayer(); }
   else if (!on && S.player instanceof NullPlayer) S.player = S.realPlayer || new YouTubePlayer(() => { S.ready = true; S.player.setRate(prefs.rate); });
-  ["lyricsOnlyBtn"].forEach((id) => { const b = $(id); b.disabled = !has; b.classList.toggle("on", on); b.textContent = on ? "Show video" : "Lyrics only";
+  ["lyricsOnlyBtn"].forEach((id) => { const b = $(id); b.disabled = !has; b.classList.toggle("on", on); b.textContent = !has ? "No lyrics" : on ? "Show video" : "Lyrics only";
     b.title = !has ? "This song has no lyrics yet" : on ? "Bring the video back" : "Hide the video and audio and show only the lyrics"; });
 }
 function setLyricsOnly(on) {

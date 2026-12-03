@@ -17,7 +17,7 @@ SP Balasubrahmanyam - Private Songs. The list is in `docs/collections.js`.
 - **Opening slokas** shows the slokas before a song, where it has them.
 - **Word breaks** and **Transliteration** appear when the song has that text.
 - **Lyrics only** switches the video off; **Show video** brings it back. A song without lyrics always shows its video,
-  and the button is inactive.
+  and the button reads **No lyrics** (greyed, dashed).
 - **Other YouTube link…** in the recording list adds a recording on that device only. To keep it for good, press
   **Copy added videos** and paste the rows under the last row of the Sheet's **Videos** tab.
 - On a phone the top line has **↻** (reload the latest Sheet), **⇄** (collections) and **⚙**, a small menu with speed,
