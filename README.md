@@ -1,30 +1,61 @@
-# Sing Along — Jayadeva Ashtapadi
+# Sing Along
 
-A small web page that plays a song from YouTube and shows its lyrics underneath, in Telugu,
-Devanagari or English, with an optional meaning for each verse. It works on a phone (video on top,
-lyrics below) and on a computer. It is a learning tool.
+A small web page for learning songs: it plays a recording from YouTube and shows the lyrics underneath, in Telugu,
+Devanagari or English, with meanings where available. It works on a phone and on a computer.
 
-The page reads its songs **live from a Google Sheet**, so changing a song, a video or a meaning
-never needs a rebuild or a push: edit the Sheet, then refresh the page.
+Each collection of songs is one Google Sheet, read **live** by the page. Changing a song, a video or a meaning never
+needs a rebuild or a push: edit the Sheet, then refresh the page.
+
+## Collections
+Jayadeva Ashtapadi, Lalitha Sangeetham, Lalitha Sangeetham 2, Annamayya Songs, Harathi Songs, Sthotralu and
+SP Balasubrahmanyam - Private Songs. The list is in `docs/collections.js`.
 
 ## Using the page
+- Pick a collection on the home page, or with **⇄ Collections** on the player.
 - Pick a **song**, a **recording** and a **language** at the top.
-- A small **ⓘ** beside a verse opens its meaning; tapping anywhere else closes it. **All meanings** (in Display settings) opens them all.
-- **Other YouTube link…** in the recording list adds a recording on that device only. To keep it for good,
-  press **Copy added videos** and paste the rows under the last row of the Sheet's **Videos** tab.
-- On a phone, the **⚙** button opens the settings, the speed control and **+ Your own song**.
+- Tap **ⓘ** beside a verse to open its meaning; tap anywhere else to close it. **All meanings** keeps them all open.
+- **Opening slokas** shows the slokas before a song, where it has them.
+- **Word breaks** and **Transliteration** appear when the song has that text.
+- **Lyrics only** switches the video off; **Show video** brings it back.
+- **Other YouTube link…** in the recording list adds a recording on that device only. To keep it for good, press
+  **Copy added videos** and paste the rows under the last row of the Sheet's **Videos** tab.
+- **+ Your own song** adds a YouTube link with your own lyrics, on that device only.
+- On a phone, **⚙** opens the settings and speed control (close it with **Done** or a tap outside), and **Refresh**
+  reloads the latest Sheet.
 
 ## The Sheet (one per collection)
-Three tabs, described on the Sheet's own **Read me** tab:
-
-| Tab | One row is… |
+| Tab | One row is |
 |---|---|
-| Songs | a song (number, title, raga); optional `Meaning source` (or `Meanings_src`) |
-| Lines | one line (or one cell of lines) of lyrics, in each script, with its verse code; optional `meaning_te` / `meaning_en` on the verse's first row |
-| Videos | one recording of a song, with optional start and end seconds |
+| Songs | a song |
+| Lyrics | one verse, or one line of a verse |
+| Videos | one recording of a song |
+
+Other tabs (such as Read me) are ignored by the page. Columns are found by their header names.
+
+### Songs
+| Column | Use |
+|---|---|
+| `song_no` | required; links the three tabs |
+| `title` | song name in English |
+| `title_te`, `title_dev` | optional: song name in Telugu or Devanagari, used in the song list |
+| `raga`, `writer` | optional |
+| `Meaning source` or `Meanings_src` | optional: where the meanings came from |
+
+### Lyrics
+| Column | Use |
+|---|---|
+| `song_no` | the song |
+| `verse` | verse code (below) |
+| `line_no` | order of rows within a verse; may be blank if the verse is one row |
+| `telugu` | required: a row without it is not shown |
+| `devanagari`, `transliteration` | optional |
+| `telugu_phonetic` | optional: Telugu with word breaks |
+| `meaning_te`, `meaning_en` | optional: typed once, on the verse's first row |
+
+A cell may hold several lines (press Enter inside the cell); the page shows them as typed.
 
 ### Verse codes
-The `verse` column on Lines says what each row is. The Sheet holds only the code; the page translates the label.
+The Sheet holds only the code; the page translates the label.
 
 | Code | Meaning | English | Telugu | Devanagari |
 |---|---|---|---|---|
@@ -37,33 +68,43 @@ The `verse` column on Lines says what each row is. The Sheet holds only the code
 - Numbers may have a dot: `S1.1` is Gita Govindam sarga 1, sloka 1.
 - `S` rows are tucked behind **Opening slokas** only when the same song also has `P` or `C` rows. Otherwise they show.
 - Rows of one song with the same code are one verse, so give a repeated verse its own number.
-- `line_no` is the order of rows within a verse. It can be blank when a verse is one row.
-- The old Ashtapadi code `G` is still read as a charanam and shows its number only. Don't use it for new rows.
 
-Meanings are typed once, on the verse's first row. The page shows only the language chosen in the dropdown: Telugu shows
-`meaning_te`, English shows `meaning_en` (and falls back to the other if one is blank). A Verses tab is no longer read.
+### Meanings
+The page shows the meaning in the chosen language: Telugu shows `meaning_te`; English and Devanagari show
+`meaning_en`. If that one is blank, the other is shown. Under the lyrics of a song with meanings, the page shows its
+meaning source (web addresses become links). If the source is blank, or says it is not recorded, unknown or possibly
+AI-generated, the page shows a warning that most meanings are AI-generated.
 
-Under the lyrics of a song with meanings, the page shows its meaning source from the Songs tab (web addresses become
-links). If that cell is blank or says the source is not recorded or possibly AI-generated, it shows the AI warning.
+### Videos
+| Column | Use |
+|---|---|
+| `song_no` | the song |
+| `label` | what the recording list shows, such as the singer |
+| `youtube_url` | a YouTube link (watch, youtu.be, Shorts, embed or live) |
+| `start_sec`, `end_sec` | optional: one chapter of a longer video |
 
-The Sheet must be published: **File → Share → Publish to web → Entire document → Web page**.
+Some videos don't allow playing inside other pages; the page then offers a link to watch on YouTube.
 
-## Collections and the home page
-`docs/collections.js` lists the collections shown on the home page. To add one: copy the template Sheet,
-publish it, copy the spare entry in `collections.js`, fill in its name, published ID and three tab IDs, and
-push that one file. Each collection keeps its own saved data in the browser.
+## Adding a collection
+1. Copy an existing Sheet and replace its rows.
+2. Publish it: **File → Share → Publish to web → Entire document → Web page**.
+3. Copy an entry in `docs/collections.js` and fill in its name, published ID and the three tab IDs (`#gid=` in each
+   tab's address). Renaming a tab keeps its ID; deleting and recreating it does not.
+4. Bump the `?v=` number (below), commit and push.
 
-## Publishing
-GitHub Pages serves the `docs/` folder of `main`
-(Settings → Pages → Deploy from branch → `main` → `/docs`). After changing `collections.js` or `live_data.js`, bump the
-`?v=` number on their `<script>` lines in `index.html` and `player.html`, so browsers don't keep the old copy for ~10 minutes. Only the page code is in Git; the lyrics live in
-the Sheet. Everything in a published Sheet is readable by anyone with its link.
+Everything in a published Sheet is readable by anyone with its link. Each collection keeps its own saved data in
+the browser.
 
-## Running it locally
+## Publishing the page
+GitHub Pages serves the `docs/` folder of `main`. After changing `collections.js` or `live_data.js`, bump the `?v=`
+number on their `<script>` lines in `index.html` and `player.html`, so browsers don't keep an old copy.
+Only the page code is in Git; the songs live in the Sheets.
+
+## Running locally
 ```
 cd docs && python3 -m http.server 8001      # then open http://localhost:8001
 ```
 
 ## Tests
-`sh src/check.sh` (needs `python3 -m venv .venv && .venv/bin/pip install openpyxl`, and Node). It checks the Sheet
-reader and that it matches the old Python build, using `src/data/gg-template.xlsx` (an export of the Sheet; not in Git).
+`sh src/check.sh` (needs Node, and `python3 -m venv .venv && .venv/bin/pip install openpyxl`). It tests the Sheet
+reader and compares it with the older Python build, using `src/data/gg-template.xlsx` (a Sheet export; not in Git).

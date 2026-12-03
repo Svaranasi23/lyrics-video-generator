@@ -21,7 +21,7 @@ check("youtube ids", () => {
 
 const T = {
   songs: "song_no,title,raga,writer\n1,Alpha,Todi,Jayadeva\n2,Beta,,\n",
-  lines: "song_no,verse,line_no,devanagari,telugu,transliteration,telugu_phonetic,meaning_te,meaning_en\n" +
+  lyrics: "song_no,verse,line_no,devanagari,telugu,transliteration,telugu_phonetic,meaning_te,meaning_en\n" +
     "1,C1,2,d2,t2,e2,p2,,\n1,C1,1,d1,t1,e1,p1,అర్థం,meaning one\n1,S1.1,1,ds,ts,es,ps,,\n1,C2,1,d3,t3,e3,p3,-,\n1,C2,2,,,,,,\n",
   videos: "song_no,label,youtube_url,start_sec,end_sec\n1,Final,https://www.youtube.com/watch?v=abc123,,\n" +
     "1,Chapter,https://www.youtube.com/watch?v=zzz999&t=30,,120\n1,Blank,,,\n2,Short,https://youtu.be/xyz?t=5,7,\n",
@@ -43,13 +43,13 @@ check("verse labels follow the script", () => {
   assert.strictEqual(verseLabel("", "te"), "");
 });
 check("a song of slokas (and dhyana slokas) shows them as its lyrics", () => {
-  const b = buildData({ ...T, lines: T.lines + "2,D1,1,,one,,,,\n2,S1,1,,two,,,,\n" }, "Test").songs[1];
+  const b = buildData({ ...T, lyrics: T.lyrics + "2,D1,1,,one,,,,\n2,S1,1,,two,,,,\n" }, "Test").songs[1];
   assert.deepStrictEqual(b.lines.map((l) => [l.te, l.v]), [["one", "D1"], ["two", "S1"]]);
   assert.deepStrictEqual(b.slokas, []);
 });
 check("opening slokas: hidden beside a pallavi or charanam, including codes typed on line_no; old G still counts", () => {
   for (const [verse, lineNo] of [["P1", "1"], ["", "C1"], ["G1", "1"]]) {
-    const s = buildData({ songs: "song_no,title\n1,A\n", lines: `song_no,verse,line_no,telugu\n1,S1,1,s\n1,${verse},${lineNo},body\n` }, "T").songs[0];
+    const s = buildData({ songs: "song_no,title\n1,A\n", lyrics: `song_no,verse,line_no,telugu\n1,S1,1,s\n1,${verse},${lineNo},body\n` }, "T").songs[0];
     assert.deepStrictEqual([s.slokas.map((l) => l.te), s.lines.map((l) => l.te)], [["s"], ["body"]]);
   }
 });
@@ -65,7 +65,7 @@ check("song with no lines kept; raga blank; writer read", () => { assert.deepStr
 
 const bad = (patch, text) => () => assert.throws(() => buildData({ ...T, ...patch }), (e) => e.message.includes(text));
 check("a Verses tab is ignored, and a stray row with no Telugu does no harm", () => {
-  const x = buildData({ ...T, verses: "song_no,verse,kind\n9,Z,sloka\n", lines: T.lines + "2,G9,,,,,,,\n" }, "Test");
+  const x = buildData({ ...T, verses: "song_no,verse,kind\n9,Z,sloka\n", lyrics: T.lyrics + "2,G9,,,,,,,\n" }, "Test");
   assert.deepStrictEqual(x.songs[0], s1); assert.deepStrictEqual(x.songs[1].lines, []);
 });
 check("error: video for unknown song", bad({ videos: "song_no,label,youtube_url\n9,x,https://youtu.be/a\n" }, "song 9"));
@@ -84,7 +84,7 @@ check("added videos: songs with none give no rows; TSV pastes as columns", () =>
 const L2 = {
   songs: "Song_No,Title,Raga\n1,Aarti,\n2,Mangalam,Sindhu Bhairavi\n",
  
-  lines: 'song_no,verse,line_no,DEVANAGARI,Telugu,transliteration,telugu_phonetic\n' +
+  lyrics: 'song_no,verse,line_no,DEVANAGARI,Telugu,transliteration,telugu_phonetic\n' +
     '1,,P1,,"line a\nline b",,\n1,,C1,,"line c",,\n2,,c1,,"line d\nline e\nline f",,\n1,,P1,,"line g",,\n',
   videos: "song_no,label,youtube_url,start_sec,end_sec\n1,Short,https://youtube.com/shorts/ABC123?si=xyz,0,\n2,Embed,https://www.youtube.com/embed/EMB456,,\n",
 };
@@ -99,12 +99,12 @@ check("loose sheet: P1/C1 labels (upper-cased), cell line breaks kept, sheet ord
   assert.strictEqual(d2.songs[1].lines[0].v, "C1");
 });
 check("loose sheet: named verse without a Verses tab still groups", () => {
-  const d = buildData({ songs: "song_no,title\n1,A\n", lines: "song_no,verse,line_no,telugu\n1,V1,2,two\n1,V1,1,one\n", videos: "" }, "T");
+  const d = buildData({ songs: "song_no,title\n1,A\n", lyrics: "song_no,verse,line_no,telugu\n1,V1,2,two\n1,V1,1,one\n", videos: "" }, "T");
   assert.deepStrictEqual(d.songs[0].lines.map((l) => l.te), ["one", "two"]);
 });
 check("loose sheet: missing videos tab is fine; line for an unknown song errors", () => {
-  assert.deepStrictEqual(buildData({ songs: "song_no,title\n1,A\n", lines: "", videos: undefined }, "T").songs[0].sources, []);
-  assert.throws(() => buildData({ songs: "song_no,title\n1,A\n", lines: "song_no,telugu\n9,x\n" }, "T"), (e) => e.message.includes("song 9"));
+  assert.deepStrictEqual(buildData({ songs: "song_no,title\n1,A\n", lyrics: "", videos: undefined }, "T").songs[0].sources, []);
+  assert.throws(() => buildData({ songs: "song_no,title\n1,A\n", lyrics: "song_no,telugu\n9,x\n" }, "T"), (e) => e.message.includes("song 9"));
 });
 check("youtube: Shorts and embed links", () => {
   assert.deepStrictEqual(d2.songs[0].sources.map((x) => x.id), ["ABC123"]);
@@ -118,7 +118,7 @@ check("scripts: only the ones with text are reported", () => {
 
 check("meanings on codes typed in line_no", () => {
   const d = buildData({ songs: "song_no,title\n1,A\n", videos: "",
-    lines: 'song_no,verse,line_no,telugu,meaning_te,meaning_en\n1,,P1,"a\nb",,Pallavi meaning\n1,,C1,c,అర్థం,\n1,,C2,d,,\n' }, "T");
+    lyrics: 'song_no,verse,line_no,telugu,meaning_te,meaning_en\n1,,P1,"a\nb",,Pallavi meaning\n1,,C1,c,అర్థం,\n1,,C2,d,,\n' }, "T");
   const ls = d.songs[0].lines;
   assert.deepStrictEqual(ls[0].mean, { en: "Pallavi meaning" });
   assert.deepStrictEqual(ls[1].mean, { te: "అర్థం" });
@@ -149,7 +149,7 @@ check("collections: first keeps old storage keys, others get a prefix", () => {
   assert.strictEqual(storageNS([], null), "");
 });
 
-const named = () => buildData({ videos: "", lines: "song_no,telugu\n1,x\n2,y\n",
+const named = () => buildData({ videos: "", lyrics: "song_no,telugu\n1,x\n2,y\n",
   songs: "song_no,title,writer,title_te,writer_te\n1,Alpha,Zed,హ,అ\n2,Beta,Abe,క,హ\n3,Gamma,,,\n" }, "T").songs;
 const labelsOf = (script) => songList(named(), script).map((x) => x.label);
 check("song list: names only, sorted by name (no writer, raga or notes)", () =>
@@ -158,7 +158,7 @@ check("song list: Telugu names, sorted in Telugu; a blank one stays in English",
   assert.deepStrictEqual(labelsOf("te"), ["Gamma", "క", "హ"].sort((a, b) => a.localeCompare(b, "te"))));
 check("song list: no Devanagari column -> same as English", () => assert.deepStrictEqual(labelsOf("dev"), labelsOf("en")));
 
-const numbered = (titles, tes) => songList(buildData({ videos: "", lines: "",
+const numbered = (titles, tes) => songList(buildData({ videos: "", lyrics: "",
   songs: "song_no,title,title_te\n" + titles.map((t, i) => `${i + 1},${t},${tes ? tes[i] : ""}`).join("\n") + "\n" }, "T").songs, tes ? "te" : "en").map((x) => x.label);
 check("song list: numbered names sort by number (2 before 11), not as text", () =>
   assert.deepStrictEqual(numbered(["10. Ten", "2. Two", "1. One", "11. Eleven", "Alpha", "3. Three"]),
@@ -170,7 +170,7 @@ check("song list: numbers inside a name (Song 2, Song 10) sort by value", () =>
 
 check("meaning source: read from either column name; kept only when a source is named", () => {
   for (const head of ["Meaning source", "Meanings_src"]) {
-    const s = buildData({ songs: `song_no,title,${head}\n1,A,"Some Book (1916). https://example.org/x"\n2,B,Double check – source not recorded; possibly AI-generated\n3,C,-\n`, lines: "", videos: "" }, "T").songs;
+    const s = buildData({ songs: `song_no,title,${head}\n1,A,"Some Book (1916). https://example.org/x"\n2,B,Double check – source not recorded; possibly AI-generated\n3,C,-\n`, lyrics: "", videos: "" }, "T").songs;
     assert.deepStrictEqual(s.map((x) => x.meanSrc), ["Some Book (1916). https://example.org/x", undefined, undefined]);
   }
   assert.strictEqual(meaningSource("Not recorded"), "");

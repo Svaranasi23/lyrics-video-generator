@@ -5,7 +5,7 @@
 //   names  - the name in each language: te, dev, en. The page header follows the language dropdown.
 //   part   - what one song is called in the list heading (e.g. "Ashtapadi")
 //   pubId  - the long id from the Publish-to-web link (after /d/e/, before /pub). Leave "" to be asked on each device.
-//   gids   - the tab ids of that Sheet's Songs, Lines and Videos tabs (from the tab addresses, #gid=...)
+//   gids   - the tab ids of that Sheet's Songs, Lyrics and Videos tabs (from the tab addresses, #gid=...)
 window.COLLECTIONS = [
   {
     slug: "jayadeva-ashtapadi",
@@ -15,7 +15,7 @@ window.COLLECTIONS = [
     part: "Ashtapadi",
     blurb: "The 24 Ashtapadis from Jayadeva's Gita Govindam",
     pubId: "2PACX-1vQlQR-cUihBNeOPL8TshhHIN3TyCqTjd43hEY8LmzDnIb7KG3GNHMNIZrPpLm6jqrEdf_XN39HuEze6",
-    gids: { songs: 1233158892, lines: 924686161, videos: 1420763163 },
+    gids: { songs: 1233158892, lyrics: 924686161, videos: 1420763163 },
   },
   {
     slug: "traditional-songs",
@@ -25,7 +25,7 @@ window.COLLECTIONS = [
     part: "",
     blurb: "Aarti, mangalam and other light classical and traditional songs",
     pubId: "2PACX-1vTfg4reBO2qx4W88TLbMnK8Ve9h08ya3hEkNJHRU1BBx1qXImEcJelCgCNnluMJxlmynYZr6GIBqJuq",
-    gids: { songs: 1233158892, lines: 924686161, videos: 1420763163 },
+    gids: { songs: 1233158892, lyrics: 924686161, videos: 1420763163 },
   },
   {
     slug: "annamayya-songs",
@@ -35,7 +35,7 @@ window.COLLECTIONS = [
     part: "",
     blurb: "Keertanas of Tallapaka Annamacharya",
     pubId: "2PACX-1vSw7C5nJptbrY5r9HBaXRgiGGF85BRLCbrahxCoH5_oE74wA-8L4dcXXwcfozrInZ0IhT8uutpgTjfZ",
-    gids: { songs: 1233158892, lines: 924686161, videos: 1420763163 },
+    gids: { songs: 1233158892, lyrics: 924686161, videos: 1420763163 },
   },
   {
     slug: "harathi-songs",
@@ -45,7 +45,7 @@ window.COLLECTIONS = [
     part: "",
     blurb: "Harathi songs",
     pubId: "2PACX-1vQ7vbfj-CiVhBuqNCyqnGqrXFUXVP8Ph-_IZ7xxVV0YEj7ysGNC8Ahw1uqxklGAAz5nntgqEJsi8yZb",
-    gids: { songs: 1233158892, lines: 924686161, videos: 1420763163 },
+    gids: { songs: 1233158892, lyrics: 924686161, videos: 1420763163 },
   },
   {
     slug: "p-susheela-songs",
@@ -55,7 +55,7 @@ window.COLLECTIONS = [
     part: "",
     blurb: "More light music, no lyrics yet",
     pubId: "2PACX-1vT2jKEIAVvR9EkMnPRsY5JGCk8VhfbmMx0S5GuYdLMrppYWyT3hzBYPdEcMvBi-JMFWLG-Izb1qTv47",
-    gids: { songs: 1696255595, lines: 1174008020, videos: 416369533 },
+    gids: { songs: 1696255595, lyrics: 1174008020, videos: 416369533 },
   },
   {
     slug: "s-janaki-songs",
@@ -65,7 +65,7 @@ window.COLLECTIONS = [
     part: "",
     blurb: "Stotras, ashtakams and other devotional hymns",
     pubId: "2PACX-1vTu9se5k6iK6qXdFTWULHMzj8DDPvG8ayc2pQ_DzOWxIGhy5MXyuVdHkJzvAccRZ9nu_L6XMit2-Xza",
-    gids: { songs: 128475095, lines: 1446328988, videos: 1324737481 },
+    gids: { songs: 128475095, lyrics: 1446328988, videos: 1324737481 },
   },
   {
     slug: "sp-balasubrahmanyam-songs",
@@ -75,7 +75,7 @@ window.COLLECTIONS = [
     part: "",
     blurb: "Private songs sung by S.P. Balasubrahmanyam",
     pubId: "2PACX-1vSsOpRtbr1HOkakzJqmwRC8YteRvmJBLo5E5K2yyhblNdy4TbFOZHQpB8-FwVcvDhORlLG0ixTKe3Qu",
-    gids: { songs: 360075348, lines: 1718680800, videos: 398297460 },
+    gids: { songs: 360075348, lyrics: 1718680800, videos: 398297460 },
   },
   // Spare entry for the next collection: copy it, fill it in, and remove the two slashes at the start of each line.
   // {
@@ -86,6 +86,6 @@ window.COLLECTIONS = [
   //   part: "Kirtana",
   //   blurb: "",
   //   pubId: "",
-  //   gids: { songs: 0, lines: 0, videos: 0 },
+  //   gids: { songs: 0, lyrics: 0, videos: 0 },
   // },
 ];

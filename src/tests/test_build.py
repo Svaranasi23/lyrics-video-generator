@@ -22,7 +22,7 @@ def make(songs, lines, videos):
     wb.remove(wb.active)
     for name, header, data in (
         ("Songs", ["song_no", "title", "raga"], songs),
-        ("Lines", ["song_no", "verse", "line_no", "devanagari", "telugu", "transliteration", "telugu_phonetic", "meaning_te", "meaning_en"], lines),
+        ("Lyrics", ["song_no", "verse", "line_no", "devanagari", "telugu", "transliteration", "telugu_phonetic", "meaning_te", "meaning_en"], lines),
         ("Videos", ["song_no", "label", "youtube_url", "start_sec", "end_sec"], videos),
     ):
         ws = wb.create_sheet(name)

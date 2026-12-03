@@ -30,6 +30,9 @@ only after the user confirms).
 - Verses tab check 2026-12-03: Sthotralu matches Lines; Jayadeva Verses holds older meanings (Lines rewritten, likely
   from the 1877 source; user to confirm). No Verses tab deleted yet.
 
+- Meaning source committed (3e881fa). Lines tab being renamed to Lyrics (code and README updated; tab IDs unchanged,
+  so the rename and the push can happen in any order). Verses tabs and "Read me" tabs: other Claude chat.
+
 ## Open items
 (Reviewed with the user 2026-12-03.)
 - Missing lyrics: Ashtapadi 16, 21, 22 (as of the test export).

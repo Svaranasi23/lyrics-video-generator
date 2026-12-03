@@ -57,7 +57,7 @@
     return out;
   }
 
-  // The verse code on a Lines row says what the row is: P1 pallavi, A1 anupallavi, C1 charanam, S1 sloka, D1 dhyana sloka.
+  // The verse code on a Lyrics row says what the row is: P1 pallavi, A1 anupallavi, C1 charanam, S1 sloka, D1 dhyana sloka.
   const LABELS = { P: { en: "P", te: "ప", dev: "प" }, A: { en: "A", te: "అ.ప", dev: "अ.प" }, C: { en: "C", te: "చ", dev: "च" },
     S: { en: "S", te: "శ్లో", dev: "श्लो" }, D: { en: "D", te: "ధ్యా", dev: "ध्या" } };
   /** "c2" -> {type: "C", num: "2"}; null for anything that is not a code. G is the old Ashtapadi code for a charanam. */
@@ -84,7 +84,7 @@
     return out;
   }
 
-  /** tabs = { songs, lines, videos } as CSV text. */
+  /** tabs = { songs, lyrics, videos } as CSV text. */
   function buildData(tabs, title) {
     const songs = new Map();
     for (const r of rowsOf(tabs.songs)) {
@@ -97,16 +97,16 @@
       if (src) song.meanSrc = src;
       songs.set(no, song);
     }
-    const verses = new Map();  // "song|verse" -> info, in the order verses first appear on the Lines tab
-    for (const r of rowsOf(tabs.lines)) {
-      const no = toInt(r.song_no, `Lines row ${r._row} song_no`), verse = cell(r.verse);
-      if (!songs.has(no)) throw new Error(`Lines row ${r._row}: song ${no} is not in the Songs tab`);
+    const verses = new Map();  // "song|verse" -> info, in the order verses first appear on the Lyrics tab
+    for (const r of rowsOf(tabs.lyrics)) {
+      const no = toInt(r.song_no, `Lyrics row ${r._row} song_no`), verse = cell(r.verse);
+      if (!songs.has(no)) throw new Error(`Lyrics row ${r._row}: song ${no} is not in the Songs tab`);
       const lineNo = cell(r.line_no), numeric = /^\d+(\.\d+)?$/.test(lineNo);
       // With no verse, each row is its own section, and a text line_no (P1, C1...) is its code.
       const code = verse || (numeric ? "" : lineNo), key = no + "|" + (verse ? verse.toUpperCase() : "#row" + r._row);
       // A cell may hold several lines (Enter inside the cell); the page shows them as typed.
       const line = { dev: cell(r.devanagari), te: cell(r.telugu), en: cell(r.transliteration), tes: cell(r.telugu_phonetic) };
-      const order = lineNo && numeric ? toInt(lineNo, `Lines row ${r._row} line_no`) : r._row;
+      const order = lineNo && numeric ? toInt(lineNo, `Lyrics row ${r._row} line_no`) : r._row;
       if (!verses.has(key)) verses.set(key, { no, code: parseCode(code) ? code.toUpperCase() : code, mean: {}, lines: [] });
       const info = verses.get(key);  // optional meaning_te / meaning_en, on the verse's first line row
       for (const k of ["te", "en"]) { const m = cell(r["meaning_" + k]); if (m && !info.mean[k]) info.mean[k] = m; }

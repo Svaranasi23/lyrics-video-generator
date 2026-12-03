@@ -266,8 +266,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=18"></script>
-<script src="collections.js?v=18"></script>
+<script src="live_data.js?v=19"></script>
+<script src="collections.js?v=19"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 const BAKED_TIMINGS = {};
@@ -764,9 +764,9 @@ async function fetchTab(id, name) {
   } finally { clearTimeout(timer); }
 }
 async function loadLive(id) {
-  const names = ["songs", "lines", "videos"];
-  const [songs, lines, videos] = await Promise.all(names.map((n) => fetchTab(id, n)));
-  return LiveData.buildData({ songs, lines, videos }, CFG.title);
+  const names = ["songs", "lyrics", "videos"];
+  const [songs, lyrics, videos] = await Promise.all(names.map((n) => fetchTab(id, n)));
+  return LiveData.buildData({ songs, lyrics, videos }, CFG.title);
 }
 function showMsg(html) { $("dataMsg").innerHTML = html; $("dataMsg").hidden = !html; }
 function showSetup(extra) {

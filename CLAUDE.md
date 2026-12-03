@@ -6,7 +6,7 @@ Learning tool. No audio downloads (YouTube ToS). Full context: [docs/HANDOFF.md]
 ## Where things are
 - The site is `docs/` (published by GitHub Pages from `main` `/docs`): `index.html` home page, `player.html` the
   player, `live_data.js` the Sheet reader, `collections.js` the list of collections (Sheet published IDs and tab ids).
-- The page reads each collection's published Google Sheet live (tabs Songs, Lines, Videos). No build step
+- The page reads each collection's published Google Sheet live (tabs Songs, Lyrics, Videos). No build step
   for data. The Sheet is the master copy; `src/data/*.xlsx` exports are throwaway, used only by the tests.
 - `src/build.py` (old Python build) stays as a cross-check; `src/tests/parity_live.py` proves the JS reader matches it.
   `src/convert_to_template.py` was the one-time converter from the old sheet.

@@ -2,7 +2,7 @@
 
 Usage: python build.py data/gg-template.xlsx template.html dist/index.html [collection title]
 
-The workbook has tabs Songs, Lines, Videos (see its "Read me" tab).
+The workbook has tabs Songs, Lyrics (formerly Lines), Videos (see its "Read me" tab).
 Meanings are optional per verse: a blank cell publishes nothing.
 """
 import json
@@ -64,7 +64,8 @@ def verse_type(code):
 
 def build_data(path, title=DEFAULT_TITLE):
     wb = openpyxl.load_workbook(path, data_only=True)
-    for tab in ("Songs", "Lines", "Videos"):
+    lyrics_tab = "Lines" if "Lines" in wb.sheetnames else "Lyrics"  # old exports say Lines
+    for tab in ("Songs", lyrics_tab, "Videos"):
         if tab not in wb.sheetnames:
             raise ValueError(f"missing tab: {tab}")
 
@@ -78,11 +79,11 @@ def build_data(path, title=DEFAULT_TITLE):
         if src and not re.search(r"not recorded|unknown|possibly ai|^ai\b", src, re.I):
             songs[no]["meanSrc"] = src
 
-    verses = {}  # (song, verse) -> info, in the order verses first appear on the Lines tab
-    for r in rows(wb["Lines"]):
-        no = to_int(r.get("song_no"), f"Lines row {r['_row']} song_no")
+    verses = {}  # (song, verse) -> info, in the order verses first appear on the Lyrics tab
+    for r in rows(wb[lyrics_tab]):
+        no = to_int(r.get("song_no"), f"Lyrics row {r['_row']} song_no")
         if no not in songs:
-            raise ValueError(f"Lines row {r['_row']}: song {no} is not in the Songs tab")
+            raise ValueError(f"Lyrics row {r['_row']}: song {no} is not in the Songs tab")
         verse, line_no = cell(r.get("verse")), cell(r.get("line_no"))
         numeric = bool(re.fullmatch(r"\d+(\.\d+)?", line_no))
         code = verse or ("" if numeric else line_no)
