@@ -72,6 +72,15 @@
     return c.type === "G" ? c.num : (LABELS[c.type][script] || LABELS[c.type].en) + c.num;
   }
 
+  const WRITER_LABEL = { te: "రచన", dev: "रचना", en: "Writer" };
+  /** The writer line for a song, or "" when there is no writer or the collection's name already names them. */
+  function writerLine(writer, collection, script) {
+    const words = (v) => " " + cell(v).toLowerCase().replace(/\./g, "").split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean).join(" ") + " ";
+    const w = words(writer);
+    if (!w.trim() || words(collection).includes(w)) return "";
+    return (WRITER_LABEL[script] || WRITER_LABEL.en) + ": " + cell(writer);
+  }
+
   /** The Songs tab's meaning source, or "" when no real source is named (blank, "source not recorded", "possibly AI-generated"). */
   function meaningSource(v) {
     const s = cell(v);
@@ -179,6 +188,6 @@
     return has;
   }
 
-  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts };
+  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);

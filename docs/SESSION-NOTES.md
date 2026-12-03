@@ -1,10 +1,11 @@
-# Session notes (as of 2026-12-03, last pushed commit dc6c41e)
+# Session notes (as of 2026-12-03, code at a7240af, pushed)
 
 Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUDE.md; how the page and Sheets work is
 in README.md (rewritten 2026-12-03).
 
 ## Current state
-User confirmed the session's fixes on the phone, including full width. Only the large-font check is still unconfirmed.
+All pushed. User confirmed on the phone that it works (full width, new top bar, "No lyrics" button). Only the
+large-font check on the user's mother's phone is still unconfirmed.
 - 7 collections in docs/collections.js (slug = title shown):
   jayadeva-ashtapadi; traditional-songs = Lalitha Sangeetham; annamayya-songs; harathi-songs;
   p-susheela-songs = Lalitha Sangeetham 2; s-janaki-songs = Sthotralu;
@@ -33,12 +34,15 @@ User confirmed the session's fixes on the phone, including full width. Only the 
 - "+ Your own song" is hidden (`OWN_SONGS = false` in player.html), including songs saved earlier in a browser. A song
   without lyrics now says "Lyrics have not been added to the app yet." Deleted `src/convert_to_template.py`.
 - The video switch is solid accent colour; for a song without lyrics it reads "No lyrics", greyed and dashed, and the
-  video shows (the saved choice returns on the next song). This styling is committed; to push and try.
+  video shows (the saved choice returns on the next song). (a7240af)
 - Phone top: name with ↻ ⇄ ⚙; song, recording, Lyrics only / Show video and language on the second line. ⚙ opens a
   small menu (speed 0.5 to 1.25, display toggles shown only when the song has them, A−/A+); no title card, Done button,
   "Display settings" heading or Copy added videos there. Pickers are narrow (about 85px at 375px wide).
-  Changes since dc6c41e are committed; to push and try (real YouTube and the user's phones not yet tried).
-- Shared scripts are at `?v=21` in index.html and player.html. Bump when collections.js or live_data.js changes.
+- Shared scripts are at `?v=22` in index.html and player.html. Bump when collections.js or live_data.js changes.
+
+## Writer line (built after a7240af, not pushed yet)
+- Above the first verse: "Writer: <name>" (label follows the language; name as typed in the Sheet). Hidden when the
+  collection title contains the name (Jayadeva, Annamayya). `LiveData.writerLine`, unit tested.
 
 ## Open items
 - Large phone fonts: not yet confirmed on the user's mother's phone. If still cut off, ask iPhone or Android and for a
@@ -49,11 +53,12 @@ User confirmed the session's fixes on the phone, including full width. Only the 
 - Videos with embedding off: ongoing; user replaces them as they come across them. Old list:
   `src/data/videos-embedding-off.csv` (not in Git).
 - Jayadeva Sheet backup tabs can be deleted by the user when no longer wanted (the page ignores them).
+- Annamayya song "శ్రమము చాలన…": its SVBC TTD recording has embedding off (user's screenshot, 2026-12-03).
 - Home page still says most meanings are AI-generated; left as is.
 - Source of the song contexts is not shown on the page; raised once, user did not ask for it.
 
 Closed or parked: Verses tab removal and Lyrics rename; blank row stopping a collection (a row with no Telugu is now
-ignored); AI note seen; six speed buttons fit one phone row; old GitHub token deleted; "Listen on YouTube" link in
+ignored); AI note seen; speeds on the phone menu are 0.5 to 1.25 (desktop keeps all six); old GitHub token deleted; "Listen on YouTube" link in
 Lyrics-only mode not added; better song picker parked (long list is OK for now). The user rejected a note inside every
 meaning box.
 

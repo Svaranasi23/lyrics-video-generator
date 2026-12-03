@@ -1,6 +1,6 @@
 // Unit tests for docs/live_data.js. Run: node tests/test_live_data.js
 const assert = require("assert");
-const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, verseLabel, meaningSource, linkParts } = require("../../docs/live_data.js");
+const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, verseLabel, meaningSource, linkParts, writerLine } = require("../../docs/live_data.js");
 
 let fails = 0;
 function check(name, fn) {
@@ -188,6 +188,16 @@ check("song context: both languages read, blank ones left out, picked by script"
   assert.deepStrictEqual(s.map((x) => x.context), [{ te: "నేపథ్యం", en: "Background" }, { en: "Only English" }, undefined]);
   assert.strictEqual(pickMeaning(s[0].context, "dev").text, "Background");
   assert.strictEqual(pickMeaning(s[1].context, "te").text, "Only English");
+});
+
+check("writer line: shown unless the collection's name already has the writer", () => {
+  assert.strictEqual(writerLine("Annamayya", "Annamayya Songs", "en"), "");
+  assert.strictEqual(writerLine("jayadeva", "Jayadeva Ashtapadi", "te"), "");
+  assert.strictEqual(writerLine("S.P. Balasubrahmanyam", "SP Balasubrahmanyam - Private Songs", "en"), "");
+  assert.strictEqual(writerLine("Peda Tirumalacharya", "Annamayya Songs", "en"), "Writer: Peda Tirumalacharya");
+  assert.strictEqual(writerLine("Devulapalli", "Lalitha Sangeetham", "te"), "రచన: Devulapalli");
+  assert.strictEqual(writerLine("Anna", "Annamayya Songs", "dev"), "रचना: Anna");
+  for (const blank of ["", "-", undefined]) assert.strictEqual(writerLine(blank, "Harathi Songs", "en"), "");
 });
 
 process.exit(fails ? 1 : 0);
