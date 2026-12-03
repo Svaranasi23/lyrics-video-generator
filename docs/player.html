@@ -38,37 +38,42 @@
   summary { cursor:pointer; font-weight:500; color:var(--muted); }
   @media (min-width: 861px) { .left { position:sticky; top:84px; align-self:start; } }
   .phone-only { display:none; }
-  #toolsShade, #toolsDone { display:none; }
+  #toolsShade { display:none; }
   .tools { display:contents; }
   .mean { margin:2px 10px 10px 62px; padding:8px 12px; border-left:3px solid var(--accent); background:var(--accent-soft);
           border-radius:0 8px 8px 0; font-size:calc(14.5px * var(--size)); line-height:1.6; white-space:pre-line; }
   .mean div + div { margin-top:6px; }
   .aiNote { margin:14px 10px 8px; font-style:italic; text-align:center; }
   .srcNote { font-style:normal; text-align:left; overflow-wrap:anywhere; }
-  /* Phone: video on top, lyrics + meanings fill the rest of the screen, everything else behind the gear button */
+  /* Phone: video on top, lyrics + meanings fill the rest of the screen; speed and display choices in a small menu under ⚙ */
   @media (max-width: 860px) {
     body { height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
     header { position:static; flex-wrap:nowrap; padding:8px 10px; gap:8px; }
     header h1, #addSongBtn, header .grow { display:none; }
     header select { flex:1; min-width:0; }
     .phone-only { display:inline-block; }
-    #phoneBar { display:flex; align-items:center; gap:8px; }
     #colBar { display:flex; align-items:center; gap:8px; padding:6px 10px; background:var(--panel); border-bottom:1px solid var(--line); font-size:14px; }
     #colBar b { font-size:19px; font-weight:600; line-height:1.35; min-width:0; }  /* as large as the lyrics; a long name wraps */
-    #colBar button { padding:4px 10px; font-size:13px; flex:none; white-space:nowrap; }
+    #colBar button { min-width:40px; min-height:34px; padding:2px 8px; font-size:17px; flex:none; }
     header #colBtn { display:none; }
-    header #copyVideosBtn, header #lyricsOnlyBtn { display:none; }
-    #phoneBar { flex-wrap:wrap; }  /* on a phone the button lives in the gear panel */
-    #sheetRow { display:flex; }
+    header #copyVideosBtn { display:none; }
+    /* "Lyrics only" / "Show video" is always in the top bar; the song and recording pickers share the spare width */
+    header { gap:6px; }
+    header select { flex:1 1 0; }
+    header #lyricsOnlyBtn { flex:none; white-space:nowrap; font-size:13px; padding-left:8px; padding-right:8px; }
+    header #scriptSel { flex:0 0 86px; }
     main { flex:1; min-height:0; display:flex; flex-direction:column; gap:0; padding:0; width:100%; margin:0; }  /* full width whatever the song: the desktop auto margin would shrink it to the longest line */
     .left { display:block; flex:none; }
     .video { border-radius:0; }
     .tools { display:none; }
-    body.tools-open .tools { display:block; position:fixed; left:0; right:0; bottom:0; max-height:60dvh; overflow:auto;
-      background:var(--bg); padding:10px; border-top:1px solid var(--line); z-index:10; box-shadow:0 -6px 20px rgba(0,0,0,.18); }
-    .tools > * { margin-bottom:10px; }
-    body.tools-open #toolsShade { display:block; position:fixed; inset:0; z-index:9; }  /* a tap outside the panel closes it, without also hitting what's underneath */
-    body.tools-open #toolsDone { display:block; position:sticky; bottom:0; width:100%; margin:0; }
+    body.tools-open .tools { display:flex; flex-direction:column; gap:12px; position:fixed; right:8px; top:var(--menuTop, 52px);
+      width:min(310px, calc(100vw - 16px)); max-height:calc(100dvh - var(--menuTop, 52px) - 8px); overflow:auto; background:var(--panel);
+      padding:12px; border:1px solid var(--line); border-radius:12px; z-index:10; box-shadow:0 8px 24px rgba(0,0,0,.22); }
+    .tools .card { border:0; padding:0; background:none; }
+    .tools button { font-size:14px; padding:6px 10px; }
+    .tools #settings summary, .tools #showLabel { display:none; }
+    #rateSeg button[data-rate="0.25"], #rateSeg button[data-rate="1.5"] { display:none; }
+    body.tools-open #toolsShade { display:block; position:fixed; inset:0; z-index:9; }  /* a tap outside the menu closes it, without also hitting what's underneath */
     .lyrics { flex:1; min-height:0; max-height:none; border-radius:0; border-width:1px 0 0; padding:4px; }
   }
   .video { position:relative; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; }
@@ -106,10 +111,9 @@
   a { color:var(--accent); }
   #scriptRow, #scriptSeg { display:none; }  /* the language dropdown at the top does this */
   .info { padding:0 4px; margin-top:2px; border:0; background:none; color:var(--accent); cursor:pointer; font-size:14px; }
-  #sheetRow { display:none; }
   /* Lyrics only: the video (and its audio) is switched off entirely */
   body.lyrics-only #videoMsg, body.lyrics-only .video, body.lyrics-only #srcSel, body.lyrics-only #copyVideosBtn, body.lyrics-only #protoWarn,
-  body.lyrics-only .play-only, body.lyrics-only #sheetRow { display:none !important; }
+  body.lyrics-only .play-only { display:none !important; }
   body.lyrics-only main { grid-template-columns:1fr; max-width:900px; }
   body.lyrics-only .left { position:static; }
   .colitem { display:block; padding:12px 14px; border:1px solid var(--line); border-radius:10px; margin:8px 0; color:inherit; text-decoration:none; }
@@ -129,7 +133,7 @@
 </style>
 </head>
 <body>
-<div id="colBar" class="phone-only"><b><span class="te" id="colNative3"></span><span id="colTitle3"></span></b><span class="grow"></span><button id="refreshBtn" title="Reload the page and read the latest lyrics from the Sheet">↻ Refresh</button><button class="colmenu" title="Switch to another collection">⇄ Collections</button></div>
+<div id="colBar" class="phone-only"><b><span class="te" id="colNative3"></span><span id="colTitle3"></span></b><span class="grow"></span><button id="refreshBtn" aria-label="Refresh" title="Reload the page and read the latest lyrics from the Sheet">↻</button><button class="colmenu" aria-label="Collections" title="Switch to another collection">⇄</button><button id="toolsBtn" aria-label="Settings" title="Settings">⚙</button></div>
 <header>
   <h1><span class="te" id="colNative" style="color:inherit"></span><span id="colTitle"></span><span> · Sing Along</span></h1>
   <button class="colmenu" id="colBtn" title="Switch to another collection">⇄ Collections</button>
@@ -138,9 +142,8 @@
   <button id="lyricsOnlyBtn" title="Hide the video and audio and show only the lyrics">Lyrics only</button>
   <button id="copyVideosBtn" title="Copy the recordings you added on this device, ready to paste into the Videos tab of your Sheet">Copy added videos</button>
   <select id="scriptSel" aria-label="Language"><option value="te">తెలుగు</option><option value="dev">देवनागरी</option><option value="en">English</option></select>
-  <button id="addSongBtn" title="Add any song with your own lyrics">+ Your own song</button>
+  <button id="addSongBtn" title="Add any song with your own lyrics" hidden><!-- hidden from users: see OWN_SONGS -->+ Your own song</button>
   <span class="grow"></span>
-  <button id="toolsBtn" class="phone-only" aria-label="Settings" title="Settings">⚙</button>
 </header>
 
 <div id="dataMsg" class="banner" hidden></div>
@@ -153,7 +156,7 @@
     </div>
     <div id="videoMsg" class="banner" hidden></div>
     <div class="tools" id="tools">
-    <div class="card phone-only" id="phoneBar"><b><span class="te" id="colNative2"></span><span id="colTitle2"></span> · Sing Along</b><span class="grow"></span><button id="addSongBtn2">+ Your own song</button><button id="lyricsOnlyBtn2" title="Hide the video and audio and show only the lyrics">Lyrics only</button></div>
+    <button id="addSongBtn2" hidden>+ Your own song</button><!-- hidden from users: see OWN_SONGS -->
     <div class="card play-only">
       <div class="row">
         <span class="label">Speed</span>
@@ -170,7 +173,7 @@
         <div class="seg" id="scriptSeg">
           <button data-script="te" class="on">తెలుగు</button><button data-script="dev">देवनागरी</button><button data-script="en">English</button>
         </div>
-        <span class="label" style="margin-left:6px">Show</span>
+        <span class="label" id="showLabel" style="margin-left:6px">Show</span>
         <button id="splitBtn" title="Show the Telugu with word breaks (pada-chheda)">Word breaks</button>
         <button id="translitBtn" class="on" title="Show the English transliteration under each line">Transliteration</button>
         <button id="slokaBtn" title="Include the slokas before this ashtapadi">Opening slokas</button>
@@ -180,12 +183,7 @@
         <span class="label">Text</span>
         <button id="smallerBtn">A−</button><button id="biggerBtn">A+</button>
       </div>
-      <div class="row" style="margin-top:10px" id="sheetRow">
-        <span class="label">Sheet</span>
-        <button id="copyVideosBtn2" title="Copy the recordings you added on this device, ready to paste into the Videos tab of your Sheet">Copy added videos</button>
-      </div>
     </details>
-    <button id="toolsDone" class="primary">Done</button>
     </div>
     <div id="toolsShade"></div>
   </section>
@@ -258,10 +256,13 @@ function parseYouTube(url) {
 }
 
 /* ---------- songs: built-in + user-added ---------- */
+/* "+ Your own song" is INVISIBLE TO USERS (turned off 2026-12-03). Such a song lives only in one browser, and we do not
+   want to support that. The code is kept: set OWN_SONGS to true to show the buttons and any songs saved earlier. */
+const OWN_SONGS = false;
 function customSongs() { return store.get("gg-custom-songs", []); }
 function allSongs() {
   const built = (DATA ? DATA.songs : []).map((s) => ({ ...s, key: `gg${s.no}` }));  // labelled and sorted by renderSongOptions
-  const mine = customSongs().map((s) => ({ ...s, label: s.title }));
+  const mine = (OWN_SONGS ? customSongs() : []).map((s) => ({ ...s, label: s.title }));
   return [...built, ...mine];
 }
 
@@ -346,11 +347,13 @@ function renderLyrics() {
   const sub = prefs.translit && prefs.script !== "en" ? "en" : null;
   let html = "", lastKind = null, lastV = null, pend = null, lastKey = null, mi = 0;
   const hasMeanings = S.lines.some((l) => l.mean); S.openMeans = S.openMeans || new Set();
-  $("meaningBtn").hidden = !hasMeanings;
+  $("meaningBtn").hidden = !hasMeanings;  // the menu offers only what this song can show
+  $("slokaBtn").hidden = !(S.song.slokas && S.song.slokas.length);
+  $("translitBtn").hidden = !(S.has && S.has.en) || prefs.script === "en" || !S.lines.length;
   const meanHtml = (x) => { const pm = LiveData.pickMeaning(x.m, prefs.script);  // only the language chosen in the dropdown
     const open = prefs.meanings === true || S.openMeans.has(x.id);
     return pm ? `<div class="mean" id="mean-${x.id}"${open ? "" : " hidden"}><div class="${pm.lang}">${escapeHtml(pm.text)}</div></div>` : ""; };
-  if (!S.lines.length) html = `<p class="hint" style="padding:10px">The spreadsheet has no lyrics for this song yet. Use <b>+ Your own song</b> to paste them, or add them to the sheet.</p>`;
+  if (!S.lines.length) html = `<p class="hint" style="padding:10px">Lyrics have not been added to the app yet.</p>`;
   const ctx = LiveData.pickMeaning(S.song.context, prefs.script);  // what the song is about, above the first verse
   if (ctx) html = `<p class="songContext ${ctx.lang}">${escapeHtml(ctx.text)}</p>` + html;
   S.lines.forEach((l) => {
@@ -384,6 +387,7 @@ function selectSong(key, srcIndex) {
   $("songSel").value = S.song.key; renderSources();
   buildLines();
   $("videoMsg").hidden = true;
+  applyLyricsOnly();
   if (S.src && S.player) S.player.load(S.src.id, S.src.start || 0);
   renderLyrics();
   store.set("gg-last-song", { key: S.song.key, label: S.song.title });
@@ -418,8 +422,11 @@ $("translitBtn").onclick = () => { prefs.translit = !prefs.translit; savePrefs()
 $("slokaBtn").onclick = () => { prefs.slokas = !prefs.slokas; savePrefs(); syncPrefButtons(); buildLines(); renderLyrics(); };
 $("meaningBtn").onclick = () => { prefs.meanings = !prefs.meanings; savePrefs(); syncPrefButtons(); renderLyrics(); };
 $("refreshBtn").onclick = () => location.reload();  // phones have no pull-to-refresh here: only the lyrics box scrolls
-$("toolsBtn").onclick = () => document.body.classList.toggle("tools-open");
-$("toolsDone").onclick = $("toolsShade").onclick = () => document.body.classList.remove("tools-open");
+$("toolsBtn").onclick = () => {  // the menu opens just under the top line, however tall the collection name makes it
+  document.documentElement.style.setProperty("--menuTop", `${Math.round($("colBar").getBoundingClientRect().bottom) + 4}px`);
+  $("settings").open = true; document.body.classList.toggle("tools-open");
+};
+$("toolsShade").onclick = () => document.body.classList.remove("tools-open");
 $("smallerBtn").onclick =() => { prefs.size = Math.max(0.7, +(prefs.size - 0.1).toFixed(2)); savePrefs(); syncPrefButtons(); };
 $("biggerBtn").onclick = () => { prefs.size = Math.min(1.8, +(prefs.size + 0.1).toFixed(2)); savePrefs(); syncPrefButtons(); };
 function copyText(text, okMsg) {
@@ -431,7 +438,7 @@ function fallbackCopy(text, okMsg) {
   const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
   try { document.execCommand("copy"); toast(okMsg); } catch { toast("Couldn't copy — select the text manually"); } ta.remove();
 }
-/* ---------- user songs ---------- */
+/* ---------- user songs (invisible to users while OWN_SONGS is false; the dialog still adds recordings) ---------- */
 let editing = null, urlOnly = false;
 function openSongDialog(song) {
   editing = song || null; urlOnly = false;
@@ -481,6 +488,7 @@ $("songOk").onclick = () => {
   $("songDlg").close(); renderSelectors(); selectSong(key, 0);
 };
 $("addSongBtn").onclick = () => openSongDialog(null);
+$("addSongBtn").hidden = $("addSongBtn2").hidden = !OWN_SONGS;
 window.onVideoOk = () => { $("videoMsg").hidden = true; };
 window.onVideoError = (code) => {  // show the reason and a way to watch it on YouTube itself
   const v = S.src, link = v ? `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}${v.start ? "&t=" + v.start : ""}` : "https://www.youtube.com/";
@@ -496,24 +504,22 @@ function meaningNote(src, te) {  // under the lyrics: where the meanings came fr
   const body = LiveData.linkParts(src).map((x) => x.url ? `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${te ? "లింక్" : "link"} ↗</a>` : escapeHtml(x.text)).join("");
   return `<p class="${cls} srcNote"><b>${te ? "అర్థాల మూలం" : "Meaning source"}:</b> ${body}</p>`;
 }
-function applyLyricsOnly() {
-  const on = prefs.lyricsOnly === true; document.body.classList.toggle("lyrics-only", on);
-  ["lyricsOnlyBtn", "lyricsOnlyBtn2"].forEach((id) => { const b = $(id); b.classList.toggle("on", on); b.textContent = on ? "Show video" : "Lyrics only";
-    b.title = on ? "Bring the video back" : "Hide the video and audio and show only the lyrics"; });
+function applyLyricsOnly() {  // a song without lyrics keeps its video, and the button is inactive; your choice is remembered
+  const has = !S.song || S.song.lines.length > 0 || !!(S.song.slokas && S.song.slokas.length);
+  const on = prefs.lyricsOnly === true && has; document.body.classList.toggle("lyrics-only", on);
+  if (S.player && on && !(S.player instanceof NullPlayer)) { try { S.player.pause(); } catch {} S.realPlayer = S.player; S.player = new NullPlayer(); }
+  else if (!on && S.player instanceof NullPlayer) S.player = S.realPlayer || new YouTubePlayer(() => { S.ready = true; S.player.setRate(prefs.rate); });
+  ["lyricsOnlyBtn"].forEach((id) => { const b = $(id); b.disabled = !has; b.classList.toggle("on", on); b.textContent = on ? "Show video" : "Lyrics only";
+    b.title = !has ? "This song has no lyrics yet" : on ? "Bring the video back" : "Hide the video and audio and show only the lyrics"; });
 }
 function setLyricsOnly(on) {
-  prefs.lyricsOnly = on; savePrefs();
-  if (on) { try { S.player.pause(); } catch {} S.realPlayer = S.player instanceof NullPlayer ? S.realPlayer : S.player; S.player = new NullPlayer(); }
-  else if (S.player instanceof NullPlayer) {
-    S.player = S.realPlayer || new YouTubePlayer(() => { S.ready = true; S.player.setRate(prefs.rate); });
-    if (S.src) S.player.load(S.src.id, S.src.start || 0);
-  }
-  applyLyricsOnly();
+  prefs.lyricsOnly = on; savePrefs(); applyLyricsOnly();
+  if (!on && S.src) S.player.load(S.src.id, S.src.start || 0);
 }
-$("lyricsOnlyBtn").onclick = $("lyricsOnlyBtn2").onclick = () => setLyricsOnly(prefs.lyricsOnly !== true);
+$("lyricsOnlyBtn").onclick = () => setLyricsOnly(prefs.lyricsOnly !== true);
 function updateCopyBtn() {  // grey out the copy buttons while nothing has been added on this device
   const n = LiveData.addedVideoRows(DATA ? DATA.songs : [], (x) => store.get(`gg-extra-src:gg${x.no}`, [])).length;
-  ["copyVideosBtn", "copyVideosBtn2"].forEach((id) => { const b = $(id); b.disabled = n === 0;
+  ["copyVideosBtn"].forEach((id) => { const b = $(id); b.disabled = n === 0;
     b.title = n ? `Copy the ${n} recording${n > 1 ? "s" : ""} you added on this device, ready to paste into the Videos tab of your Sheet` : "Nothing to copy: no recordings added on this device yet"; });
 }
 function copyAddedVideos() {
@@ -521,7 +527,7 @@ function copyAddedVideos() {
   if (!rows.length) { toast("No recordings added on this device yet"); return; }
   copyText(LiveData.toTSV(rows), `Copied ${rows.length} recording${rows.length > 1 ? "s" : ""}. Paste under the last row of the Videos tab.`);
 }
-$("copyVideosBtn").onclick = copyAddedVideos; $("copyVideosBtn2").onclick = copyAddedVideos;
+$("copyVideosBtn").onclick = copyAddedVideos;
 $("addSongBtn2").onclick = () => { document.body.classList.remove("tools-open"); openSongDialog(null); };
 
 function syncPrefButtons() {
@@ -613,7 +619,7 @@ $("colClose").onclick = () => $("colDlg").close();
 function applyCollection() {  // the collection's name follows the language dropdown
   try { localStorage.setItem("gg-last-collection", COL ? COL.slug : ""); } catch {}
   const name = (CFG.names && CFG.names[prefs.script]) || (prefs.script === "te" && CFG.native) || CFG.title;
-  ["", "2", "3"].forEach((n) => { const el = $("colNative" + n); el.textContent = name; el.className = scriptClass(prefs.script); $("colTitle" + n).textContent = ""; });
+  ["", "3"].forEach((n) => { const el = $("colNative" + n); el.textContent = name; el.className = scriptClass(prefs.script); $("colTitle" + n).textContent = ""; });
   document.title = `${CFG.title} — Sing Along`;
 }
 

@@ -16,12 +16,13 @@ SP Balasubrahmanyam - Private Songs. The list is in `docs/collections.js`.
 - Tap **ⓘ** beside a verse to open its meaning; tap anywhere else to close it. **All meanings** keeps them all open.
 - **Opening slokas** shows the slokas before a song, where it has them.
 - **Word breaks** and **Transliteration** appear when the song has that text.
-- **Lyrics only** switches the video off; **Show video** brings it back.
+- **Lyrics only** switches the video off; **Show video** brings it back. A song without lyrics always shows its video,
+  and the button is inactive.
 - **Other YouTube link…** in the recording list adds a recording on that device only. To keep it for good, press
   **Copy added videos** and paste the rows under the last row of the Sheet's **Videos** tab.
-- **+ Your own song** adds a YouTube link with your own lyrics, on that device only.
-- On a phone, **⚙** opens the settings and speed control (close it with **Done** or a tap outside), and **Refresh**
-  reloads the latest Sheet.
+- On a phone the top line has **↻** (reload the latest Sheet), **⇄** (collections) and **⚙**, a small menu with speed,
+  word breaks, transliteration, opening slokas, all meanings and text size, as far as the song has them (tap outside to
+  close). **Lyrics only** sits beside the pickers. **Copy added videos** is on desktop only.
 
 ## The Sheet (one per collection)
 | Tab | One row is |

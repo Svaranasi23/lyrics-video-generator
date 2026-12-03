@@ -9,10 +9,10 @@ from one Google Sheet per collection. Learning tool. No audio downloads (YouTube
 - The page reads each collection's published Google Sheet live (tabs Songs, Lyrics, Videos). No build step
   for data. The Sheet is the master copy; `src/data/*.xlsx` exports are throwaway, used only by the tests.
 - `src/build.py` (old Python build) stays as a cross-check; `src/tests/parity_live.py` proves the JS reader matches it.
-  `src/convert_to_template.py` was the one-time converter from the old sheet (outdated tab layout).
 - The `verse` column on the Lyrics tab is a code (P, A, C, S, D) that sets the row's type and label (README "Verse codes").
   There is no Verses tab.
-- Design decisions: no per-line timing (the timing code was removed), meanings optional per verse (tap to reveal),
+- Design decisions: "+ Your own song" is hidden from users (`OWN_SONGS = false` in player.html; code kept),
+  no per-line timing (the timing code was removed), meanings optional per verse (tap to reveal),
   saved data in the browser is per collection, "Copy added videos" moves browser-added recordings into the Sheet.
 - Phase 1 research: `Sri_Gigs/LyricVideo/phase1-market-research.md`. [docs/HANDOFF.md](docs/HANDOFF.md) is old history.
 
@@ -21,6 +21,7 @@ from one Google Sheet per collection. Learning tool. No audio downloads (YouTube
 - Write and run unit tests yourself in the Build loop (`sh src/check.sh` after every change).
   Real YouTube player / mobile Safari testing is the user's (UAT); help debug from filtered logs.
 - Token-conscious: targeted reads, no routine subagents.
+- Commit only when asked. Phone layout changes: check several songs in more than one collection, not just one.
 - Ask before pushing or changing repo visibility. Repo: `Svaranasi23/lyrics-video-generator` (public, needed for free
   Pages). Pushing needs the user's own signed-in terminal (fine-grained token); the sandbox cannot push.
 

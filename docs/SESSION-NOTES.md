@@ -1,10 +1,10 @@
-# Session notes (as of 2026-12-03, code at 5af2ac8, pushed)
+# Session notes (as of 2026-12-03, last pushed commit dc6c41e)
 
 Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUDE.md; how the page and Sheets work is
 in README.md (rewritten 2026-12-03).
 
 ## Current state
-User confirmed on the phone that all of this session's fixes work.
+User confirmed the session's fixes on the phone, including full width. Only the large-font check is still unconfirmed.
 - 7 collections in docs/collections.js (slug = title shown):
   jayadeva-ashtapadi; traditional-songs = Lalitha Sangeetham; annamayya-songs; harathi-songs;
   p-susheela-songs = Lalitha Sangeetham 2; s-janaki-songs = Sthotralu;
@@ -24,23 +24,31 @@ User confirmed on the phone that all of this session's fixes work.
   (blank, "not recorded", "unknown", "possibly AI").
 - Above the first verse: song context (`Song_Context`, `Song_Context_en`; only Ashtapadi has them). It replaces the
   "Ashtapadi" heading, which returns after opening slokas.
-- A meaning opened with ⓘ closes on a tap elsewhere. The phone gear menu closes on a tap outside or Done.
+- A meaning opened with ⓘ closes on a tap elsewhere. The phone gear menu closes on a tap outside.
 - All timing code removed: tapping a line does nothing; Space plays/pauses; speed and chapter end-stop kept.
 - Phone top bar: collection name 19px semibold; SPB Telugu name shortened in `names.te` (home page keeps the long one).
+- Large phone fonts: long words now wrap instead of being cut off (checked in a simulated 320px view).
+- Phone layout: verse code and ⓘ sit above each verse, and every song in every collection uses the full width
+  (`width:100%; margin:0` on the phone `main`).
+- "+ Your own song" is hidden (`OWN_SONGS = false` in player.html), including songs saved earlier in a browser. A song
+  without lyrics now says "Lyrics have not been added to the app yet." Deleted `src/convert_to_template.py`.
+- "Lyrics only" is inactive for a song without lyrics (its video shows; the saved choice returns on the next song).
+- Phone top: name with ↻ ⇄ ⚙; song, recording, Lyrics only / Show video and language on the second line. ⚙ opens a
+  small menu (speed 0.5 to 1.25, display toggles shown only when the song has them, A−/A+); no title card, Done button,
+  "Display settings" heading or Copy added videos there. Pickers are narrow (about 85px at 375px wide).
+  Changes since dc6c41e are committed; to push and try (real YouTube and the user's phones not yet tried).
 - Shared scripts are at `?v=21` in index.html and player.html. Bump when collections.js or live_data.js changes.
 
 ## Open items
-- Phone width varied by song (short lyrics gave a narrow video and lyrics box): fixed 2026-12-03 with `width:100%;
-  margin:0` on the phone `main`. To commit, push and try.
-- Phone lyric layout (2026-12-03): verse code and ⓘ moved above each verse so lyrics start at the song context's left
-  edge. To push and try on the phone.
-- Large phone fonts cut off lyrics (seen on the user's mother's phone): wrapping fix built 2026-12-03, verified with
-  large A+ text in a simulated 320px view. To commit, push and try on that phone; if still cut off, ask iPhone or
-  Android and for a screenshot (top bar and pickers were not tested with system font scaling).
-- Missing lyrics: Ashtapadi 16, 21, 22 (as of the old test export; the other chat has edited since, so re-check live).
+- Large phone fonts: not yet confirmed on the user's mother's phone. If still cut off, ask iPhone or Android and for a
+  screenshot (top bar and pickers were not tested with system font scaling).
+- Missing lyrics (live Sheets, 2026-12-03): Ashtapadi none of 24; Lalitha Sangeetham 17 of 39; Annamayya 43 of 280;
+  Harathi 4 of 19 (songs 12, 13, 14, 15); Sthotralu 5 of 50 (songs 4, 10, 20, 32, 36); Lalitha Sangeetham 2 all 83;
+  SP Balasubrahmanyam all 74. One song each in Lalitha Sangeetham and Annamayya has no video.
 - Videos with embedding off: ongoing; user replaces them as they come across them. Old list:
   `src/data/videos-embedding-off.csv` (not in Git).
-- `src/convert_to_template.py` (one-time converter) still writes Verses and Lines tabs. Offered to delete it; no answer.
+- Jayadeva Sheet backup tabs can be deleted by the user when no longer wanted (the page ignores them).
+- Home page still says most meanings are AI-generated; left as is.
 - Source of the song contexts is not shown on the page; raised once, user did not ask for it.
 
 Closed or parked: Verses tab removal and Lyrics rename; blank row stopping a collection (a row with no Telugu is now
@@ -60,4 +68,5 @@ meaning box.
   Say that this is not the same as seeing the pushed page.
 - Fixture CSVs: songs, lyrics, videos (old data with G codes). `src/tests/parity_live.py` uses the old export
   `src/data/gg-template.xlsx` (tab still named Lines; build.py accepts either).
-- GitHub Pages takes a few minutes to update after a push.
+- GitHub Pages takes a few minutes to update after a push, and phones cache a page for up to 10 minutes. If a phone
+  still shows the old layout, wait or open the URL with an extra `&v=2`.
