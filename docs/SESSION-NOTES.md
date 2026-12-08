@@ -48,10 +48,13 @@ large-font check on the user's mother's phone is still unconfirmed.
 - Neither reader uses `line_no`; lines follow the Sheet's row order and codes come only from `verse`. Shared scripts
   are at `?v=23`. The user removed the column from the Ashtapadi Sheet; the others may still have it (ignored).
 
-## Narayaneeyam added (2026-12-07, not pushed yet)
+## Narayaneeyam added (2026-12-07, e4fad7c, pushed)
 - 8th collection, slug `narayaneeyam`, tab gids 0/1/2; shared scripts bumped to `?v=24`.
 - Live Sheet that day: 100 Dasakams, lyrics (S verse codes) for 1 to 6, no videos. Reader and tests pass;
   not yet seen on the page.
+
+## App name on the phone (2026-12-07, not pushed yet)
+- Small "Sing Along" line above the collection name in the phone top bar (bar 47px to 55px).
 
 ## Open items
 - Ashtapadi Sheet (user's edits; seen 2026-12-03): the Read me tab's Lyrics headers row still lists `line_no`; song 5
