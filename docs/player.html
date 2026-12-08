@@ -52,9 +52,12 @@
     header h1, #addSongBtn, header .grow { display:none; }
     header select { flex:1; min-width:0; }
     .phone-only { display:inline-block; }
+    /* the app's name, with Refresh: phones have no pull-to-refresh here, only the lyrics box scrolls */
+    #appBar { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 10px; background:var(--accent); color:var(--bg); }
+    #appBar b { font-size:21px; font-weight:700; }
+    #appBar button { background:transparent; border-color:var(--bg); color:var(--bg); font-size:14px; padding:3px 10px; white-space:nowrap; }
     #colBar { display:flex; align-items:center; gap:5px; padding:6px 10px; background:var(--panel); border-bottom:1px solid var(--line); font-size:14px; }
     #colBar > div { min-width:0; }
-    #colBar small { display:block; font-size:11px; line-height:1.2; color:var(--muted); }  /* the app's name */
     #colBar b { display:block; font-size:19px; font-weight:600; line-height:1.35; }  /* as large as the lyrics; a long name wraps */
     #colBar button { min-width:34px; min-height:34px; padding:2px 6px; font-size:17px; flex:none; }
     header #colBtn, header .favstar, header .searchbtn { display:none; }
@@ -156,7 +159,8 @@
 </style>
 </head>
 <body>
-<div id="colBar" class="phone-only"><div><small>Sing Along</small><b><span class="te" id="colNative3"></span><span id="colTitle3"></span></b></div><span class="grow"></span><button class="favstar" aria-label="Favorite" title="Add this song to your favorites">☆</button><button class="searchbtn" aria-label="Search songs" title="Search songs">🔍</button><button class="colmenu" aria-label="Collections" title="Switch to another collection">⇄</button><button id="toolsBtn" aria-label="Settings" title="Settings">⚙</button></div>
+<div id="appBar" class="phone-only"><b>♪ Sing Along</b><button id="refreshBtn" title="Reload the page and read the latest lyrics from the Sheet">↻ Refresh</button></div>
+<div id="colBar" class="phone-only"><div><b><span class="te" id="colNative3"></span><span id="colTitle3"></span></b></div><span class="grow"></span><button class="favstar" aria-label="Favorite" title="Add this song to your favorites">☆</button><button class="searchbtn" aria-label="Search songs" title="Search songs">🔍</button><button class="colmenu" aria-label="Collections" title="Switch to another collection">⇄</button><button id="toolsBtn" aria-label="Settings" title="Settings">⚙</button></div>
 <header>
   <h1><span class="te" id="colNative" style="color:inherit"></span><span id="colTitle"></span><span> · Sing Along</span></h1>
   <button class="colmenu" id="colBtn" title="Switch to another collection">⇄ Collections</button>
@@ -182,7 +186,6 @@
     <div id="videoMsg" class="banner" hidden></div>
     <div class="tools" id="tools">
     <button id="addSongBtn2" hidden>+ Your own song</button><!-- hidden from users: see OWN_SONGS -->
-    <button id="refreshBtn" class="phone-only" title="Reload the page and read the latest lyrics from the Sheet">↻ Reload latest lyrics</button>
     <div class="card play-only">
       <div class="row">
         <span class="label">Speed</span>

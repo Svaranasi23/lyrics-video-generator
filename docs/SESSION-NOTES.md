@@ -85,6 +85,10 @@ large-font check on the user's mother's phone is still unconfirmed.
   collections, this one first (`LiveData.searchSongs`). Scripts at `?v=27`.
 - Not tested on a phone: the keyboard over the search popup, and the dropdown bullets.
 
+## App strip with Refresh (2026-12-08, not pushed yet)
+- Phone: orange "♪ Sing Along" strip with a labelled "↻ Refresh" above the collection name (replaces the small name
+  line and the reload entry in ⚙).
+
 ## Open items
 - Ashtapadi Sheet (user's edits; seen 2026-12-03): the Read me tab's Lyrics headers row still lists `line_no`; song 5
   verse C3 has Bengali letters in the Devanagari cell.

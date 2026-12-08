@@ -26,7 +26,7 @@ The list is in `docs/collections.js`; the page shows them in that order.
   fits it shows "moved or removed".
 - **🔍** searches song names in English letters or Telugu (small spelling differences are forgiven), showing this
   collection's matches first, then the others'. Names only, not lyrics. In the song list each name starts with •.
-- On a phone the top line has **☆**, **🔍**, **⇄** (collections) and **⚙**, a small menu with **Reload latest lyrics**, speed,
+- On a phone the top strip shows **Sing Along** and **Refresh** (reload the latest Sheet). The line under it has **☆**, **🔍**, **⇄** (collections) and **⚙**, a small menu with speed,
   word breaks, transliteration, opening slokas, all meanings and text size, as far as the song has them (tap outside to
   close). **Lyrics only** sits beside the pickers. **Copy added videos** is on desktop only.
 
