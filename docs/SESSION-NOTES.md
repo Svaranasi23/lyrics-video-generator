@@ -59,9 +59,25 @@ large-font check on the user's mother's phone is still unconfirmed.
 ## Collections popup (2026-12-07, bb03900, pushed)
 - Only the list scrolls; the heading, "All collections page" and Close stay on screen.
 
-## Song counts in the popup (2026-12-08, not pushed yet)
+## Song counts in the popup (2026-12-08, b05f68a, pushed)
 - Each name shows its song count, read from that Sheet's Songs tab when the popup opens (`LiveData.songCount`);
   last counts are kept in localStorage `gg-counts`. Home page has none. Shared scripts are at `?v=25`.
+
+## Favorites (2026-12-08, not pushed yet)
+- ☆ on the player, "★ Favorites" first in the collections popup, "Share list" link (`player.html?c=..#fav=slug.1.5~..`).
+  localStorage `gg-favorites`, all collections. No server, no accounts. Pure parts in live_data.js, unit tested.
+  Scripts at `?v=26`.
+- Tested in a self-contained copy with stubbed storage and Sheets. Not tested on a real phone: share sheet, opening a
+  shared link, and whether a Home Screen icon on iPhone keeps its own list apart from the browser's.
+- Later, if wanted: accounts/sync, a "Report a mistake" form. Check lyrics rights before promoting widely.
+
+## Collection changes (2026-12-08, not pushed yet)
+- Removed Lalitha Sangeetham 2 (`p-susheela-songs`) and SPB (`sp-balasubrahmanyam-songs`); their Sheets are untouched.
+- Added `bhajans` (1 song that day). Lalitha Sangeetham blurb no longer mentions aarti. 7 collections.
+- Order on screen = order in collections.js, set by the user: Sthotralu, Bhajans, Annamayya, Lalitha Sangeetham,
+  Harathi, Jayadeva, Narayaneeyam. The unprefixed saved data now belongs to jayadeva-ashtapadi by slug, not position.
+  A link with no `?c=` opens the first one (Sthotralu).
+- Earlier notes below about the two removed collections are history.
 
 ## Open items
 - Ashtapadi Sheet (user's edits; seen 2026-12-03): the Read me tab's Lyrics headers row still lists `line_no`; song 5

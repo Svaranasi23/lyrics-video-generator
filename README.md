@@ -7,8 +7,8 @@ Each collection of songs is one Google Sheet, read **live** by the page. Changin
 needs a rebuild or a push: edit the Sheet, then refresh the page.
 
 ## Collections
-Jayadeva Ashtapadi, Lalitha Sangeetham, Lalitha Sangeetham 2, Annamayya Songs, Harathi Songs, Sthotralu and
-SP Balasubrahmanyam - Private Songs. The list is in `docs/collections.js`.
+Jayadeva Ashtapadi, Lalitha Sangeetham, Annamayya Songs, Harathi Songs, Sthotralu, Narayaneeyam and Bhajans.
+The list is in `docs/collections.js`; the page shows them in that order.
 
 ## Using the page
 - Pick a collection on the home page, or with **⇄ Collections** on the player.
@@ -20,7 +20,11 @@ SP Balasubrahmanyam - Private Songs. The list is in `docs/collections.js`.
   and the button reads **No lyrics** (greyed, dashed).
 - **Other YouTube link…** in the recording list adds a recording on that device only. To keep it for good, press
   **Copy added videos** and paste the rows under the last row of the Sheet's **Videos** tab.
-- On a phone the top line has **↻** (reload the latest Sheet), **⇄** (collections) and **⚙**, a small menu with speed,
+- **☆** adds the song to your favorites (★). **★ Favorites**, first in the collections list, shows them from every
+  collection. They are saved in that browser on that device only. **Share list** makes a link; whoever opens it can add
+  the songs to their own favorites. A favorite follows its song if it is renumbered (matched by name); if neither
+  fits it shows "moved or removed".
+- On a phone the top line has **☆**, **↻** (reload the latest Sheet), **⇄** (collections) and **⚙**, a small menu with speed,
   word breaks, transliteration, opening slokas, all meanings and text size, as far as the song has them (tap outside to
   close). **Lyrics only** sits beside the pickers. **Copy added videos** is on desktop only.
 

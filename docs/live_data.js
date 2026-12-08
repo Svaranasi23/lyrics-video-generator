@@ -158,10 +158,49 @@
   /** How many songs a Songs tab (CSV text) lists. Blank rows and repeated numbers are not counted; never throws. */
   function songCount(csv) { return new Set(rowsOf(csv).map((r) => cell(r.song_no)).filter(Boolean)).size; }
 
+  /* ---------- favorites: {c: collection slug, n: song_no, title, title_te, title_dev}, saved on the device ---------- */
+  const TITLES = ["title", "title_te", "title_dev"];
+  const isSong = (f) => !!f && typeof f.c === "string" && /^[a-z0-9-]+$/i.test(f.c) && Number.isInteger(f.n) && f.n > 0;
+  const sameSong = (a, b) => a.c === b.c && a.n === b.n;
+  /** The usable entries of a stored or shared list, each song once. */
+  function cleanFavs(list) {
+    const out = [];
+    for (const f of Array.isArray(list) ? list : []) if (isSong(f) && !out.some((x) => sameSong(x, f))) out.push(f);
+    return out;
+  }
+  function addFavs(list, more) { return cleanFavs(list.concat(more)); }
+  function toggleFav(list, f) { return list.some((x) => sameSong(x, f)) ? list.filter((x) => !sameSong(x, f)) : addFavs(list, [f]); }
+  /** For a share link: "slug.1.5~other.3". */
+  function encodeFavs(list) {
+    const by = new Map();
+    for (const f of cleanFavs(list)) by.set(f.c, (by.get(f.c) || []).concat(f.n));
+    return [...by].map(([c, ns]) => c + "." + ns.join(".")).join("~");
+  }
+  function decodeFavs(text) {
+    const out = [];
+    for (const part of String(text || "").split("~")) {
+      const [c, ...ns] = part.split(".");
+      for (const n of ns) if (/^\d+$/.test(n)) out.push({ c, n: Number(n) });
+    }
+    return cleanFavs(out).slice(0, 300);
+  }
+  /** The songs a Songs tab (CSV text) lists, as [{n, title, title_te, title_dev}]. Never throws. */
+  function songIndex(csv) {
+    return rowsOf(csv).filter((r) => /^\d+(\.0+)?$/.test(cell(r.song_no))).map((r) => ({ n: parseInt(cell(r.song_no), 10), title: cell(r.title), title_te: cell(r.title_te), title_dev: cell(r.title_dev) }));
+  }
+  /** Where a favorite is now: the song with its number if a name still matches, else the song with that name
+      (it was renumbered), else null (moved or removed). A favorite saved without names goes by number. */
+  function findFav(fav, index) {
+    const same = (s) => TITLES.some((k) => fav[k] && fav[k] === s[k]);
+    const at = index.find((s) => s.n === fav.n);
+    if (!TITLES.some((k) => fav[k])) return at || null;
+    return (at && same(at) ? at : index.find(same)) || null;
+  }
+
   /** The collection a page shows: the one named by slug, else the first. */
   function pickCollection(list, slug) { return list.find((c) => c.slug === slug) || list[0] || null; }
-  /** Prefix for a collection's saved data. The first collection keeps the original (empty) prefix. */
-  function storageNS(list, c) { return !c || (list.length && c.slug === list[0].slug) ? "" : c.slug + ":"; }
+  /** Prefix for a collection's saved data. Jayadeva, the original collection, keeps the empty prefix wherever it is listed. */
+  function storageNS(list, c) { return !c || c.slug === "jayadeva-ashtapadi" ? "" : c.slug + ":"; }
 
   /** The meaning to show for the chosen script: Telugu shows meaning_te, English (and Devanagari) show meaning_en.
       If that one is blank the other is shown, so a meaning is never hidden. */
@@ -188,6 +227,6 @@
     return has;
   }
 
-  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, songCount };
+  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);

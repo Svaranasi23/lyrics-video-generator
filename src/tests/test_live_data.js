@@ -1,6 +1,6 @@
 // Unit tests for docs/live_data.js. Run: node tests/test_live_data.js
 const assert = require("assert");
-const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, verseLabel, meaningSource, linkParts, writerLine, songCount } = require("../../docs/live_data.js");
+const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, verseLabel, meaningSource, linkParts, writerLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav } = require("../../docs/live_data.js");
 
 let fails = 0;
 function check(name, fn) {
@@ -143,8 +143,8 @@ check("collections: pick by slug, default first, unknown falls back", () => {
   assert.strictEqual(pickCollection(COLS, "nope").title, "G");
   assert.strictEqual(pickCollection([], "x"), null);
 });
-check("collections: first keeps old storage keys, others get a prefix", () => {
-  assert.strictEqual(storageNS(COLS, COLS[0]), "");
+check("collections: Jayadeva keeps old storage keys wherever listed, others get a prefix", () => {
+  assert.strictEqual(storageNS(COLS, { slug: "jayadeva-ashtapadi" }), "");
   assert.strictEqual(storageNS(COLS, COLS[1]), "kirtanas:");
   assert.strictEqual(storageNS([], null), "");
 });
@@ -203,6 +203,34 @@ check("writer line: shown unless the collection's name already has the writer", 
 check("song count: numbered rows only, repeats once, never throws", () => {
   assert.strictEqual(songCount("song_no,title\n1,A\n2,B\n,\n2,again\n,no number\n"), 2);
   for (const bad of ["", undefined, "song_no,title", "<html>not a sheet</html>"]) assert.strictEqual(songCount(bad), 0);
+});
+
+check("favorites: add, remove, no repeats, junk dropped", () => {
+  const a = { c: "x", n: 1 }, b = { c: "y", n: 1 };
+  assert.deepStrictEqual(toggleFav([], a), [a]);
+  assert.deepStrictEqual(toggleFav([a, b], { c: "x", n: 1 }), [b]);
+  assert.deepStrictEqual(addFavs([a], [{ c: "x", n: 1 }, b]), [a, b]);
+  assert.deepStrictEqual(cleanFavs([a, null, { c: "x" }, { c: "<b>", n: 1 }, { c: "x", n: 0 }, a]), [a]);
+  assert.deepStrictEqual(cleanFavs("nonsense"), []);
+});
+
+check("favorites: share link round trip", () => {
+  const list = [{ c: "jayadeva-ashtapadi", n: 5, title: "t" }, { c: "narayaneeyam", n: 1 }, { c: "jayadeva-ashtapadi", n: 12 }];
+  assert.strictEqual(encodeFavs(list), "jayadeva-ashtapadi.5.12~narayaneeyam.1");
+  assert.deepStrictEqual(decodeFavs(encodeFavs(list)), [{ c: "jayadeva-ashtapadi", n: 5 }, { c: "jayadeva-ashtapadi", n: 12 }, { c: "narayaneeyam", n: 1 }]);
+  assert.deepStrictEqual(decodeFavs("a.2.2.x.-1~<s>.3~~b"), [{ c: "a", n: 2 }]);
+  assert.deepStrictEqual(decodeFavs(undefined), []);
+});
+
+check("favorites: follow a renamed or renumbered song, else report it gone", () => {
+  const index = songIndex("song_no,title,title_te\n1,One,ఒకటి\n2,Two,రెండు\n,,\nx,bad,\n");
+  assert.strictEqual(index.length, 2);
+  assert.strictEqual(findFav({ n: 1, title: "One" }, index).n, 1);
+  assert.strictEqual(findFav({ n: 1, title: "Old name", title_te: "ఒకటి" }, index).n, 1);
+  assert.strictEqual(findFav({ n: 1, title: "Two" }, index).n, 2);
+  assert.strictEqual(findFav({ n: 1, title: "Three" }, index), null);
+  assert.strictEqual(findFav({ n: 2 }, index).title, "Two");
+  assert.strictEqual(findFav({ n: 9 }, index), null);
 });
 
 process.exit(fails ? 1 : 0);

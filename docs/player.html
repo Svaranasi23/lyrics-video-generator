@@ -52,12 +52,12 @@
     header h1, #addSongBtn, header .grow { display:none; }
     header select { flex:1; min-width:0; }
     .phone-only { display:inline-block; }
-    #colBar { display:flex; align-items:center; gap:8px; padding:6px 10px; background:var(--panel); border-bottom:1px solid var(--line); font-size:14px; }
+    #colBar { display:flex; align-items:center; gap:5px; padding:6px 10px; background:var(--panel); border-bottom:1px solid var(--line); font-size:14px; }
     #colBar > div { min-width:0; }
     #colBar small { display:block; font-size:11px; line-height:1.2; color:var(--muted); }  /* the app's name */
     #colBar b { display:block; font-size:19px; font-weight:600; line-height:1.35; }  /* as large as the lyrics; a long name wraps */
-    #colBar button { min-width:40px; min-height:34px; padding:2px 8px; font-size:17px; flex:none; }
-    header #colBtn { display:none; }
+    #colBar button { min-width:34px; min-height:34px; padding:2px 6px; font-size:17px; flex:none; }
+    header #colBtn, header .favstar { display:none; }
     header #copyVideosBtn { display:none; }
     /* "Lyrics only" / "Show video" is always in the top bar; the song and recording pickers share the spare width */
     header { gap:6px; }
@@ -124,6 +124,10 @@
   #colDlg > h2, #colDlg > .row { flex:none; }
   #colList { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
   .colitem .count { font-family:var(--sans); font-size:14px; font-weight:400; color:var(--muted); }
+  .favstar.on { color:var(--accent); font-weight:700; }
+  .colitem.favs { width:100%; text-align:left; background:none; font:inherit; }
+  .colitem.gone { opacity:.7; } .colitem.gone button { margin-top:6px; }
+  .favnote { color:var(--muted); font-size:13px; line-height:1.5; margin:8px 2px; }
   .colitem { display:block; padding:12px 14px; border:1px solid var(--line); border-radius:10px; margin:8px 0; color:inherit; text-decoration:none; }
   .colitem:hover, .colitem.cur { border-color:var(--accent); } .colitem .nm { font-size:18px; font-weight:600; } .colitem .bl { color:var(--muted); font-size:13px; }
   button:disabled { opacity:.45; cursor:not-allowed; } button:disabled:hover { border-color:var(--line); }
@@ -144,11 +148,12 @@
 </style>
 </head>
 <body>
-<div id="colBar" class="phone-only"><div><small>Sing Along</small><b><span class="te" id="colNative3"></span><span id="colTitle3"></span></b></div><span class="grow"></span><button id="refreshBtn" aria-label="Refresh" title="Reload the page and read the latest lyrics from the Sheet">↻</button><button class="colmenu" aria-label="Collections" title="Switch to another collection">⇄</button><button id="toolsBtn" aria-label="Settings" title="Settings">⚙</button></div>
+<div id="colBar" class="phone-only"><div><small>Sing Along</small><b><span class="te" id="colNative3"></span><span id="colTitle3"></span></b></div><span class="grow"></span><button class="favstar" aria-label="Favorite" title="Add this song to your favorites">☆</button><button id="refreshBtn" aria-label="Refresh" title="Reload the page and read the latest lyrics from the Sheet">↻</button><button class="colmenu" aria-label="Collections" title="Switch to another collection">⇄</button><button id="toolsBtn" aria-label="Settings" title="Settings">⚙</button></div>
 <header>
   <h1><span class="te" id="colNative" style="color:inherit"></span><span id="colTitle"></span><span> · Sing Along</span></h1>
   <button class="colmenu" id="colBtn" title="Switch to another collection">⇄ Collections</button>
   <select id="songSel" aria-label="Song"></select>
+  <button class="favstar wide" aria-label="Favorite" title="Add this song to your favorites">☆</button>
   <select id="srcSel" aria-label="Rendition"></select>
   <button id="lyricsOnlyBtn" title="Hide the video and audio and show only the lyrics">Lyrics only</button>
   <button id="copyVideosBtn" title="Copy the recordings you added on this device, ready to paste into the Videos tab of your Sheet">Copy added videos</button>
@@ -205,7 +210,7 @@
 <dialog id="colDlg">
   <h2 tabindex="-1" autofocus>Collections</h2>  <!-- takes the opening focus, so the first collection does not look selected -->
   <div id="colList"></div>
-  <div class="row"><a href="./?home">All collections page</a><span class="grow"></span><button id="colClose">Close</button></div>
+  <div class="row"><a href="./?home" id="colHome">All collections page</a><button id="favBack" hidden>← Back</button><span class="grow"></span><button id="favShare" hidden>Share list</button><button id="favAdd" class="primary" hidden></button><button id="colClose">Close</button></div>
 </dialog>
 
 <dialog id="songDlg">
@@ -228,8 +233,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=25"></script>
-<script src="collections.js?v=25"></script>
+<script src="live_data.js?v=26"></script>
+<script src="collections.js?v=26"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 
@@ -404,6 +409,7 @@ function selectSong(key, srcIndex) {
   if (S.src && S.player) S.player.load(S.src.id, S.src.start || 0);
   renderLyrics();
   store.set("gg-last-song", { key: S.song.key, label: S.song.title });
+  syncStar();
   try { history.replaceState(null, "", `#${S.song.key}`); } catch {}
 }
 
@@ -635,17 +641,120 @@ function refreshCounts() {
   COLS.forEach(async (c) => {
     if (c === COL && DATA) { showCount(c.slug, DATA.songs.length); return; }
     if (FIXTURE() || !c.pubId || !c.gids || c.gids.songs == null) return;
-    try {
-      const r = await fetch(`https://docs.google.com/spreadsheets/d/e/${c.pubId}/pub?gid=${c.gids.songs}&single=true&output=csv`, { cache: "no-store" });
-      if (r.ok) showCount(c.slug, LiveData.songCount(await r.text()));
-    } catch {}  // offline: the saved count stays, or none is shown
+    showCount(c.slug, LiveData.songCount(await songsTab(c)));  // offline: the saved count stays, or none is shown
   });
 }
+async function songsTab(c) {  // a collection's Songs tab as CSV text, or "" when it can't be read
+  if (!c.pubId || !c.gids || c.gids.songs == null) return "";
+  try {
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/e/${c.pubId}/pub?gid=${c.gids.songs}&single=true&output=csv`, { cache: "no-store" });
+    return r.ok ? await r.text() : "";
+  } catch { return ""; }
+}
+/* ---------- favorites: saved on this device, listed in the collections popup, shared as a link ---------- */
+const FAV_KEY = "gg-favorites";  // one list for all collections, so it is not prefixed
+function favs() { try { return LiveData.cleanFavs(JSON.parse(localStorage.getItem(FAV_KEY))); } catch { return []; } }
+function saveFavs(list) { try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); return true; } catch { return false; } }
+const favEntry = (c, s) => ({ c, n: s.n, title: s.title, title_te: s.title_te, title_dev: s.title_dev });
+const songNo = (song) => { const m = song && /^gg(\d+)$/.exec(song.key); return m ? +m[1] : 0; };
+function currentFav() {
+  const n = songNo(S.song); if (!n || !COL) return null;
+  const names = S.song.names || {};
+  return favEntry(COL.slug, { n, title: S.song.title, title_te: names.title_te || "", title_dev: names.title_dev || "" });
+}
+function syncStar() {
+  const f = currentFav(), on = !!f && favs().some((x) => x.c === f.c && x.n === f.n);
+  document.querySelectorAll(".favstar").forEach((b) => { b.disabled = !f; b.textContent = on ? "★" : "☆"; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+}
+document.querySelectorAll(".favstar").forEach((b) => { b.onclick = () => {
+  const f = currentFav(); if (!f) return;
+  const before = favs(), after = LiveData.toggleFav(before, f);
+  if (!saveFavs(after)) { toast("This browser can't save favorites"); return; }
+  syncStar(); toast(after.length > before.length ? "★ Added to favorites" : "Removed from favorites");
+}; });
+async function favIndex(slug) {  // the collection's songs, or null when they can't be read just now
+  const c = COLS.find((x) => x.slug === slug); if (!c) return [];
+  if (c === COL && DATA) return DATA.songs.map((s) => ({ n: s.no, title: s.title, title_te: (s.names || {}).title_te || "", title_dev: (s.names || {}).title_dev || "" }));
+  const index = LiveData.songIndex(await songsTab(c));
+  return index.length ? index : null;
+}
+async function favIndexes(list) {
+  const slugs = [...new Set(list.map((f) => f.c))];
+  return new Map(await Promise.all(slugs.map(async (s) => [s, await favIndex(s)])));
+}
+const colName = (c) => (c.names && c.names[prefs.script]) || (prefs.script === "te" && c.native) || c.title;
+function favName(f) { return (prefs.script === "te" && f.title_te) || (prefs.script === "dev" && f.title_dev) || f.title || f.title_te || `Song ${f.n}`; }
+function favRow(f, gone) {
+  const c = COLS.find((x) => x.slug === f.c), where = c ? colName(c) : f.c;
+  const body = `<div class="nm ${scriptClass(prefs.script)}">${escapeHtml(favName(f))}</div><div class="bl">${escapeHtml(where)}${gone ? " · moved or removed" : ""}</div>`;
+  if (gone) return `<div class="colitem gone">${body}<button data-drop="${escapeHtml(f.c)}.${f.n}">Remove</button></div>`;
+  return `<a class="colitem" href="player.html?c=${encodeURIComponent(f.c)}#gg${f.n}">${body}</a>`;
+}
+let dlgView = "";  // "cols", "favs" or "import": a slow Sheet must not redraw a view the user has left
+function setDlgView(view, title) {
+  dlgView = view; $("colDlg").querySelector("h2").textContent = title;
+  $("colHome").hidden = view !== "cols"; $("favBack").hidden = view !== "favs"; $("favShare").hidden = view !== "favs" || !favs().length;
+  $("favAdd").hidden = true; $("colClose").textContent = view === "import" ? "Not now" : "Close";
+}
+function drawFavs(gone) {
+  const list = favs();
+  $("colList").innerHTML = list.length
+    ? list.map((f) => favRow(f, gone.has(`${f.c}.${f.n}`))).join("") + `<p class="favnote">Favorites are saved in this browser, on this phone only. “Share list” makes a link you can keep or send.</p>`
+    : `<p class="favnote">No favorites yet. Tap ☆ on a song to add it here.</p>`;
+}
+async function showFavs() {
+  setDlgView("favs", "Favorites");
+  const gone = new Set(); drawFavs(gone);
+  const index = await favIndexes(favs());
+  // follow renumbered or renamed songs; favorites read again here in case one changed while the Sheets loaded
+  const list = favs().map((f) => {
+    const songs = index.get(f.c); if (!songs) return f;
+    const s = LiveData.findFav(f, songs);
+    if (!s) { gone.add(`${f.c}.${f.n}`); return f; }
+    return favEntry(f.c, s);
+  });
+  saveFavs(LiveData.cleanFavs(list)); syncStar();
+  if (dlgView === "favs") drawFavs(gone);
+}
+async function offerImport(text) {  // someone opened a shared list
+  const shared = LiveData.decodeFavs(text); if (!shared.length) return;
+  setDlgView("import", "Shared songs"); $("colList").innerHTML = `<p class="favnote">Reading the list…</p>`;
+  if (!$("colDlg").open) $("colDlg").showModal();
+  const index = await favIndexes(shared);
+  const found = shared.map((f) => { const s = (index.get(f.c) || []).find((x) => x.n === f.n); return s ? favEntry(f.c, s) : null; }).filter(Boolean);
+  if (dlgView !== "import") return;
+  if (!found.length) { $("colList").innerHTML = `<p class="favnote">Couldn't read the songs in this link. Check the internet connection and open it again.</p>`; return; }
+  $("colList").innerHTML = found.map((f) => favRow(f, false)).join("");
+  $("favAdd").hidden = false; $("favAdd").textContent = "★ Add to my favorites";
+  $("favAdd").onclick = () => {
+    if (!saveFavs(LiveData.addFavs(favs(), found))) { toast("This browser can't save favorites"); return; }
+    syncStar(); toast("★ Added to favorites"); showFavs();
+  };
+}
+$("favBack").onclick = () => openColDialog();
+$("favShare").onclick = async () => {
+  const url = new URL("player.html", location.href);
+  url.search = COL ? `?c=${encodeURIComponent(COL.slug)}` : "";
+  url.hash = "fav=" + LiveData.encodeFavs(favs());
+  if (navigator.share) {
+    try { await navigator.share({ title: "Sing Along songs", url: url.href }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  copyText(url.href, "Link copied");
+};
+$("colList").addEventListener("click", (e) => {
+  if (e.target.closest("[data-favs]")) { showFavs(); return; }
+  const drop = e.target.closest("[data-drop]");
+  if (drop) { saveFavs(favs().filter((f) => `${f.c}.${f.n}` !== drop.dataset.drop)); syncStar(); showFavs(); return; }
+  if (e.target.closest("a.colitem")) $("colDlg").close();  // a song in this collection changes in place
+});
 function openColDialog() {
-  $("colList").innerHTML = COLS.map((c) => { const nm = (c.names && c.names[prefs.script]) || (prefs.script === "te" && c.native) || c.title;
+  setDlgView("cols", "Collections");
+  const n = favs().length;
+  $("colList").innerHTML = `<button class="colitem favs" data-favs><div class="nm">★ Favorites<span class="count">${n ? ` (${n})` : ""}</span></div></button>` + COLS.map((c) => { const nm = colName(c);
     return `<a class="colitem${c === COL ? " cur" : ""}" href="player.html?c=${encodeURIComponent(c.slug)}"><div class="nm ${scriptClass(prefs.script)}">${escapeHtml(nm)}<span class="count" data-count="${escapeHtml(c.slug)}"></span>${c === COL ? " ✓" : ""}</div>${c.blurb ? `<div class="bl">${escapeHtml(c.blurb)}</div>` : ""}</a>`; }).join("");
   refreshCounts();
-  $("colDlg").showModal();
+  if (!$("colDlg").open) $("colDlg").showModal();
 }
 document.querySelectorAll(".colmenu").forEach((a) => { a.onclick = (e) => { e.preventDefault(); document.body.classList.remove("tools-open"); openColDialog(); }; });
 $("colClose").onclick = () => $("colDlg").close();
@@ -673,9 +782,15 @@ function applyCollection() {  // the collection's name follows the language drop
   else S.player = new YouTubePlayer(() => { S.ready = true; S.player.setRate(prefs.rate); });
   applyLyricsOnly();
   if (!S.songs.length) { $("lyrics").innerHTML = ""; return; }  // nothing to show yet; the message above explains
-  const fromHash = location.hash.slice(1) || (store.get("gg-last-song", null) || {}).key;
+  const sharedList = () => (location.hash.startsWith("#fav=") ? location.hash.slice(5) : "");
+  const shared = sharedList();  // read before choosing a song rewrites the address
+  const fromHash = (!shared && location.hash.slice(1)) || (store.get("gg-last-song", null) || {}).key;
   selectSong(S.songs.some((s) => s.key === fromHash) ? fromHash : S.songs[0].key);
-  window.addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== S.song.key && S.songs.some((s) => s.key === k)) selectSong(k); });
+  if (shared) offerImport(shared);
+  window.addEventListener("hashchange", () => {
+    const list = sharedList(); if (list) { history.replaceState(null, "", `#${S.song.key}`); offerImport(list); return; }
+    const k = location.hash.slice(1); if (k !== S.song.key && S.songs.some((s) => s.key === k)) selectSong(k);
+  });
   requestAnimationFrame(tick);
   window.__S = S; // for tests
 })();
