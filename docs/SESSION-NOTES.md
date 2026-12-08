@@ -1,4 +1,4 @@
-# Session notes (as of 2026-12-03, code at 35fc7cb, pushed)
+# Session notes (as of 2026-12-03, code at a69f8a2, pushed)
 
 Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUDE.md; how the page and Sheets work is
 in README.md (rewritten 2026-12-03).
@@ -44,11 +44,20 @@ large-font check on the user's mother's phone is still unconfirmed.
 - Above the first verse: "Writer: <name>" (label follows the language; name as typed in the Sheet). Hidden when the
   collection title contains the name (Jayadeva, Annamayya). `LiveData.writerLine`, unit tested.
 
-## Line numbers removed (after 35fc7cb, not pushed yet)
+## Line numbers removed (a69f8a2, pushed)
 - Neither reader uses `line_no`; lines follow the Sheet's row order and codes come only from `verse`. Shared scripts
   are at `?v=23`. The user removed the column from the Ashtapadi Sheet; the others may still have it (ignored).
 
+## Narayaneeyam added (2026-12-07, not pushed yet)
+- 8th collection, slug `narayaneeyam`, tab gids 0/1/2; shared scripts bumped to `?v=24`.
+- Live Sheet that day: 100 Dasakams, lyrics (S verse codes) for 1 to 6, no videos. Reader and tests pass;
+  not yet seen on the page.
+
 ## Open items
+- Ashtapadi Sheet (user's edits; seen 2026-12-03): the Read me tab's Lyrics headers row still lists `line_no`; song 5
+  verse C3 has Bengali letters in the Devanagari cell.
+- Harathi Songs tab: four songs have "Mangala harati" as `writer`, which the page now shows as a writer.
+- Writer line and row-order change are pushed; the user has not yet confirmed them on the phone.
 - Large phone fonts: not yet confirmed on the user's mother's phone. If still cut off, ask iPhone or Android and for a
   screenshot (top bar and pickers were not tested with system font scaling).
 - Missing lyrics (live Sheets, 2026-12-03): Ashtapadi none of 24; Lalitha Sangeetham 17 of 39; Annamayya 43 of 280;

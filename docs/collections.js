@@ -77,6 +77,16 @@ window.COLLECTIONS = [
     pubId: "2PACX-1vSsOpRtbr1HOkakzJqmwRC8YteRvmJBLo5E5K2yyhblNdy4TbFOZHQpB8-FwVcvDhORlLG0ixTKe3Qu",
     gids: { songs: 360075348, lyrics: 1718680800, videos: 398297460 },
   },
+  {
+    slug: "narayaneeyam",
+    title: "Narayaneeyam",
+    native: "నారాయణీయం",
+    names: { te: "నారాయణీయం", dev: "नारायणीयम्", en: "Narayaneeyam" },
+    part: "Dasakam",
+    blurb: "The 100 Dasakams of Melpathur Narayana Bhattathiri",
+    pubId: "2PACX-1vSlDnSsm5zEBJeybKe6zsar2yWfAltczL0ZKFuexE8q-ev-QS6ogYKcz29bEq4jgof-pCg4mbJ3mczg",
+    gids: { songs: 0, lyrics: 1, videos: 2 },
+  },
   // Spare entry for the next collection: copy it, fill it in, and remove the two slashes at the start of each line.
   // {
   //   slug: "kirtanas",
