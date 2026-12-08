@@ -56,8 +56,12 @@ large-font check on the user's mother's phone is still unconfirmed.
 ## App name on the phone (2026-12-07, 90abdf3, pushed)
 - Small "Sing Along" line above the collection name in the phone top bar (bar 47px to 55px).
 
-## Collections popup (2026-12-07, not pushed yet)
+## Collections popup (2026-12-07, bb03900, pushed)
 - Only the list scrolls; the heading, "All collections page" and Close stay on screen.
+
+## Song counts in the popup (2026-12-08, not pushed yet)
+- Each name shows its song count, read from that Sheet's Songs tab when the popup opens (`LiveData.songCount`);
+  last counts are kept in localStorage `gg-counts`. Home page has none. Shared scripts are at `?v=25`.
 
 ## Open items
 - Ashtapadi Sheet (user's edits; seen 2026-12-03): the Read me tab's Lyrics headers row still lists `line_no`; song 5

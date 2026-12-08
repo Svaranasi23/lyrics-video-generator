@@ -1,6 +1,6 @@
 // Unit tests for docs/live_data.js. Run: node tests/test_live_data.js
 const assert = require("assert");
-const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, verseLabel, meaningSource, linkParts, writerLine } = require("../../docs/live_data.js");
+const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, verseLabel, meaningSource, linkParts, writerLine, songCount } = require("../../docs/live_data.js");
 
 let fails = 0;
 function check(name, fn) {
@@ -198,6 +198,11 @@ check("writer line: shown unless the collection's name already has the writer", 
   assert.strictEqual(writerLine("Devulapalli", "Lalitha Sangeetham", "te"), "రచన: Devulapalli");
   assert.strictEqual(writerLine("Anna", "Annamayya Songs", "dev"), "रचना: Anna");
   for (const blank of ["", "-", undefined]) assert.strictEqual(writerLine(blank, "Harathi Songs", "en"), "");
+});
+
+check("song count: numbered rows only, repeats once, never throws", () => {
+  assert.strictEqual(songCount("song_no,title\n1,A\n2,B\n,\n2,again\n,no number\n"), 2);
+  for (const bad of ["", undefined, "song_no,title", "<html>not a sheet</html>"]) assert.strictEqual(songCount(bad), 0);
 });
 
 process.exit(fails ? 1 : 0);

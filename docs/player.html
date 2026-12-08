@@ -123,6 +123,7 @@
   #colDlg[open] { display:flex; flex-direction:column; max-height:85vh; max-height:85dvh; }
   #colDlg > h2, #colDlg > .row { flex:none; }
   #colList { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  .colitem .count { font-family:var(--sans); font-size:14px; font-weight:400; color:var(--muted); }
   .colitem { display:block; padding:12px 14px; border:1px solid var(--line); border-radius:10px; margin:8px 0; color:inherit; text-decoration:none; }
   .colitem:hover, .colitem.cur { border-color:var(--accent); } .colitem .nm { font-size:18px; font-weight:600; } .colitem .bl { color:var(--muted); font-size:13px; }
   button:disabled { opacity:.45; cursor:not-allowed; } button:disabled:hover { border-color:var(--line); }
@@ -227,8 +228,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=24"></script>
-<script src="collections.js?v=24"></script>
+<script src="live_data.js?v=25"></script>
+<script src="collections.js?v=25"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 
@@ -621,9 +622,29 @@ function applyAvailableScripts() {  // hide scripts, word breaks and translitera
   // use the remembered choice when this song has it; otherwise show Telugu (the choice itself is not overwritten)
   prefs.script = has[userScript] ? userScript : (has.te ? "te" : Object.keys(has).find((k) => has[k] && k !== "tes"));
 }
+// Song counts in the popup are read from each Sheet's Songs tab; the last ones seen are kept on this device.
+const COUNTS_KEY = "gg-counts";
+function savedCounts() { try { return JSON.parse(localStorage.getItem(COUNTS_KEY)) || {}; } catch { return {}; } }
+function showCount(slug, n) {
+  if (!n) return;
+  const el = $("colList").querySelector(`[data-count="${slug}"]`); if (el) el.textContent = ` (${n})`;
+  try { localStorage.setItem(COUNTS_KEY, JSON.stringify({ ...savedCounts(), [slug]: n })); } catch {}
+}
+function refreshCounts() {
+  const saved = savedCounts(); Object.keys(saved).forEach((slug) => showCount(slug, saved[slug]));
+  COLS.forEach(async (c) => {
+    if (c === COL && DATA) { showCount(c.slug, DATA.songs.length); return; }
+    if (FIXTURE() || !c.pubId || !c.gids || c.gids.songs == null) return;
+    try {
+      const r = await fetch(`https://docs.google.com/spreadsheets/d/e/${c.pubId}/pub?gid=${c.gids.songs}&single=true&output=csv`, { cache: "no-store" });
+      if (r.ok) showCount(c.slug, LiveData.songCount(await r.text()));
+    } catch {}  // offline: the saved count stays, or none is shown
+  });
+}
 function openColDialog() {
   $("colList").innerHTML = COLS.map((c) => { const nm = (c.names && c.names[prefs.script]) || (prefs.script === "te" && c.native) || c.title;
-    return `<a class="colitem${c === COL ? " cur" : ""}" href="player.html?c=${encodeURIComponent(c.slug)}"><div class="nm ${scriptClass(prefs.script)}">${escapeHtml(nm)}${c === COL ? " ✓" : ""}</div>${c.blurb ? `<div class="bl">${escapeHtml(c.blurb)}</div>` : ""}</a>`; }).join("");
+    return `<a class="colitem${c === COL ? " cur" : ""}" href="player.html?c=${encodeURIComponent(c.slug)}"><div class="nm ${scriptClass(prefs.script)}">${escapeHtml(nm)}<span class="count" data-count="${escapeHtml(c.slug)}"></span>${c === COL ? " ✓" : ""}</div>${c.blurb ? `<div class="bl">${escapeHtml(c.blurb)}</div>` : ""}</a>`; }).join("");
+  refreshCounts();
   $("colDlg").showModal();
 }
 document.querySelectorAll(".colmenu").forEach((a) => { a.onclick = (e) => { e.preventDefault(); document.body.classList.remove("tools-open"); openColDialog(); }; });

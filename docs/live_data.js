@@ -155,6 +155,9 @@
   }
   const toTSV = (rows) => rows.map((r) => r.join("\t")).join("\n");
 
+  /** How many songs a Songs tab (CSV text) lists. Blank rows and repeated numbers are not counted; never throws. */
+  function songCount(csv) { return new Set(rowsOf(csv).map((r) => cell(r.song_no)).filter(Boolean)).size; }
+
   /** The collection a page shows: the one named by slug, else the first. */
   function pickCollection(list, slug) { return list.find((c) => c.slug === slug) || list[0] || null; }
   /** Prefix for a collection's saved data. The first collection keeps the original (empty) prefix. */
@@ -185,6 +188,6 @@
     return has;
   }
 
-  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine };
+  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, songCount };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);
