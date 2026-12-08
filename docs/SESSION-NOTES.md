@@ -63,7 +63,7 @@ large-font check on the user's mother's phone is still unconfirmed.
 - Each name shows its song count, read from that Sheet's Songs tab when the popup opens (`LiveData.songCount`);
   last counts are kept in localStorage `gg-counts`. Home page has none. Shared scripts are at `?v=25`.
 
-## Favorites (2026-12-08, not pushed yet)
+## Favorites (2026-12-08, 8c42ff2, pushed)
 - ☆ on the player, "★ Favorites" first in the collections popup, "Share list" link (`player.html?c=..#fav=slug.1.5~..`).
   localStorage `gg-favorites`, all collections. No server, no accounts. Pure parts in live_data.js, unit tested.
   Scripts at `?v=26`.
@@ -71,13 +71,19 @@ large-font check on the user's mother's phone is still unconfirmed.
   shared link, and whether a Home Screen icon on iPhone keeps its own list apart from the browser's.
 - Later, if wanted: accounts/sync, a "Report a mistake" form. Check lyrics rights before promoting widely.
 
-## Collection changes (2026-12-08, not pushed yet)
+## Collection changes (2026-12-08, 8c42ff2, pushed)
 - Removed Lalitha Sangeetham 2 (`p-susheela-songs`) and SPB (`sp-balasubrahmanyam-songs`); their Sheets are untouched.
 - Added `bhajans` (1 song that day). Lalitha Sangeetham blurb no longer mentions aarti. 7 collections.
 - Order on screen = order in collections.js, set by the user: Sthotralu, Bhajans, Annamayya, Lalitha Sangeetham,
   Harathi, Jayadeva, Narayaneeyam. The unprefixed saved data now belongs to jayadeva-ashtapadi by slug, not position.
   A link with no `?c=` opens the first one (Sthotralu).
 - Earlier notes below about the two removed collections are history.
+
+## Song list bullets and search (2026-12-08, not pushed yet)
+- ● before each name in the song dropdown (user: mom couldn't tell wrapped lines apart; boxes felt too crowded).
+- 🔍 in the phone top bar replaced ↻, which is now "Reload latest lyrics" in ⚙. Search covers song names in all
+  collections, this one first (`LiveData.searchSongs`). Scripts at `?v=27`.
+- Not tested on a phone: the keyboard over the search popup, and the dropdown bullets.
 
 ## Open items
 - Ashtapadi Sheet (user's edits; seen 2026-12-03): the Read me tab's Lyrics headers row still lists `line_no`; song 5

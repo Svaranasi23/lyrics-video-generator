@@ -1,6 +1,6 @@
 // Unit tests for docs/live_data.js. Run: node tests/test_live_data.js
 const assert = require("assert");
-const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, verseLabel, meaningSource, linkParts, writerLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav } = require("../../docs/live_data.js");
+const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, verseLabel, meaningSource, linkParts, writerLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs } = require("../../docs/live_data.js");
 
 let fails = 0;
 function check(name, fn) {
@@ -231,6 +231,22 @@ check("favorites: follow a renamed or renumbered song, else report it gone", () 
   assert.strictEqual(findFav({ n: 1, title: "Three" }, index), null);
   assert.strictEqual(findFav({ n: 2 }, index).title, "Two");
   assert.strictEqual(findFav({ n: 9 }, index), null);
+});
+
+check("search: forgives spelling, spaces and case, in any script", () => {
+  const index = songIndex("song_no,title,title_te,title_dev\n1,Sri Ramachandra,శ్రీ రామచంద్ర,श्री रामचंद्र\n2,Raama Nannu Brovara,రామ నన్ను బ్రోవరా,\n3,Pralaya Payodhi Jale,ప్రళయ పయోధి జలే,\n");
+  const found = (q) => searchSongs(index, q).map((s) => s.n);
+  assert.deepStrictEqual(found("rama"), [2, 1]);
+  assert.deepStrictEqual(found("Shree Rama Chandra"), [1]);
+  assert.deepStrictEqual(found("రామ"), [2, 1]);
+  assert.deepStrictEqual(found("ప్రలయ"), [3]);
+  assert.deepStrictEqual(found("रामचंद्र"), [1]);
+  assert.deepStrictEqual(found("payodi"), [3]);
+  for (const none of ["", "  ", "...", "zzz", undefined]) assert.deepStrictEqual(found(none), []);
+  assert.notStrictEqual(searchKey("రమ"), searchKey("రామ"));
+  const two = songIndex("song_no,title\n1,Chandrasekharam Asraye\n2,Samudita Madane Ramani\n3,Sri Ramachandra\n4,Rama Rama\n5,Abhirama\n");
+  assert.deepStrictEqual(searchSongs(two, "rama").map((s) => s.n), [4, 2, 3, 5]);
+  assert.deepStrictEqual(searchSongs(two, "ramachandra").map((s) => s.n), [3]);
 });
 
 process.exit(fails ? 1 : 0);

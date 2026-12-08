@@ -197,6 +197,29 @@
     return (at && same(at) ? at : index.find(same)) || null;
   }
 
+  /* ---------- search by song name ---------- */
+  /** A name or query reduced for matching: case, spaces, punctuation and accents ignored, and for English letters the
+      usual spelling differences (raama/rama, ee/i, oo/u, th/t, sh/s, w/v). Telugu ళ matches ల. */
+  function searchKey(text) {
+    return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().normalize("NFC")
+      .replace(/ళ/g, "ల").replace(/[^\p{L}\p{M}\p{N}]+/gu, "")
+      .replace(/ee/g, "i").replace(/oo/g, "u").replace(/w/g, "v").replace(/([bcdgjkpst])h/g, "$1").replace(/([a-z])\1+/g, "$1");
+  }
+  // 0: the name starts with q; 1: a later word does (q may run on into the next words); 2: inside one word; 3: no match.
+  function matchRank(name, q) {
+    const words = String(name || "").split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+    const at = words.findIndex((w, i) => searchKey(words.slice(i).join(" ")).startsWith(q));
+    if (at >= 0) return at ? 1 : 0;
+    return words.some((w) => searchKey(w).includes(q)) ? 2 : 3;
+  }
+  /** The songs of an index (see songIndex) whose English, Telugu or Devanagari name holds the query, best matches
+      first (see matchRank), then by number. An empty query finds nothing. */
+  function searchSongs(index, query) {
+    const q = searchKey(query); if (!q) return [];
+    const rank = (s) => Math.min(...TITLES.map((k) => matchRank(s[k], q)));
+    return index.map((s) => [rank(s), s]).filter(([r]) => r < 3).sort((a, b) => a[0] - b[0] || a[1].n - b[1].n).map(([, s]) => s);
+  }
+
   /** The collection a page shows: the one named by slug, else the first. */
   function pickCollection(list, slug) { return list.find((c) => c.slug === slug) || list[0] || null; }
   /** Prefix for a collection's saved data. Jayadeva, the original collection, keeps the empty prefix wherever it is listed. */
@@ -227,6 +250,6 @@
     return has;
   }
 
-  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav };
+  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);

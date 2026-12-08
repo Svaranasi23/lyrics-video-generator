@@ -24,7 +24,9 @@ The list is in `docs/collections.js`; the page shows them in that order.
   collection. They are saved in that browser on that device only. **Share list** makes a link; whoever opens it can add
   the songs to their own favorites. A favorite follows its song if it is renumbered (matched by name); if neither
   fits it shows "moved or removed".
-- On a phone the top line has **☆**, **↻** (reload the latest Sheet), **⇄** (collections) and **⚙**, a small menu with speed,
+- **🔍** searches song names in English letters or Telugu (small spelling differences are forgiven), showing this
+  collection's matches first, then the others'. Names only, not lyrics. In the song list each name starts with ●.
+- On a phone the top line has **☆**, **🔍**, **⇄** (collections) and **⚙**, a small menu with **Reload latest lyrics**, speed,
   word breaks, transliteration, opening slokas, all meanings and text size, as far as the song has them (tap outside to
   close). **Lyrics only** sits beside the pickers. **Copy added videos** is on desktop only.
 

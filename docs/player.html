@@ -57,7 +57,7 @@
     #colBar small { display:block; font-size:11px; line-height:1.2; color:var(--muted); }  /* the app's name */
     #colBar b { display:block; font-size:19px; font-weight:600; line-height:1.35; }  /* as large as the lyrics; a long name wraps */
     #colBar button { min-width:34px; min-height:34px; padding:2px 6px; font-size:17px; flex:none; }
-    header #colBtn, header .favstar { display:none; }
+    header #colBtn, header .favstar, header .searchbtn { display:none; }
     header #copyVideosBtn { display:none; }
     /* "Lyrics only" / "Show video" is always in the top bar; the song and recording pickers share the spare width */
     header { gap:6px; }
@@ -124,6 +124,14 @@
   #colDlg > h2, #colDlg > .row { flex:none; }
   #colList { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
   .colitem .count { font-family:var(--sans); font-size:14px; font-weight:400; color:var(--muted); }
+  /* Search popup: held near the top so the phone keyboard doesn't cover it; only the results scroll */
+  #searchDlg[open] { display:flex; flex-direction:column; margin-top:8px; max-height:85vh; max-height:85dvh; }
+  #searchDlg > h2, #searchDlg > input, #searchDlg > .row { flex:none; }
+  #searchBox { width:100%; font-size:18px; padding:8px 10px; }  /* under 16px an iPhone zooms the page */
+  #searchList { min-height:0; overflow-y:auto; overscroll-behavior:contain; margin-top:6px; }
+  .hit { display:block; padding:10px 4px; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; font-size:18px; line-height:1.45; }
+  .hit small { display:block; color:var(--muted); font-size:13px; font-family:var(--sans); }
+  #searchList h3 { margin:12px 4px 2px; font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; }
   .favstar.on { color:var(--accent); font-weight:700; }
   .colitem.favs { width:100%; text-align:left; background:none; font:inherit; }
   .colitem.gone { opacity:.7; } .colitem.gone button { margin-top:6px; }
@@ -148,11 +156,12 @@
 </style>
 </head>
 <body>
-<div id="colBar" class="phone-only"><div><small>Sing Along</small><b><span class="te" id="colNative3"></span><span id="colTitle3"></span></b></div><span class="grow"></span><button class="favstar" aria-label="Favorite" title="Add this song to your favorites">☆</button><button id="refreshBtn" aria-label="Refresh" title="Reload the page and read the latest lyrics from the Sheet">↻</button><button class="colmenu" aria-label="Collections" title="Switch to another collection">⇄</button><button id="toolsBtn" aria-label="Settings" title="Settings">⚙</button></div>
+<div id="colBar" class="phone-only"><div><small>Sing Along</small><b><span class="te" id="colNative3"></span><span id="colTitle3"></span></b></div><span class="grow"></span><button class="favstar" aria-label="Favorite" title="Add this song to your favorites">☆</button><button class="searchbtn" aria-label="Search songs" title="Search songs">🔍</button><button class="colmenu" aria-label="Collections" title="Switch to another collection">⇄</button><button id="toolsBtn" aria-label="Settings" title="Settings">⚙</button></div>
 <header>
   <h1><span class="te" id="colNative" style="color:inherit"></span><span id="colTitle"></span><span> · Sing Along</span></h1>
   <button class="colmenu" id="colBtn" title="Switch to another collection">⇄ Collections</button>
   <select id="songSel" aria-label="Song"></select>
+  <button class="searchbtn wide" title="Search songs">🔍 Search</button>
   <button class="favstar wide" aria-label="Favorite" title="Add this song to your favorites">☆</button>
   <select id="srcSel" aria-label="Rendition"></select>
   <button id="lyricsOnlyBtn" title="Hide the video and audio and show only the lyrics">Lyrics only</button>
@@ -173,6 +182,7 @@
     <div id="videoMsg" class="banner" hidden></div>
     <div class="tools" id="tools">
     <button id="addSongBtn2" hidden>+ Your own song</button><!-- hidden from users: see OWN_SONGS -->
+    <button id="refreshBtn" class="phone-only" title="Reload the page and read the latest lyrics from the Sheet">↻ Reload latest lyrics</button>
     <div class="card play-only">
       <div class="row">
         <span class="label">Speed</span>
@@ -207,6 +217,13 @@
   <section class="card lyrics" id="lyrics" aria-label="Lyrics"></section>
 </main>
 
+<dialog id="searchDlg">
+  <h2>Search songs</h2>
+  <input type="search" id="searchBox" placeholder="Song name, in English or తెలుగు" aria-label="Song name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <div id="searchList"></div>
+  <div class="row"><button id="searchClose">Close</button></div>
+</dialog>
+
 <dialog id="colDlg">
   <h2 tabindex="-1" autofocus>Collections</h2>  <!-- takes the opening focus, so the first collection does not look selected -->
   <div id="colList"></div>
@@ -233,8 +250,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=26"></script>
-<script src="collections.js?v=26"></script>
+<script src="live_data.js?v=27"></script>
+<script src="collections.js?v=27"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 
@@ -345,7 +362,7 @@ function renderSongOptions() {  // built-in songs in the language on screen, the
   S.songs = built.map((x) => x.song).concat(S.songs.filter((s) => s.custom));  // keep the dropdown's order
   const labels = new Map(built.map((x) => [x.song, x.label]));
   const all = S.songs.map((s) => ({ key: s.key, label: labels.get(s) || s.label }));
-  $("songSel").innerHTML = all.map((s) => `<option value="${s.key}">${escapeHtml(s.label)}</option>`).join("");
+  $("songSel").innerHTML = all.map((s) => `<option value="${s.key}">● ${escapeHtml(s.label)}</option>`).join("");  // the bullet marks where each song starts when a name wraps
   $("songSel").className = scriptClass(prefs.script);
   if (all.length) $("songSel").value = S.song ? S.song.key : all[0].key;
 }
@@ -747,6 +764,42 @@ $("colList").addEventListener("click", (e) => {
   const drop = e.target.closest("[data-drop]");
   if (drop) { saveFavs(favs().filter((f) => `${f.c}.${f.n}` !== drop.dataset.drop)); syncStar(); showFavs(); return; }
   if (e.target.closest("a.colitem")) $("colDlg").close();  // a song in this collection changes in place
+});
+/* ---------- search: this collection's songs first, then the others ---------- */
+const searched = new Map();  // slug -> song index, or null when its Sheet couldn't be read
+function runSearch() {
+  const q = $("searchBox").value;
+  if (!LiveData.searchKey(q)) { $("searchList").innerHTML = `<p class="favnote">Type part of a song's name.</p>`; return; }
+  const hits = (c) => LiveData.searchSongs(searched.get(c.slug) || [], q).map((s) => favEntry(c.slug, s));
+  const row = (f, where) => `<a class="hit ${scriptClass(prefs.script)}" href="player.html?c=${encodeURIComponent(f.c)}#gg${f.n}">● ${escapeHtml(favName(f))}${where ? `<small>${escapeHtml(where)}</small>` : ""}</a>`;
+  const here = COL ? hits(COL) : [];
+  const others = COLS.filter((c) => c !== COL).flatMap((c) => hits(c).map((f) => row(f, colName(c))));
+  const waiting = COLS.some((c) => !searched.has(c.slug)), failed = COLS.some((c) => searched.get(c.slug) === null);
+  let html = "";
+  if (here.length) html += `<h3>In this collection</h3>` + here.slice(0, 50).map((f) => row(f, "")).join("");
+  if (others.length) html += `<h3>In other collections</h3>` + others.slice(0, 50).join("");
+  if (here.length > 50 || others.length > 50) html += `<p class="favnote">More songs match. Type more of the name.</p>`;
+  if (waiting) html += `<p class="favnote">Still searching other collections…</p>`;
+  else if (failed) html += `<p class="favnote">Some collections couldn't be read. Check the internet connection.</p>`;
+  $("searchList").innerHTML = html || `<p class="favnote">No song found. Try fewer letters.</p>`;
+}
+function openSearch() {
+  document.body.classList.remove("tools-open");
+  $("searchBox").value = ""; runSearch();
+  $("searchDlg").showModal(); $("searchBox").focus();  // focus in the same tap, or an iPhone shows no keyboard
+  COLS.forEach(async (c) => {
+    if (searched.get(c.slug)) return;
+    searched.delete(c.slug);
+    searched.set(c.slug, await favIndex(c.slug));
+    if ($("searchDlg").open) runSearch();
+  });
+}
+document.querySelectorAll(".searchbtn").forEach((b) => { b.onclick = openSearch; });
+$("searchBox").oninput = runSearch;
+$("searchClose").onclick = () => $("searchDlg").close();
+$("searchList").addEventListener("click", (e) => { if (e.target.closest("a.hit")) $("searchDlg").close(); });
+if (window.visualViewport) visualViewport.addEventListener("resize", () => {  // shrink above the keyboard
+  $("searchDlg").style.maxHeight = `${Math.round(visualViewport.height) - 16}px`;
 });
 function openColDialog() {
   setDlgView("cols", "Collections");
