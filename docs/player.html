@@ -119,6 +119,10 @@
   body.lyrics-only .play-only { display:none !important; }
   body.lyrics-only main { grid-template-columns:1fr; max-width:900px; }
   body.lyrics-only .left { position:static; }
+  /* Collections popup: only the list scrolls, so the heading and Close stay on screen however many collections there are */
+  #colDlg[open] { display:flex; flex-direction:column; max-height:85vh; max-height:85dvh; }
+  #colDlg > h2, #colDlg > .row { flex:none; }
+  #colList { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
   .colitem { display:block; padding:12px 14px; border:1px solid var(--line); border-radius:10px; margin:8px 0; color:inherit; text-decoration:none; }
   .colitem:hover, .colitem.cur { border-color:var(--accent); } .colitem .nm { font-size:18px; font-weight:600; } .colitem .bl { color:var(--muted); font-size:13px; }
   button:disabled { opacity:.45; cursor:not-allowed; } button:disabled:hover { border-color:var(--line); }

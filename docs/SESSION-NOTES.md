@@ -53,8 +53,11 @@ large-font check on the user's mother's phone is still unconfirmed.
 - Live Sheet that day: 100 Dasakams, lyrics (S verse codes) for 1 to 6, no videos. Reader and tests pass;
   not yet seen on the page.
 
-## App name on the phone (2026-12-07, not pushed yet)
+## App name on the phone (2026-12-07, 90abdf3, pushed)
 - Small "Sing Along" line above the collection name in the phone top bar (bar 47px to 55px).
+
+## Collections popup (2026-12-07, not pushed yet)
+- Only the list scrolls; the heading, "All collections page" and Close stay on screen.
 
 ## Open items
 - Ashtapadi Sheet (user's edits; seen 2026-12-03): the Read me tab's Lyrics headers row still lists `line_no`; song 5
