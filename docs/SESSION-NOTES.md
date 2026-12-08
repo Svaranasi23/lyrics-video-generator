@@ -79,8 +79,8 @@ large-font check on the user's mother's phone is still unconfirmed.
   A link with no `?c=` opens the first one (Sthotralu).
 - Earlier notes below about the two removed collections are history.
 
-## Song list bullets and search (2026-12-08, not pushed yet)
-- ● before each name in the song dropdown (user: mom couldn't tell wrapped lines apart; boxes felt too crowded).
+## Song list bullets and search (2026-12-08, 43177f2 pushed; small bullet • after it)
+- • (was ●, too heavy on the iPhone) before each name in the song dropdown (user: mom couldn't tell wrapped lines apart; boxes felt too crowded).
 - 🔍 in the phone top bar replaced ↻, which is now "Reload latest lyrics" in ⚙. Search covers song names in all
   collections, this one first (`LiveData.searchSongs`). Scripts at `?v=27`.
 - Not tested on a phone: the keyboard over the search popup, and the dropdown bullets.

@@ -362,7 +362,7 @@ function renderSongOptions() {  // built-in songs in the language on screen, the
   S.songs = built.map((x) => x.song).concat(S.songs.filter((s) => s.custom));  // keep the dropdown's order
   const labels = new Map(built.map((x) => [x.song, x.label]));
   const all = S.songs.map((s) => ({ key: s.key, label: labels.get(s) || s.label }));
-  $("songSel").innerHTML = all.map((s) => `<option value="${s.key}">● ${escapeHtml(s.label)}</option>`).join("");  // the bullet marks where each song starts when a name wraps
+  $("songSel").innerHTML = all.map((s) => `<option value="${s.key}">• ${escapeHtml(s.label)}</option>`).join("");  // the bullet marks where each song starts when a name wraps
   $("songSel").className = scriptClass(prefs.script);
   if (all.length) $("songSel").value = S.song ? S.song.key : all[0].key;
 }
@@ -771,7 +771,7 @@ function runSearch() {
   const q = $("searchBox").value;
   if (!LiveData.searchKey(q)) { $("searchList").innerHTML = `<p class="favnote">Type part of a song's name.</p>`; return; }
   const hits = (c) => LiveData.searchSongs(searched.get(c.slug) || [], q).map((s) => favEntry(c.slug, s));
-  const row = (f, where) => `<a class="hit ${scriptClass(prefs.script)}" href="player.html?c=${encodeURIComponent(f.c)}#gg${f.n}">● ${escapeHtml(favName(f))}${where ? `<small>${escapeHtml(where)}</small>` : ""}</a>`;
+  const row = (f, where) => `<a class="hit ${scriptClass(prefs.script)}" href="player.html?c=${encodeURIComponent(f.c)}#gg${f.n}">• ${escapeHtml(favName(f))}${where ? `<small>${escapeHtml(where)}</small>` : ""}</a>`;
   const here = COL ? hits(COL) : [];
   const others = COLS.filter((c) => c !== COL).flatMap((c) => hits(c).map((f) => row(f, colName(c))));
   const waiting = COLS.some((c) => !searched.has(c.slug)), failed = COLS.some((c) => searched.get(c.slug) === null);
