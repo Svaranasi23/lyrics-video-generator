@@ -1,6 +1,6 @@
 // Unit tests for docs/live_data.js. Run: node tests/test_live_data.js
 const assert = require("assert");
-const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, verseLabel, meaningSource, linkParts, writerLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs } = require("../../docs/live_data.js");
+const { parseCSV, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs } = require("../../docs/live_data.js");
 
 let fails = 0;
 function check(name, fn) {
@@ -60,6 +60,15 @@ check("meaning on first line only; blank and '-' publish nothing", () => {
 check("videos: several, blank link skipped, start/end rules", () => {
   assert.deepStrictEqual(s1.sources.map((x) => x.label), ["Final", "Chapter"]);
   assert.strictEqual(s1.sources[1].start, 30); assert.strictEqual(s1.sources[1].end, 120); assert.strictEqual(s2.sources[0].start, 7);
+});
+check("raga and thalam line: both, one, none, per script", () => {
+  const L = ragaLine;
+  assert.strictEqual(L({ raga: "Varali", thalam: "Adi" }, "en"), "Raga: Varali \u00b7 Thalam: Adi");
+  assert.strictEqual(L({ raga: "Varali", thalam: "" }, "te"), "రాగం: Varali");
+  assert.strictEqual(L({ raga: "", thalam: "Adi" }, "dev"), "ताल: Adi");
+  assert.strictEqual(L({ raga: "", thalam: "" }, "en"), "");
+  const d = buildData({ songs: "song_no,title,raga,Thalam\n1,A,Todi,Rupakam\n", lyrics: "song_no,verse,line_no,telugu\n", videos: "song_no,url\n" }, "X");
+  assert.strictEqual(d.songs.get ? d.songs.get(1).thalam : d.songs[0].thalam, "Rupakam");
 });
 check("song with no lines kept; raga blank; writer read", () => { assert.deepStrictEqual(s2.lines, []); assert.strictEqual(s2.raga, ""); assert.strictEqual(s1.writer, "Jayadeva"); assert.strictEqual(s2.writer, ""); });
 

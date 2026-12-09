@@ -81,6 +81,15 @@
     return (WRITER_LABEL[script] || WRITER_LABEL.en) + ": " + cell(writer);
   }
 
+  const RAGA_LABEL = { te: "రాగం", dev: "राग", en: "Raga" }, THALAM_LABEL = { te: "తాళం", dev: "ताल", en: "Thalam" };
+  /** "Raga: Varali · Thalam: Adi" for a song, or "" when it has neither. Either part may be missing. */
+  function ragaLine(song, script) {
+    const L = (m) => m[script] || m.en, parts = [];
+    if (cell(song && song.raga)) parts.push(L(RAGA_LABEL) + ": " + cell(song.raga));
+    if (cell(song && song.thalam)) parts.push(L(THALAM_LABEL) + ": " + cell(song.thalam));
+    return parts.join(" \u00b7 ");
+  }
+
   /** The Songs tab's meaning source, or "" when no real source is named (blank, "source not recorded", "possibly AI-generated"). */
   function meaningSource(v) {
     const s = cell(v);
@@ -98,7 +107,7 @@
     const songs = new Map();
     for (const r of rowsOf(tabs.songs)) {
       const no = toInt(r.song_no, `Songs row ${r._row} song_no`);
-      const song = { no, title: cell(r.title), raga: cell(r.raga), writer: cell(r.writer), sources: [], slokas: [], lines: [] };
+      const song = { no, title: cell(r.title), raga: cell(r.raga), thalam: cell(r.thalam || r.tala || r.thala), writer: cell(r.writer), sources: [], slokas: [], lines: [] };
       const names = {};  // optional title_te, title_dev: the song list in that language
       for (const k of ["title_te", "title_dev"]) { const v = cell(r[k]); if (v) names[k] = v; }
       if (Object.keys(names).length) song.names = names;
@@ -250,6 +259,6 @@
     return has;
   }
 
-  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs };
+  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -72,7 +72,7 @@ def build_data(path, title=DEFAULT_TITLE):
     songs = {}
     for r in rows(wb["Songs"]):
         no = to_int(r.get("song_no"), f"Songs row {r['_row']} song_no")
-        songs[no] = {"no": no, "title": cell(r.get("title")), "raga": cell(r.get("raga")),
+        songs[no] = {"no": no, "title": cell(r.get("title")), "raga": cell(r.get("raga")), "thalam": cell(r.get("thalam") or r.get("tala") or r.get("thala")),
                      "writer": cell(r.get("writer")),
                      "sources": [], "slokas": [], "lines": []}
         src = cell(r.get("Meaning source") or r.get("meaning_source") or r.get("Meanings_src"))

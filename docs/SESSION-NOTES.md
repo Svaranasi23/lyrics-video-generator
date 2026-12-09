@@ -89,7 +89,7 @@ large-font check on the user's mother's phone is still unconfirmed.
 - Phone: orange "♪ Sing Along" strip with a labelled "↻ Refresh" above the collection name (replaces the small name
   line and the reload entry in ⚙).
 
-## More collections (2026-12-09; Tyagaraja added in the next commit, not pushed yet)
+## More collections (2026-12-09; all pushed, last commit 1294d85)
 - Added `ramadasu` (20 songs, all with lyrics and video), `shyama-sastri` and `muthuswami-dikshitar` (Sheets have no
   songs yet, so they open empty), at the end of the list. 10 collections.
 - Added `tyagaraja` (14 songs, all with lyrics and video) once published; listed before Shyama Sastri. 11 collections.
@@ -132,3 +132,8 @@ meaning box.
   `src/data/gg-template.xlsx` (tab still named Lines; build.py accepts either).
 - GitHub Pages takes a few minutes to update after a push, and phones cache a page for up to 10 minutes. If a phone
   still shows the old layout, wait or open the URL with an extra `&v=2`.
+
+## Raga and Thalam line (2026-12-09)
+- The Songs tab already had `raga` and `Thalam` columns (filled for Ramadasu, Tyagaraja, Shyama Sastri, Dikshitar). The page now reads both and shows "Raga: Varali · Thalam: Adi" under the writer, above the song context. Either part may be blank; labels follow the script picker (రాగం / తాళం, राग / ताल, Raga / Thalam).
+- `LiveData.ragaLine`, `thalam` in `buildData` (header may also be `tala` or `thala`), mirrored in `src/build.py` for the parity check. Scripts at `?v=28`.
+- Not yet seen on a real phone or in the browser pane (only unit tested). Check a Tyagaraja song at 375px.

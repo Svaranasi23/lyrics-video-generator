@@ -45,7 +45,7 @@ Other tabs (such as Read me) are ignored by the page. Columns are found by their
 | `song_no` | required; links the three tabs |
 | `title` | song name in English |
 | `title_te`, `title_dev` | optional: song name in Telugu or Devanagari, used in the song list |
-| `raga` | optional |
+| `raga`, `Thalam` | optional: shown together as "Raga: … · Thalam: …" under the writer, above the first verse |
 | `writer` | optional: shown above the first verse, unless the collection's name already includes it |
 | `Meaning source` or `Meanings_src` | optional: where the meanings came from |
 | `Song_Context`, `Song_Context_en` | optional: what the song is about, in Telugu and English; shown above the first verse |

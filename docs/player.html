@@ -253,8 +253,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=27"></script>
-<script src="collections.js?v=27"></script>
+<script src="live_data.js?v=28"></script>
+<script src="collections.js?v=28"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 
@@ -392,6 +392,8 @@ function renderLyrics() {
   if (!S.lines.length) html = `<p class="hint" style="padding:10px">Lyrics have not been added to the app yet.</p>`;
   const ctx = LiveData.pickMeaning(S.song.context, prefs.script);  // what the song is about, above the first verse
   if (ctx) html = `<p class="songContext ${ctx.lang}">${escapeHtml(ctx.text)}</p>` + html;
+  const rg = LiveData.ragaLine(S.song, prefs.script);  // raga and thalam, between the writer and the song context
+  if (rg) html = `<p class="writer ${scriptClass(prefs.script)}">${escapeHtml(rg)}</p>` + html;
   const by = LiveData.writerLine(S.song.writer, CFG.title, prefs.script);  // left out when the collection is named after the writer
   if (by) html = `<p class="writer ${scriptClass(prefs.script)}">${escapeHtml(by)}</p>` + html;
   S.lines.forEach((l) => {
