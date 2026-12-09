@@ -7,7 +7,7 @@ Each collection of songs is one Google Sheet, read **live** by the page. Changin
 needs a rebuild or a push: edit the Sheet, then refresh the page.
 
 ## Collections
-Jayadeva Ashtapadi, Lalitha Sangeetham, Annamayya Songs, Harathi Songs, Sthotralu, Narayaneeyam, Bhajans, Ramadasu, Shyama Sastri and Muthuswami Dikshitar.
+Jayadeva Ashtapadi, Lalitha Sangeetham, Annamayya Songs, Harathi Songs, Sthotralu, Narayaneeyam, Bhajans, Ramadasu, Tyagaraja, Shyama Sastri and Muthuswami Dikshitar.
 The list is in `docs/collections.js`; the page shows them in that order.
 
 ## Using the page

@@ -88,6 +88,16 @@ window.COLLECTIONS = [  // shown in this order
     gids: { songs: 1696255595, lyrics: 1174008020, videos: 416369533 },
   },
   {
+    slug: "tyagaraja",
+    title: "Tyagaraja Krithis",
+    native: "త్యాగరాజ కృతులు",
+    names: { te: "త్యాగరాజ కృతులు", en: "Tyagaraja Krithis" },
+    part: "",
+    blurb: "Krithis of Tyagaraja",
+    pubId: "2PACX-1vSu5DXLloCTv5RsalpXT7r35e2zTxXI4fBmDqXZvXVKD3Udl7eBkTh6WWBTY90a3e9aAeF90X97pPWV",
+    gids: { songs: 1696255595, lyrics: 1174008020, videos: 416369533 },
+  },
+  {
     slug: "shyama-sastri",
     title: "Shyama Sastri Krithis",
     native: "శ్యామశాస్త్రి కృతులు",

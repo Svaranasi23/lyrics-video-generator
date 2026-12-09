@@ -89,11 +89,10 @@ large-font check on the user's mother's phone is still unconfirmed.
 - Phone: orange "♪ Sing Along" strip with a labelled "↻ Refresh" above the collection name (replaces the small name
   line and the reload entry in ⚙).
 
-## More collections (2026-12-09, not pushed yet)
+## More collections (2026-12-09; Tyagaraja added in the next commit, not pushed yet)
 - Added `ramadasu` (20 songs, all with lyrics and video), `shyama-sastri` and `muthuswami-dikshitar` (Sheets have no
   songs yet, so they open empty), at the end of the list. 10 collections.
-- Thyagaraja: the user gave an edit link (not published, HTTP 401). Needs File > Share > Publish to web (whole
-  document), then the pubhtml link.
+- Added `tyagaraja` (14 songs, all with lyrics and video) once published; listed before Shyama Sastri. 11 collections.
 - This session's sandbox could not reach docs.google.com from curl after the first call; the live page's `fetch` in
   the browser pane worked for reading Sheets.
 
