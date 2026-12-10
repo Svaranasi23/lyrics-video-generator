@@ -98,6 +98,12 @@ large-font check on the user's mother's phone is still unconfirmed.
 - This session's sandbox could not reach docs.google.com from curl after the first call; the live page's `fetch` in
   the browser pane worked for reading Sheets.
 
+## Help card and dropdown labels (2026-12-10)
+- Song / Singer / Script dropdowns now have a small word beside them (above them on a phone), in Telugu when the
+  script is Telugu. A "?" button (phone bar after ⚙; "? Help" in the computer's top row) opens a card listing each
+  control in one line, Telugu or English to match the script. It opens by itself once per browser (`gg-help-seen`).
+- The Telugu wording is Claude's draft: the user should check it.
+
 ## Open items
 - Ashtapadi Sheet (user's edits; seen 2026-12-03): the Read me tab's Lyrics headers row still lists `line_no`; song 5
   verse C3 has Bengali letters in the Devanagari cell.

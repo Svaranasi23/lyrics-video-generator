@@ -32,6 +32,9 @@
   button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
   button.on { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
   .grow { flex:1; }
+  .pick { display:inline-flex; align-items:center; gap:6px; min-width:0; }  /* a small word beside each dropdown says what it changes */
+  .pick .label { margin:0; white-space:nowrap; }
+  .pick .label.te { font-size:14px; letter-spacing:0; }  /* Telugu needs more size than the small capitals */
   main { display:grid; grid-template-columns:minmax(320px, 1fr) minmax(340px, 1.1fr); gap:20px; padding:20px; max-width:1400px; margin:0 auto; }
   @media (max-width: 860px) { main { grid-template-columns:1fr; padding:12px; } }
   .left { display:flex; flex-direction:column; gap:14px; min-width:0; }
@@ -50,7 +53,7 @@
     body { height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
     header { position:static; flex-wrap:nowrap; padding:8px 10px; gap:8px; }
     header h1, #addSongBtn, header .grow { display:none; }
-    header select { flex:1; min-width:0; }
+    header .pick { flex:1; min-width:0; }
     .phone-only { display:inline-block; }
     /* the app's name, with Refresh: phones have no pull-to-refresh here, only the lyrics box scrolls */
     #appBar { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 10px; background:var(--accent); color:var(--bg); }
@@ -60,13 +63,17 @@
     #colBar > div { min-width:0; }
     #colBar b { display:block; font-size:19px; font-weight:600; line-height:1.35; }  /* as large as the lyrics; a long name wraps */
     #colBar button { min-width:34px; min-height:34px; padding:2px 6px; font-size:17px; flex:none; }
-    header #colBtn, header .favstar, header .searchbtn { display:none; }
+    header #colBtn, header .favstar, header .searchbtn, header .helpbtn { display:none; }
     header #copyVideosBtn { display:none; }
     /* "Lyrics only" / "Show video" is always in the top bar; the song and recording pickers share the spare width */
     header { gap:6px; }
-    header select { flex:1 1 0; }
+    header .pick { flex:1 1 0; flex-direction:column; align-items:stretch; gap:1px; }  /* phone: the word sits above its dropdown */
+    header .pick .label { font-size:10.5px; letter-spacing:.4px; padding-left:3px; }
+    header .pick .label.te { font-size:12.5px; line-height:1.2; }
+    header .pick select { width:100%; }
+    header #lyricsOnlyBtn { align-self:flex-end; }
     header #lyricsOnlyBtn { flex:none; white-space:nowrap; font-size:13px; padding-left:8px; padding-right:8px; }
-    header #scriptSel { flex:0 0 86px; }
+    header .pick.script { flex:0 0 86px; }
     main { flex:1; min-height:0; display:flex; flex-direction:column; gap:0; padding:0; width:100%; margin:0; }  /* full width whatever the song: the desktop auto margin would shrink it to the longest line */
     .left { display:block; flex:none; }
     .video { border-radius:0; }
@@ -112,13 +119,17 @@
   dialog textarea { width:100%; min-height:160px; }
   dialog input[type=text] { width:100%; }
   dialog .row { margin-top:10px; justify-content:flex-end; }
+  #helpList div { display:flex; gap:12px; align-items:baseline; padding:7px 0; border-bottom:1px solid var(--line); line-height:1.5; font-size:16px; }
+  #helpList b { flex:0 0 8em; white-space:nowrap; font-family:var(--sans);  /* the sans font draws the ↻ ⇄ ⓘ symbols */
+                color:var(--accent); font-weight:600; }
+  @media (max-width: 860px) { #helpList b { flex-basis:5.6em; white-space:normal; } #helpList div { font-size:15.5px; } }
   .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:9px 16px; border-radius:20px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:20; }
   .toast.show { opacity:.95; }
   a { color:var(--accent); }
   #scriptRow, #scriptSeg { display:none; }  /* the language dropdown at the top does this */
   .info { padding:0 4px; margin-top:2px; border:0; background:none; color:var(--accent); cursor:pointer; font-size:14px; }
   /* Lyrics only: the video (and its audio) is switched off entirely */
-  body.lyrics-only #videoMsg, body.lyrics-only .video, body.lyrics-only #srcSel, body.lyrics-only #copyVideosBtn, body.lyrics-only #protoWarn,
+  body.lyrics-only #videoMsg, body.lyrics-only .video, body.lyrics-only .pick.src, body.lyrics-only #copyVideosBtn, body.lyrics-only #protoWarn,
   body.lyrics-only .play-only { display:none !important; }
   body.lyrics-only main { grid-template-columns:1fr; max-width:900px; }
   body.lyrics-only .left { position:static; }
@@ -160,17 +171,18 @@
 </head>
 <body>
 <div id="appBar" class="phone-only"><b>♪ Sing Along</b><button id="refreshBtn" title="Reload the page and read the latest lyrics from the Sheet">↻ Refresh</button></div>
-<div id="colBar" class="phone-only"><div><b><span class="te" id="colNative3"></span><span id="colTitle3"></span></b></div><span class="grow"></span><button class="favstar" aria-label="Favorite" title="Add this song to your favorites">☆</button><button class="searchbtn" aria-label="Search songs" title="Search songs">🔍</button><button class="colmenu" aria-label="Collections" title="Switch to another collection">⇄</button><button id="toolsBtn" aria-label="Settings" title="Settings">⚙</button></div>
+<div id="colBar" class="phone-only"><div><b><span class="te" id="colNative3"></span><span id="colTitle3"></span></b></div><span class="grow"></span><button class="favstar" aria-label="Favorite" title="Add this song to your favorites">☆</button><button class="searchbtn" aria-label="Search songs" title="Search songs">🔍</button><button class="colmenu" aria-label="Collections" title="Switch to another collection">⇄</button><button id="toolsBtn" aria-label="Settings" title="Settings">⚙</button><button class="helpbtn" aria-label="Help" title="What each control does">?</button></div>
 <header>
   <h1><span class="te" id="colNative" style="color:inherit"></span><span id="colTitle"></span><span> · Sing Along</span></h1>
   <button class="colmenu" id="colBtn" title="Switch to another collection">⇄ Collections</button>
-  <select id="songSel" aria-label="Song"></select>
+  <label class="pick"><span class="label" data-l="song">Song</span><select id="songSel" aria-label="Song"></select></label>
   <button class="searchbtn wide" title="Search songs">🔍 Search</button>
   <button class="favstar wide" aria-label="Favorite" title="Add this song to your favorites">☆</button>
-  <select id="srcSel" aria-label="Rendition"></select>
+  <label class="pick src"><span class="label" data-l="singer">Singer</span><select id="srcSel" aria-label="Singer"></select></label>
   <button id="lyricsOnlyBtn" title="Hide the video and audio and show only the lyrics">Lyrics only</button>
   <button id="copyVideosBtn" title="Copy the recordings you added on this device, ready to paste into the Videos tab of your Sheet">Copy added videos</button>
-  <select id="scriptSel" aria-label="Language"><option value="te">తెలుగు</option><option value="dev">देवनागरी</option><option value="en">English</option></select>
+  <label class="pick script"><span class="label" data-l="script">Script</span><select id="scriptSel" aria-label="Script"><option value="te">తెలుగు</option><option value="dev">देवनागरी</option><option value="en">English</option></select></label>
+  <button class="helpbtn wide" title="What each control does">? Help</button>
   <button id="addSongBtn" title="Add any song with your own lyrics" hidden><!-- hidden from users: see OWN_SONGS -->+ Your own song</button>
   <span class="grow"></span>
 </header>
@@ -225,6 +237,12 @@
   <input type="search" id="searchBox" placeholder="Song name, in English or తెలుగు" aria-label="Song name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
   <div id="searchList"></div>
   <div class="row"><button id="searchClose">Close</button></div>
+</dialog>
+
+<dialog id="helpDlg">
+  <h2 tabindex="-1" autofocus id="helpTitle"></h2>
+  <div id="helpList"></div>
+  <div class="row"><button class="primary" id="helpClose"></button></div>
 </dialog>
 
 <dialog id="colDlg">
@@ -462,6 +480,55 @@ $("splitBtn").onclick = () => { prefs.split = !prefs.split; savePrefs(); syncPre
 $("translitBtn").onclick = () => { prefs.translit = !prefs.translit; savePrefs(); syncPrefButtons(); renderLyrics(); };
 $("slokaBtn").onclick = () => { prefs.slokas = !prefs.slokas; savePrefs(); syncPrefButtons(); buildLines(); renderLyrics(); };
 $("meaningBtn").onclick = () => { prefs.meanings = !prefs.meanings; savePrefs(); syncPrefButtons(); renderLyrics(); };
+/* ---------- help: what each control does (in Telugu when the lyrics are in Telugu) ---------- */
+const HELP = {  // [control, what it does, where it is shown: "p" phone, "d" computer, "" both]
+  en: { title: "How to use", ok: "Got it", rows: [
+    ["⇄", "Switch to another collection", "p"], ["⇄ Collections", "Switch to another collection", "d"],
+    ["🔍", "Find a song by its name", "p"], ["🔍 Search", "Find a song by its name", "d"],
+    ["☆", "Save this song to your Favorites", ""],
+    ["Song", "Pick the song", ""],
+    ["Singer", "Pick which recording plays", ""],
+    ["Script", "Read the lyrics in తెలుగు, देवनागरी or English", ""],
+    ["Lyrics only", "Hide the video and show just the words", ""],
+    ["ⓘ", "Beside a verse: tap to see its meaning", ""],
+    ["⚙", "Speed, text size and other display choices", "p"], ["Speed", "Under the video: slow the song down to learn it", "d"],
+    ["↻ Refresh", "Load the latest lyrics", "p"],
+    ["?", "Show this help again", ""] ] },
+  te: { title: "ఎలా వాడాలి", ok: "సరే", rows: [
+    ["⇄", "వేరే పాటల సంకలనానికి మారండి", "p"], ["⇄ Collections", "వేరే పాటల సంకలనానికి మారండి", "d"],
+    ["🔍", "పేరుతో పాటను వెతకండి", "p"], ["🔍 Search", "పేరుతో పాటను వెతకండి", "d"],
+    ["☆", "ఈ పాటను మీకు ఇష్టమైన పాటల్లో దాచుకోండి", ""],
+    ["పాట", "పాటను ఎంచుకోండి", ""],
+    ["గానం", "ఎవరు పాడిన రికార్డింగ్ వినాలో ఎంచుకోండి", ""],
+    ["లిపి", "సాహిత్యం తెలుగు, देवनागरी లేదా English లో చదవండి", ""],
+    ["Lyrics only", "వీడియో దాచి, సాహిత్యం మాత్రమే చూపిస్తుంది", ""],
+    ["ⓘ", "పద్యం పక్కన ఉంటుంది: నొక్కితే దాని అర్థం కనిపిస్తుంది", ""],
+    ["⚙", "వేగం, అక్షరాల సైజు, ఇతర ఎంపికలు", "p"], ["Speed", "వీడియో కింద: నేర్చుకోవడానికి పాట వేగం తగ్గించండి", "d"],
+    ["↻ Refresh", "తాజా సాహిత్యం తెచ్చుకోండి", "p"],
+    ["?", "ఈ సహాయం మళ్ళీ చూడండి", ""] ] },
+};
+const PICK_LABELS = { en: { song: "Song", singer: "Singer", script: "Script" }, te: { song: "పాట", singer: "గానం", script: "లిపి" } };
+const helpLang = () => (prefs.script === "te" ? "te" : "en");
+function syncPickLabels() {
+  const L = PICK_LABELS[helpLang()];
+  document.querySelectorAll(".pick .label").forEach((el) => { el.textContent = L[el.dataset.l]; el.className = `label ${helpLang() === "te" ? "te" : ""}`; });
+}
+function openHelp() {
+  document.body.classList.remove("tools-open");
+  const H = HELP[helpLang()], where = matchMedia("(max-width: 860px)").matches ? "p" : "d";
+  $("helpTitle").textContent = H.title; $("helpClose").textContent = H.ok;
+  $("helpList").className = helpLang() === "te" ? "te" : "";
+  $("helpList").innerHTML = H.rows.filter((r) => !r[2] || r[2] === where)
+    .map((r) => `<div><b>${escapeHtml(r[0])}</b><span>${escapeHtml(r[1])}</span></div>`).join("");
+  if (!$("helpDlg").open) $("helpDlg").showModal();
+}
+function firstVisitHelp() {  // once per browser, after the first song shows, unless another panel is already open
+  if (document.querySelector("dialog[open]")) return;
+  try { if (localStorage.getItem("gg-help-seen")) return; localStorage.setItem("gg-help-seen", "1"); } catch { return; }
+  openHelp();
+}
+document.querySelectorAll(".helpbtn").forEach((b) => { b.onclick = openHelp; });
+$("helpClose").onclick = () => $("helpDlg").close();
 $("refreshBtn").onclick = () => location.reload();  // phones have no pull-to-refresh here: only the lyrics box scrolls
 $("toolsBtn").onclick = () => {  // the menu opens just under the top line, however tall the collection name makes it
   document.documentElement.style.setProperty("--menuTop", `${Math.round($("colBar").getBoundingClientRect().bottom) + 4}px`);
@@ -574,6 +641,7 @@ $("addSongBtn2").onclick = () => { document.body.classList.remove("tools-open");
 function syncPrefButtons() {
   if (typeof applyCollection === "function" && typeof CFG !== "undefined") applyCollection();
   [...$("scriptSeg").children].forEach((b) => b.classList.toggle("on", b.dataset.script === prefs.script)); $("scriptSel").value = prefs.script;
+  syncPickLabels();
   if (S.songs) renderSongOptions();
   $("splitBtn").classList.toggle("on", prefs.split); $("translitBtn").classList.toggle("on", prefs.translit);
   $("slokaBtn").classList.toggle("on", prefs.slokas); $("meaningBtn").classList.toggle("on", prefs.meanings === true);
@@ -844,7 +912,7 @@ function applyCollection() {  // the collection's name follows the language drop
   const shared = sharedList();  // read before choosing a song rewrites the address
   const fromHash = (!shared && location.hash.slice(1)) || (store.get("gg-last-song", null) || {}).key;
   selectSong(S.songs.some((s) => s.key === fromHash) ? fromHash : S.songs[0].key);
-  if (shared) offerImport(shared);
+  if (shared) offerImport(shared); else firstVisitHelp();
   window.addEventListener("hashchange", () => {
     const list = sharedList(); if (list) { history.replaceState(null, "", `#${S.song.key}`); offerImport(list); return; }
     const k = location.hash.slice(1); if (k !== S.song.key && S.songs.some((s) => s.key === k)) selectSong(k);
