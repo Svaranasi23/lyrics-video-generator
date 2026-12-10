@@ -117,6 +117,16 @@ window.COLLECTIONS = [  // shown in this order
     pubId: "2PACX-1vQ9M8IuTH4tmKjUtg2vgCARbzea-IBiXpO7XZOzmz-RWfujG4oclp3L8NVW8dx-OTRn5osKIDjVJrwe",
     gids: { songs: 1696255595, lyrics: 1174008020, videos: 416369533 },
   },
+  {
+    slug: "mooka-panchasati",
+    title: "Mooka Panchasati",
+    native: "మూకపంచశతి",
+    names: { te: "మూకపంచశతి", dev: "मूकपञ्चशती", en: "Mooka Panchasati" },
+    part: "",
+    blurb: "Five hundred verses on Kamakshi by Mooka Kavi",
+    pubId: "2PACX-1vRb4BvsmTFJFpfGqepvsVIH_Hw_Dny8lbc4LJCB0OYym3Y4YJBUVbXvb4tUYR7m9hgEkJyVALE-el1U",
+    gids: { songs: 0, lyrics: 1, videos: 2 },
+  },
   // Spare entry for the next collection: copy it, fill it in, and remove the two slashes at the start of each line.
   // {
   //   slug: "kirtanas",

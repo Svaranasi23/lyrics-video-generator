@@ -93,6 +93,8 @@ large-font check on the user's mother's phone is still unconfirmed.
 - Added `ramadasu` (20 songs, all with lyrics and video), `shyama-sastri` and `muthuswami-dikshitar` (Sheets have no
   songs yet, so they open empty), at the end of the list. 10 collections.
 - Added `tyagaraja` (14 songs, all with lyrics and video) once published; listed before Shyama Sastri. 11 collections.
+- 2026-12-10: added `mooka-panchasati` (Mooka Panchasati, five satakams; tab gids 0/1/2) at the end of the list. 12
+  collections.
 - This session's sandbox could not reach docs.google.com from curl after the first call; the live page's `fetch` in
   the browser pane worked for reading Sheets.
 
