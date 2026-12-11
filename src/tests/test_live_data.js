@@ -227,12 +227,12 @@ check("favorites: share link round trip", () => {
   const list = [{ c: "jayadeva-ashtapadi", n: 5, title: "t" }, { c: "narayaneeyam", n: 1 }, { c: "jayadeva-ashtapadi", n: 12 }];
   assert.strictEqual(encodeFavs(list), "jayadeva-ashtapadi.5.12~narayaneeyam.1");
   assert.deepStrictEqual(decodeFavs(encodeFavs(list)), [{ c: "jayadeva-ashtapadi", n: 5 }, { c: "jayadeva-ashtapadi", n: 12 }, { c: "narayaneeyam", n: 1 }]);
-  assert.deepStrictEqual(decodeFavs("a.2.2.x.-1~<s>.3~~b"), [{ c: "a", n: 2 }]);
+  assert.deepStrictEqual(decodeFavs("a.2.2.x.-1~<s>.3~~b"), [{ c: "a", n: 2 }, { c: "a", n: "X" }]);  // x is a text id; -1 is not
   assert.deepStrictEqual(decodeFavs(undefined), []);
 });
 
 check("favorites: follow a renamed or renumbered song, else report it gone", () => {
-  const index = songIndex("song_no,title,title_te\n1,One,ఒకటి\n2,Two,రెండు\n,,\nx,bad,\n");
+  const index = songIndex("song_no,title,title_te\n1,One,ఒకటి\n2,Two,రెండు\n,,\nx y,bad,\n");
   assert.strictEqual(index.length, 2);
   assert.strictEqual(findFav({ n: 1, title: "One" }, index).n, 1);
   assert.strictEqual(findFav({ n: 1, title: "Old name", title_te: "ఒకటి" }, index).n, 1);
@@ -256,6 +256,26 @@ check("search: forgives spelling, spaces and case, in any script", () => {
   const two = songIndex("song_no,title\n1,Chandrasekharam Asraye\n2,Samudita Madane Ramani\n3,Sri Ramachandra\n4,Rama Rama\n5,Abhirama\n");
   assert.deepStrictEqual(searchSongs(two, "rama").map((s) => s.n), [4, 2, 3, 5]);
   assert.deepStrictEqual(searchSongs(two, "ramachandra").map((s) => s.n), [3]);
+});
+
+check("text song ids (TY030): accepted, capitals, numbers first then natural order", () => {
+  const LD = require("../../docs/live_data.js");
+  const d = LD.buildData({ songs: "song_no,title\nTY10,Ten\n2,Two\nty2,TwoT\nTY030,Thirty\n",
+    lyrics: "song_no,verse,telugu\nty10,P1,x\n", videos: "song_no,label,youtube_url\nTY2,v,https://youtu.be/abc\n" }, "T");
+  assert.deepStrictEqual(d.songs.map((s) => s.no), [2, "TY2", "TY10", "TY030"]);
+  assert.strictEqual(d.songs[2].lines[0].te, "x"); assert.strictEqual(d.songs[1].sources.length, 1);
+  assert.throws(() => LD.buildData({ songs: "song_no,title\nTY 1,A\n", lyrics: "", videos: "" }, "T"), (e) => e.message.includes("id like TY030"));
+  assert.strictEqual(LD.songId("3.0", ""), 3);
+});
+check("favorites and share links keep text song ids", () => {
+  const LD = require("../../docs/live_data.js");
+  const list = LD.cleanFavs([{ c: "tyagaraja", n: "TY030" }, { c: "tyagaraja", n: 4 }, { c: "x", n: "bad id" }]);
+  assert.deepStrictEqual(list.map((f) => f.n), ["TY030", 4]);
+  const link = LD.encodeFavs(list);
+  assert.strictEqual(link, "tyagaraja.TY030.4");
+  assert.deepStrictEqual(LD.decodeFavs("tyagaraja.ty030.4").map((f) => f.n), ["TY030", 4]);
+  assert.deepStrictEqual(LD.songIndex("song_no,title\nTY030,A\n7,B\n,blank\n").map((s) => s.n), ["TY030", 7]);
+  assert.deepStrictEqual(LD.searchSongs([{ n: "TY10", title: "Rama" }, { n: "TY2", title: "Rama" }, { n: 3, title: "Rama" }], "rama").map((s) => s.n), [3, "TY2", "TY10"]);
 });
 
 process.exit(fails ? 1 : 0);

@@ -42,7 +42,7 @@ Other tabs (such as Read me) are ignored by the page. Columns are found by their
 ### Songs
 | Column | Use |
 |---|---|
-| `song_no` | required; links the three tabs |
+| `song_no` | required; links the three tabs. A number (1, 2, 3) or a text id such as `TY030` (letters, digits, `-` and `_`, no spaces; capitals and small letters count as the same). Songs list numbers first, then text ids in order (TY2 before TY10) |
 | `title` | song name in English |
 | `title_te`, `title_dev` | optional: song name in Telugu or Devanagari, used in the song list |
 | `raga`, `Thalam` | optional: shown together as "Raga: … · Thalam: …" under the writer, above the first verse |

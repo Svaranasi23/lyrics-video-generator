@@ -122,7 +122,19 @@
   #helpList div { display:flex; gap:12px; align-items:baseline; padding:7px 0; border-bottom:1px solid var(--line); line-height:1.5; font-size:16px; }
   #helpList b { flex:0 0 8em; white-space:nowrap; font-family:var(--sans);  /* the sans font draws the ↻ ⇄ ⓘ symbols */
                 color:var(--accent); font-weight:600; }
-  @media (max-width: 860px) { #helpList b { flex-basis:5.6em; white-space:normal; } #helpList div { font-size:15.5px; } }
+  /* Help fits one screen whatever the text size: only the list scrolls, and the OK button always stays in view */
+  #helpDlg[open] { display:flex; flex-direction:column; max-height:94vh; max-height:94dvh; }
+  #helpDlg > h2, #helpDlg > .row { flex:none; }
+  #helpList { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  #helpDlg .row { margin-top:8px; }
+  #helpClose { min-width:120px; min-height:44px; font-size:17px; }
+  @media (max-width: 860px) {
+    #helpDlg { padding:12px 14px; }
+    #helpDlg h2 { margin-bottom:4px; }
+    #helpList b { flex-basis:4.4em; white-space:normal; line-height:1.25; }
+    #helpList div { font-size:15px; line-height:1.35; padding:5px 0; gap:10px; }
+  }
+  @media (max-width: 300px) { #helpList div { display:block; } #helpList b { display:block; } }  /* very large text: the control's name sits above its line */
   .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:9px 16px; border-radius:20px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:20; }
   .toast.show { opacity:.95; }
   a { color:var(--accent); }
@@ -133,6 +145,14 @@
   body.lyrics-only .play-only { display:none !important; }
   body.lyrics-only main { grid-template-columns:1fr; max-width:900px; }
   body.lyrics-only .left { position:static; }
+  /* A song with no recording yet: the previous song's video goes away, and a short note says why */
+  body.no-video .video, body.no-video .pick.src, body.no-video #videoMsg, body.no-video .play-only, body.no-video #lyricsOnlyBtn,
+  body.no-video #copyVideosBtn { display:none !important; }
+  body.no-video main { grid-template-columns:1fr; max-width:900px; }
+  body.no-video .left { position:static; }
+  #noVideo { display:none; }
+  body.no-video:not(.lyrics-only) #noVideo { display:block; }
+  @media (max-width: 860px) { #noVideo { margin:8px 10px; } }
   /* Collections popup: only the list scrolls, so the heading and Close stay on screen however many collections there are */
   #colDlg[open] { display:flex; flex-direction:column; max-height:85vh; max-height:85dvh; }
   #colDlg > h2, #colDlg > .row { flex:none; }
@@ -192,6 +212,7 @@
 <main>
   <section class="left">
     <div class="video"><div id="player"></div></div>
+    <div id="noVideo" class="banner"></div>
     <div id="protoWarn" class="banner" hidden>
       This page was opened as a local file, which YouTube refuses to play. Open it through a web address instead (see the README).
     </div>
@@ -446,6 +467,8 @@ function selectSong(key, srcIndex) {
   buildLines();
   $("videoMsg").hidden = true;
   applyLyricsOnly();
+  document.body.classList.toggle("no-video", !S.src);
+  if (!S.src && S.player) { try { S.player.pause(); } catch {} }  // the previous song's video must not play on
   if (S.src && S.player) S.player.load(S.src.id, S.src.start || 0);
   renderLyrics();
   store.set("gg-last-song", { key: S.song.key, label: S.song.title });
@@ -510,6 +533,8 @@ const HELP = {  // [control, what it does, where it is shown: "p" phone, "d" com
 const PICK_LABELS = { en: { song: "Song", singer: "Singer", script: "Script" }, te: { song: "పాట", singer: "గానం", script: "లిపి" } };
 const helpLang = () => (prefs.script === "te" ? "te" : "en");
 function syncPickLabels() {
+  $("noVideo").textContent = helpLang() === "te" ? "ఈ పాటకు ఇంకా రికార్డింగ్ లేదు" : "No recording for this song yet";
+  $("noVideo").className = `banner ${helpLang() === "te" ? "te" : ""}`;
   const L = PICK_LABELS[helpLang()];
   document.querySelectorAll(".pick .label").forEach((el) => { el.textContent = L[el.dataset.l]; el.className = `label ${helpLang() === "te" ? "te" : ""}`; });
 }
@@ -529,6 +554,10 @@ function firstVisitHelp() {  // once per browser, after the first song shows, un
 }
 document.querySelectorAll(".helpbtn").forEach((b) => { b.onclick = openHelp; });
 $("helpClose").onclick = () => $("helpDlg").close();
+$("helpDlg").onclick = (e) => {  // a tap outside the card (on the dimmed page) also closes it
+  const r = $("helpDlg").getBoundingClientRect();
+  if (e.target === $("helpDlg") && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) $("helpDlg").close();
+};  // a tap outside the card also closes it
 $("refreshBtn").onclick = () => location.reload();  // phones have no pull-to-refresh here: only the lyrics box scrolls
 $("toolsBtn").onclick = () => {  // the menu opens just under the top line, however tall the collection name makes it
   document.documentElement.style.setProperty("--menuTop", `${Math.round($("colBar").getBoundingClientRect().bottom) + 4}px`);
@@ -746,7 +775,7 @@ const FAV_KEY = "gg-favorites";  // one list for all collections, so it is not p
 function favs() { try { return LiveData.cleanFavs(JSON.parse(localStorage.getItem(FAV_KEY))); } catch { return []; } }
 function saveFavs(list) { try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); return true; } catch { return false; } }
 const favEntry = (c, s) => ({ c, n: s.n, title: s.title, title_te: s.title_te, title_dev: s.title_dev });
-const songNo = (song) => { const m = song && /^gg(\d+)$/.exec(song.key); return m ? +m[1] : 0; };
+const songNo = (song) => (song && !song.custom && song.no != null ? song.no : 0);  // a number or a text id like TY030; 0 for your own songs
 function currentFav() {
   const n = songNo(S.song); if (!n || !COL) return null;
   const names = S.song.names || {};

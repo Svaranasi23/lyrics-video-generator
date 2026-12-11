@@ -22,6 +22,24 @@ def cell(v):
     return "" if s == "-" else s
 
 
+def song_id(v, what):
+    """song_no: a number (1, 2, 3.0) or a text id such as TY030, kept in capitals (same rule as live_data.js)."""
+    s = "" if v is None else str(v).strip()
+    if re.fullmatch(r"\d+(\.\d+)?", s):
+        return int(float(s))
+    if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", s):
+        return s.upper()
+    raise ValueError(f"{what}: expected a number or an id like TY030 (letters, digits, - and _, starting with a letter or digit), got {s!r}")
+
+
+def id_order(k):
+    """Numbers first by value, then text ids with their inner numbers by value (TY2 before TY10)."""
+    if isinstance(k, int):
+        return (0, k, ())
+    parts = re.split(r"(\d+)", k)
+    return (1, 0, tuple((int(p), p) if i % 2 else (-1, p) for i, p in enumerate(parts)))
+
+
 def to_int(v, what):
     try:
         return int(float(v))
@@ -71,7 +89,7 @@ def build_data(path, title=DEFAULT_TITLE):
 
     songs = {}
     for r in rows(wb["Songs"]):
-        no = to_int(r.get("song_no"), f"Songs row {r['_row']} song_no")
+        no = song_id(r.get("song_no"), f"Songs row {r['_row']} song_no")
         songs[no] = {"no": no, "title": cell(r.get("title")), "raga": cell(r.get("raga")), "thalam": cell(r.get("thalam") or r.get("tala") or r.get("thala")),
                      "writer": cell(r.get("writer")),
                      "sources": [], "slokas": [], "lines": []}
@@ -84,7 +102,7 @@ def build_data(path, title=DEFAULT_TITLE):
 
     verses = {}  # (song, verse) -> info, in the order verses first appear on the Lyrics tab
     for r in rows(wb[lyrics_tab]):
-        no = to_int(r.get("song_no"), f"Lyrics row {r['_row']} song_no")
+        no = song_id(r.get("song_no"), f"Lyrics row {r['_row']} song_no")
         if no not in songs:
             raise ValueError(f"Lyrics row {r['_row']}: song {no} is not in the Songs tab")
         verse = cell(r.get("verse"))
@@ -111,7 +129,7 @@ def build_data(path, title=DEFAULT_TITLE):
         songs[no]["slokas" if opening else "lines"].extend(ls)
 
     for r in rows(wb["Videos"]):
-        no = to_int(r.get("song_no"), f"Videos row {r['_row']} song_no")
+        no = song_id(r.get("song_no"), f"Videos row {r['_row']} song_no")
         if no not in songs:
             raise ValueError(f"Videos row {r['_row']}: song {no} is not in the Songs tab")
         y = yt_id(cell(r.get("youtube_url")))
@@ -122,7 +140,7 @@ def build_data(path, title=DEFAULT_TITLE):
         songs[no]["sources"].append({"label": cell(r.get("label")) or "Video", "id": y[0],
                                      "start": start, "end": end})
 
-    return {"collection": title, "songs": [songs[k] for k in sorted(songs)]}
+    return {"collection": title, "songs": [songs[k] for k in sorted(songs, key=id_order)]}
 
 
 def render(data, template_path, out_path):

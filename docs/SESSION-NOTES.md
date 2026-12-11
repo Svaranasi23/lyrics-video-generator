@@ -103,6 +103,16 @@ large-font check on the user's mother's phone is still unconfirmed.
   script is Telugu. A "?" button (phone bar after ⚙; "? Help" in the computer's top row) opens a card listing each
   control in one line, Telugu or English to match the script. It opens by itself once per browser (`gg-help-seen`).
 - The Telugu wording is Claude's draft: the user should check it.
+- Help card fits one screen: tighter rows on a phone, only the list scrolls when the text is very large, and the
+  సరే button always stays in view (mom lost it off the bottom). A tap outside the card also closes it.
+- A song with no recording now hides the video, Singer and Lyrics only, pauses the old video and shows "No
+  recording for this song yet" (Telugu to match the script). Before, the previous song's video stayed.
+  Side effect: "Other YouTube link…" (in the Singer list) can't be reached for such songs; add recordings in the Sheet.
+
+## Text song ids (2026-12-10)
+- `song_no` may be a text id like `TY030` as well as a number, on all three tabs. Same rule in `live_data.js` and
+  `build.py` (parity holds). Favorites, share links (`slug.TY030`), search and the page address (`#ggTY030`) handle them.
+- A number-looking id (`030`, `3.0`) is still a number (30, 3), so `030` and `30` are the same song.
 
 ## Open items
 - Ashtapadi Sheet (user's edits; seen 2026-12-03): the Read me tab's Lyrics headers row still lists `line_no`; song 5

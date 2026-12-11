@@ -24,6 +24,25 @@
 
   const cell = (v) => { const s = v == null ? "" : String(v).trim(); return s === "-" ? "" : s; };
 
+  /** A song's id from song_no: a number (1, 2, 3.0), or a text id such as TY030 (letters, digits, - and _; kept in
+      capitals, so ty030 and TY030 are the same song). */
+  function songId(v, what) {
+    const s = String(v == null ? "" : v).trim();
+    if (/^\d+(\.\d+)?$/.test(s)) return Math.trunc(parseFloat(s));
+    if (/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(s)) return s.toUpperCase();
+    throw new Error(`${what}: expected a number or an id like TY030 (letters, digits, - and _, starting with a letter or digit), got "${s}"`);
+  }
+  /** Song id order: numbers first, by value; then text ids, with the numbers inside them by value (TY2 before TY10). */
+  function compareIds(a, b) {
+    if (typeof a === "number" || typeof b === "number") return typeof a === typeof b ? a - b : typeof a === "number" ? -1 : 1;
+    const pa = a.split(/(\d+)/), pb = b.split(/(\d+)/);
+    for (let i = 0; i < Math.min(pa.length, pb.length); i++) {
+      if (pa[i] === pb[i]) continue;
+      if (i % 2) { const d = parseInt(pa[i], 10) - parseInt(pb[i], 10); if (d) return d; }
+      return pa[i] < pb[i] ? -1 : pa[i] > pb[i] ? 1 : 0;
+    }
+    return pa.length - pb.length;
+  }
   function toInt(v, what) {
     const n = parseFloat(v);
     if (!isFinite(n)) throw new Error(`${what}: expected a number, got "${v}"`);
@@ -106,7 +125,7 @@
   function buildData(tabs, title) {
     const songs = new Map();
     for (const r of rowsOf(tabs.songs)) {
-      const no = toInt(r.song_no, `Songs row ${r._row} song_no`);
+      const no = songId(r.song_no, `Songs row ${r._row} song_no`);
       const song = { no, title: cell(r.title), raga: cell(r.raga), thalam: cell(r.thalam || r.tala || r.thala), writer: cell(r.writer), sources: [], slokas: [], lines: [] };
       const names = {};  // optional title_te, title_dev: the song list in that language
       for (const k of ["title_te", "title_dev"]) { const v = cell(r[k]); if (v) names[k] = v; }
@@ -120,7 +139,7 @@
     }
     const verses = new Map();  // "song|verse" -> info, in the order verses first appear on the Lyrics tab
     for (const r of rowsOf(tabs.lyrics)) {
-      const no = toInt(r.song_no, `Lyrics row ${r._row} song_no`), verse = cell(r.verse);
+      const no = songId(r.song_no, `Lyrics row ${r._row} song_no`), verse = cell(r.verse);
       if (!songs.has(no)) throw new Error(`Lyrics row ${r._row}: song ${no} is not in the Songs tab`);
       const key = no + "|" + (verse ? verse.toUpperCase() : "#row" + r._row);  // with no verse, each row is its own section
       // A cell may hold several lines (Enter inside the cell); the page shows them as typed.
@@ -143,7 +162,7 @@
       songs.get(info.no)[opening ? "slokas" : "lines"].push(...ls);
     }
     for (const r of rowsOf(tabs.videos)) {
-      const no = toInt(r.song_no, `Videos row ${r._row} song_no`);
+      const no = songId(r.song_no, `Videos row ${r._row} song_no`);
       if (!songs.has(no)) throw new Error(`Videos row ${r._row}: song ${no} is not in the Songs tab`);
       const y = ytId(cell(r.youtube_url));
       if (!y) continue;  // blank or unrecognised link
@@ -151,7 +170,7 @@
       const end = cell(r.end_sec) ? toInt(r.end_sec, `Videos row ${r._row} end_sec`) : null;
       songs.get(no).sources.push({ label: cell(r.label) || "Video", id: y.id, start, end });
     }
-    return { collection: title || "Collection", songs: [...songs.keys()].sort((a, b) => a - b).map((k) => songs.get(k)) };
+    return { collection: title || "Collection", songs: [...songs.keys()].sort(compareIds).map((k) => songs.get(k)) };
   }
 
   /** Recordings added on this device -> rows in the Videos tab's column order. extraFor(song) returns [{label,id,start,end}]. */
@@ -169,7 +188,7 @@
 
   /* ---------- favorites: {c: collection slug, n: song_no, title, title_te, title_dev}, saved on the device ---------- */
   const TITLES = ["title", "title_te", "title_dev"];
-  const isSong = (f) => !!f && typeof f.c === "string" && /^[a-z0-9-]+$/i.test(f.c) && Number.isInteger(f.n) && f.n > 0;
+  const isSong = (f) => !!f && typeof f.c === "string" && /^[a-z0-9-]+$/i.test(f.c) && ((Number.isInteger(f.n) && f.n > 0) || (typeof f.n === "string" && /^[A-Z0-9][A-Z0-9_-]*$/.test(f.n)));
   const sameSong = (a, b) => a.c === b.c && a.n === b.n;
   /** The usable entries of a stored or shared list, each song once. */
   function cleanFavs(list) {
@@ -189,13 +208,14 @@
     const out = [];
     for (const part of String(text || "").split("~")) {
       const [c, ...ns] = part.split(".");
-      for (const n of ns) if (/^\d+$/.test(n)) out.push({ c, n: Number(n) });
+      for (const n of ns) if (/^\d+$/.test(n)) out.push({ c, n: Number(n) }); else if (/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(n)) out.push({ c, n: n.toUpperCase() });
     }
     return cleanFavs(out).slice(0, 300);
   }
   /** The songs a Songs tab (CSV text) lists, as [{n, title, title_te, title_dev}]. Never throws. */
   function songIndex(csv) {
-    return rowsOf(csv).filter((r) => /^\d+(\.0+)?$/.test(cell(r.song_no))).map((r) => ({ n: parseInt(cell(r.song_no), 10), title: cell(r.title), title_te: cell(r.title_te), title_dev: cell(r.title_dev) }));
+    const id = (r) => { try { return songId(cell(r.song_no), ""); } catch { return null; } };
+    return rowsOf(csv).filter((r) => cell(r.song_no) && id(r) != null).map((r) => ({ n: id(r), title: cell(r.title), title_te: cell(r.title_te), title_dev: cell(r.title_dev) }));
   }
   /** Where a favorite is now: the song with its number if a name still matches, else the song with that name
       (it was renumbered), else null (moved or removed). A favorite saved without names goes by number. */
@@ -226,7 +246,7 @@
   function searchSongs(index, query) {
     const q = searchKey(query); if (!q) return [];
     const rank = (s) => Math.min(...TITLES.map((k) => matchRank(s[k], q)));
-    return index.map((s) => [rank(s), s]).filter(([r]) => r < 3).sort((a, b) => a[0] - b[0] || a[1].n - b[1].n).map(([, s]) => s);
+    return index.map((s) => [rank(s), s]).filter(([r]) => r < 3).sort((a, b) => a[0] - b[0] || compareIds(a[1].n, b[1].n)).map(([, s]) => s);
   }
 
   /** The collection a page shows: the one named by slug, else the first. */
@@ -249,7 +269,7 @@
     const name = (s) => (s.names && s.names["title_" + script]) || s.title || "";
     const locale = script === "te" ? "te" : script === "dev" ? "hi" : "en";
     return songs.map((s) => ({ song: s, label: name(s) }))
-      .sort((a, b) => a.label.localeCompare(b.label, locale, { numeric: true }) || a.song.no - b.song.no);
+      .sort((a, b) => a.label.localeCompare(b.label, locale, { numeric: true }) || compareIds(a.song.no, b.song.no));
   }
 
   /** Which scripts have any text, so the page can hide the ones a collection doesn't have. */
@@ -259,6 +279,6 @@
     return has;
   }
 
-  const api = { parseCSV, rowsOf, buildData, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs };
+  const api = { parseCSV, rowsOf, buildData, songId, compareIds, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);

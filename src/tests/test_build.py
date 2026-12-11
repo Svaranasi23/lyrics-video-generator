@@ -77,6 +77,13 @@ nov = os.path.join(tempfile.mkdtemp(), "nov.xlsx")
 wb.save(nov)
 check("error: missing tab", raises(nov, "missing tab: Videos"))
 
+# text song ids (TY030): accepted on every tab, capitals, numbers first then natural order
+tx = build.build_data(make([["TY10", "Ten", ""], [2, "Two", ""], ["ty2", "TwoT", ""], ["TY030", "Thirty", ""]],
+                           [["ty10", "P1", "", "x", "", "", "", ""]], [["TY2", "v", "https://youtu.be/abc", None, None]]))
+check("text song ids sorted after numbers", [s["no"] for s in tx["songs"]] == [2, "TY2", "TY10", "TY030"])
+check("text song ids match in any case", tx["songs"][2]["lines"][0]["te"] == "x" and len(tx["songs"][1]["sources"]) == 1)
+check("error: song_no with a space", raises(make([["TY 1", "A", ""]], [], []), "id like TY030"))
+
 real = os.path.join(os.path.dirname(__file__), "..", "data", "gg-template.xlsx")
 if os.path.exists(real):
     r = build.build_data(real)
