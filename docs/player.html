@@ -71,6 +71,9 @@
     header .pick .label { font-size:10.5px; letter-spacing:.4px; padding-left:3px; }
     header .pick .label.te { font-size:12.5px; line-height:1.2; }
     header .pick select { width:100%; }
+    header #songSel { display:none; }  /* phone: the iPhone picker ignores the page's fonts, so Song opens our own list */
+    header #songBtn { display:flex; align-items:center; gap:4px; width:100%; min-width:0; text-align:left; background:var(--bg); padding:7px 8px 7px 10px; }
+    header #songBtn span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     header #lyricsOnlyBtn { align-self:flex-end; }
     header #lyricsOnlyBtn { flex:none; white-space:nowrap; font-size:13px; padding-left:8px; padding-right:8px; }
     header .pick.script { flex:0 0 86px; }
@@ -163,7 +166,9 @@
   #searchDlg > h2, #searchDlg > input, #searchDlg > .row { flex:none; }
   #searchBox { width:100%; font-size:18px; padding:8px 10px; }  /* under 16px an iPhone zooms the page */
   #searchList { min-height:0; overflow-y:auto; overscroll-behavior:contain; margin-top:6px; }
-  .hit { display:block; padding:10px 4px; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; font-size:18px; line-height:1.45; }
+  #songBtn { display:none; }
+  .hit { display:block; min-height:44px; padding:8px 6px; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; font-size:17px; line-height:1.35; }
+  .hit.cur { background:var(--accent-soft); color:var(--accent); border-radius:6px; }  /* the song on screen */
   .hit small { display:block; color:var(--muted); font-size:13px; font-family:var(--sans); }
   #searchList h3 { margin:12px 4px 2px; font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; }
   .favstar.on { color:var(--accent); font-weight:700; }
@@ -195,7 +200,7 @@
 <header>
   <h1><span class="te" id="colNative" style="color:inherit"></span><span id="colTitle"></span><span> · Sing Along</span></h1>
   <button class="colmenu" id="colBtn" title="Switch to another collection">⇄ Collections</button>
-  <label class="pick"><span class="label" data-l="song">Song</span><select id="songSel" aria-label="Song"></select></label>
+  <label class="pick"><span class="label" data-l="song">Song</span><select id="songSel" aria-label="Song"></select><button id="songBtn" type="button" aria-label="Song"></button></label>
   <button class="searchbtn wide" title="Search songs">🔍 Search</button>
   <button class="favstar wide" aria-label="Favorite" title="Add this song to your favorites">☆</button>
   <label class="pick src"><span class="label" data-l="singer">Singer</span><select id="srcSel" aria-label="Singer"></select></label>
@@ -254,7 +259,7 @@
 </main>
 
 <dialog id="searchDlg">
-  <h2>Search songs</h2>
+  <h2 tabindex="-1" autofocus id="searchTitle">Songs</h2>  <!-- takes the opening focus, so the keyboard only comes up when asked -->
   <input type="search" id="searchBox" placeholder="Song name, in English or తెలుగు" aria-label="Song name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
   <div id="searchList"></div>
   <div class="row"><button id="searchClose">Close</button></div>
@@ -407,6 +412,12 @@ function renderSongOptions() {  // built-in songs in the language on screen, the
   $("songSel").innerHTML = all.map((s) => `<option value="${s.key}">• ${escapeHtml(s.label)}</option>`).join("");  // the bullet marks where each song starts when a name wraps
   $("songSel").className = scriptClass(prefs.script);
   if (all.length) $("songSel").value = S.song ? S.song.key : all[0].key;
+  syncSongBtn();
+}
+function syncSongBtn() {  // the phone's Song button shows the song on screen, like the dropdown would
+  const o = $("songSel").selectedOptions[0];
+  $("songBtn").innerHTML = `<span>${escapeHtml(o ? o.textContent : "")}</span>⌄`;
+  $("songBtn").className = scriptClass(prefs.script);
 }
 function renderSources() {
   const opts = S.song.sources.map((s, i) => `<option value="${i}">${escapeHtml(s.label)}${s.start ? " @ " + fmt(s.start).slice(0, 5) : ""}</option>`);
@@ -463,7 +474,7 @@ function selectSong(key, srcIndex) {
   S.song = S.songs.find((s) => s.key === key) || S.songs[0];
   applyAvailableScripts(); syncPrefButtons();  // each song can have different scripts
   S.src = S.song.sources[srcIndex != null ? srcIndex : store.get(`gg-src:${S.song.key}`, 0)] || S.song.sources[0] || null;
-  $("songSel").value = S.song.key; renderSources();
+  $("songSel").value = S.song.key; syncSongBtn(); renderSources();
   buildLines();
   $("videoMsg").hidden = true;
   applyLyricsOnly();
@@ -869,37 +880,56 @@ $("colList").addEventListener("click", (e) => {
 });
 /* ---------- search: this collection's songs first, then the others ---------- */
 const searched = new Map();  // slug -> song index, or null when its Sheet couldn't be read
+const SEARCH_TEXT = {
+  en: { title: "Songs", box: "Search by song name", here: "In this collection", others: "In other collections", close: "Close" },
+  te: { title: "పాటలు", box: "పాట పేరుతో వెతకండి", here: "ఈ సంకలనంలో", others: "ఇతర సంకలనాల్లో", close: "మూసివేయి" },
+};
+function allSongsList() {  // nothing typed: every song of this collection, in the dropdown's order, the one on screen marked
+  return [...$("songSel").options].map((o) => `<a class="hit ${scriptClass(prefs.script)}${o.value === (S.song && S.song.key) ? " cur" : ""}" `
+    + `href="#${escapeHtml(o.value)}" data-key="${escapeHtml(o.value)}">${escapeHtml(o.textContent)}</a>`).join("");
+}
+let searchMore = false;  // true while other collections' songs are being added to the results
 function runSearch() {
-  const q = $("searchBox").value;
-  if (!LiveData.searchKey(q)) { $("searchList").innerHTML = `<p class="favnote">Type part of a song's name.</p>`; return; }
+  const q = $("searchBox").value, T = SEARCH_TEXT[helpLang()];
+  if (!LiveData.searchKey(q)) { $("searchList").innerHTML = allSongsList() || `<p class="favnote">Type part of a song's name.</p>`; return; }
   const hits = (c) => LiveData.searchSongs(searched.get(c.slug) || [], q).map((s) => favEntry(c.slug, s));
   const row = (f, where) => `<a class="hit ${scriptClass(prefs.script)}" href="player.html?c=${encodeURIComponent(f.c)}#gg${f.n}">• ${escapeHtml(favName(f))}${where ? `<small>${escapeHtml(where)}</small>` : ""}</a>`;
   const here = COL ? hits(COL) : [];
   const others = COLS.filter((c) => c !== COL).flatMap((c) => hits(c).map((f) => row(f, colName(c))));
   const waiting = COLS.some((c) => !searched.has(c.slug)), failed = COLS.some((c) => searched.get(c.slug) === null);
   let html = "";
-  if (here.length) html += `<h3>In this collection</h3>` + here.slice(0, 50).map((f) => row(f, "")).join("");
-  if (others.length) html += `<h3>In other collections</h3>` + others.slice(0, 50).join("");
+  if (here.length) html += `<h3>${T.here}</h3>` + here.slice(0, 50).map((f) => row(f, "")).join("");
+  if (others.length) html += `<h3>${T.others}</h3>` + others.slice(0, 50).join("");
   if (here.length > 50 || others.length > 50) html += `<p class="favnote">More songs match. Type more of the name.</p>`;
   if (waiting) html += `<p class="favnote">Still searching other collections…</p>`;
   else if (failed) html += `<p class="favnote">Some collections couldn't be read. Check the internet connection.</p>`;
   $("searchList").innerHTML = html || `<p class="favnote">No song found. Try fewer letters.</p>`;
+  if (!searchMore) $("searchList").scrollTop = 0;  // new results start at the top; other collections arriving don't jump the list
 }
-function openSearch() {
+function openSearch(typing) {  // from 🔍 the keyboard comes up at once; from the Song button the list shows first
   document.body.classList.remove("tools-open");
+  const T = SEARCH_TEXT[helpLang()];
+  $("searchTitle").textContent = T.title; $("searchBox").placeholder = T.box; $("searchClose").textContent = T.close;
   $("searchBox").value = ""; runSearch();
-  $("searchDlg").showModal(); $("searchBox").focus();  // focus in the same tap, or an iPhone shows no keyboard
+  $("searchDlg").showModal();
+  if (typing) $("searchBox").focus();  // focus in the same tap, or an iPhone shows no keyboard
+  else { $("searchTitle").focus(); const cur = $("searchList").querySelector(".cur"); if (cur) cur.scrollIntoView({ block: "center" }); }
   COLS.forEach(async (c) => {
     if (searched.get(c.slug)) return;
     searched.delete(c.slug);
     searched.set(c.slug, await favIndex(c.slug));
-    if ($("searchDlg").open) runSearch();
+    if ($("searchDlg").open) { searchMore = true; runSearch(); searchMore = false; }
   });
 }
-document.querySelectorAll(".searchbtn").forEach((b) => { b.onclick = openSearch; });
+document.querySelectorAll(".searchbtn").forEach((b) => { b.onclick = () => openSearch(true); });
+$("songBtn").onclick = (e) => { e.preventDefault(); openSearch(false); };  // inside the label: don't also open the hidden dropdown
 $("searchBox").oninput = runSearch;
 $("searchClose").onclick = () => $("searchDlg").close();
-$("searchList").addEventListener("click", (e) => { if (e.target.closest("a.hit")) $("searchDlg").close(); });
+$("searchList").addEventListener("click", (e) => {
+  const a = e.target.closest("a.hit"); if (!a) return;
+  if (a.dataset.key) { e.preventDefault(); selectSong(a.dataset.key); }  // a song of this collection: no page load
+  $("searchDlg").close();
+});
 if (window.visualViewport) visualViewport.addEventListener("resize", () => {  // shrink above the keyboard
   $("searchDlg").style.maxHeight = `${Math.round(visualViewport.height) - 16}px`;
 });

@@ -114,6 +114,12 @@ large-font check on the user's mother's phone is still unconfirmed.
   `build.py` (parity holds). Favorites, share links (`slug.TY030`), search and the page address (`#ggTY030`) handle them.
 - A number-looking id (`030`, `3.0`) is still a number (30, 3), so `030` and `30` are the same song.
 
+## Phone song list (2026-12-11)
+- The iPhone's own picker ignores the page's fonts and spacing, so on a phone the Song dropdown is replaced by a
+  button that opens the Search panel listing every song of the collection (lyrics font, tighter rows, the song on
+  screen highlighted, no keyboard). Typing searches as before; 🔍 still opens with the keyboard. Computer unchanged.
+- Search panel title, hint and headings are in Telugu when the script is Telugu.
+
 ## Open items
 - Ashtapadi Sheet (user's edits; seen 2026-12-03): the Read me tab's Lyrics headers row still lists `line_no`; song 5
   verse C3 has Bengali letters in the Devanagari cell.
