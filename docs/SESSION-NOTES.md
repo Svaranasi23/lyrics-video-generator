@@ -99,14 +99,13 @@ large-font check on the user's mother's phone is still unconfirmed.
   the browser pane worked for reading Sheets.
 
 ## Help card and dropdown labels (2026-12-10)
-- Song / Singer / Script dropdowns now have a small word beside them (above them on a phone), in Telugu when the
-  script is Telugu. A "?" button (phone bar after ⚙; "? Help" in the computer's top row) opens a card listing each
-  control in one line, Telugu or English to match the script. It opens by itself once per browser (`gg-help-seen`).
-- The Telugu wording is Claude's draft: the user should check it.
+- Song / Singer / Script dropdowns now have a small word beside them (above them on a phone). A "?" button (phone
+  bar after ⚙; "? Help" in the computer's top row) opens a card listing each control in one line. It opens by itself
+  once per browser (`gg-help-seen`).
 - Help card fits one screen: tighter rows on a phone, only the list scrolls when the text is very large, and the
-  సరే button always stays in view (mom lost it off the bottom). A tap outside the card also closes it.
+  OK button always stays in view (mom lost it off the bottom). A tap outside the card also closes it.
 - A song with no recording now hides the video, Singer and Lyrics only, pauses the old video and shows "No
-  recording for this song yet" (Telugu to match the script). Before, the previous song's video stayed.
+  recording for this song yet". Before, the previous song's video stayed.
   Side effect: "Other YouTube link…" (in the Singer list) can't be reached for such songs; add recordings in the Sheet.
 
 ## Text song ids (2026-12-10)
@@ -118,7 +117,10 @@ large-font check on the user's mother's phone is still unconfirmed.
 - The iPhone's own picker ignores the page's fonts and spacing, so on a phone the Song dropdown is replaced by a
   button that opens the Search panel listing every song of the collection (lyrics font, tighter rows, the song on
   screen highlighted, no keyboard). Typing searches as before; 🔍 still opens with the keyboard. Computer unchanged.
-- Search panel title, hint and headings are in Telugu when the script is Telugu.
+- Singer and Script work the same way on a phone (2026-12-11): each opens a short list panel
+  instead of the iPhone picker, current choice highlighted.
+- User decision (2026-12-11): menus, labels, help and notes are English only. Only song names (and the lyrics) follow
+  the script. The earlier Telugu menu text (help card, labels, search panel) was removed.
 
 ## Open items
 - Ashtapadi Sheet (user's edits; seen 2026-12-03): the Read me tab's Lyrics headers row still lists `line_no`; song 5

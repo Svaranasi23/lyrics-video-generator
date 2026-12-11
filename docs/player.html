@@ -34,7 +34,6 @@
   .grow { flex:1; }
   .pick { display:inline-flex; align-items:center; gap:6px; min-width:0; }  /* a small word beside each dropdown says what it changes */
   .pick .label { margin:0; white-space:nowrap; }
-  .pick .label.te { font-size:14px; letter-spacing:0; }  /* Telugu needs more size than the small capitals */
   main { display:grid; grid-template-columns:minmax(320px, 1fr) minmax(340px, 1.1fr); gap:20px; padding:20px; max-width:1400px; margin:0 auto; }
   @media (max-width: 860px) { main { grid-template-columns:1fr; padding:12px; } }
   .left { display:flex; flex-direction:column; gap:14px; min-width:0; }
@@ -69,11 +68,10 @@
     header { gap:6px; }
     header .pick { flex:1 1 0; flex-direction:column; align-items:stretch; gap:1px; }  /* phone: the word sits above its dropdown */
     header .pick .label { font-size:10.5px; letter-spacing:.4px; padding-left:3px; }
-    header .pick .label.te { font-size:12.5px; line-height:1.2; }
     header .pick select { width:100%; }
-    header #songSel { display:none; }  /* phone: the iPhone picker ignores the page's fonts, so Song opens our own list */
-    header #songBtn { display:flex; align-items:center; gap:4px; width:100%; min-width:0; text-align:left; background:var(--bg); padding:7px 8px 7px 10px; }
-    header #songBtn span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    header .pick select { display:none; }  /* phone: the iPhone picker ignores the page's fonts, so each choice opens our own list */
+    header .pickbtn { display:flex; align-items:center; gap:4px; width:100%; min-width:0; text-align:left; background:var(--bg); padding:7px 8px 7px 10px; }
+    header .pickbtn span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     header #lyricsOnlyBtn { align-self:flex-end; }
     header #lyricsOnlyBtn { flex:none; white-space:nowrap; font-size:13px; padding-left:8px; padding-right:8px; }
     header .pick.script { flex:0 0 86px; }
@@ -166,7 +164,10 @@
   #searchDlg > h2, #searchDlg > input, #searchDlg > .row { flex:none; }
   #searchBox { width:100%; font-size:18px; padding:8px 10px; }  /* under 16px an iPhone zooms the page */
   #searchList { min-height:0; overflow-y:auto; overscroll-behavior:contain; margin-top:6px; }
-  #songBtn { display:none; }
+  .pickbtn { display:none; }
+  #pickDlg[open] { display:flex; flex-direction:column; max-height:85vh; max-height:85dvh; }
+  #pickDlg > h2, #pickDlg > .row { flex:none; }
+  #pickList { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
   .hit { display:block; min-height:44px; padding:8px 6px; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; font-size:17px; line-height:1.35; }
   .hit.cur { background:var(--accent-soft); color:var(--accent); border-radius:6px; }  /* the song on screen */
   .hit small { display:block; color:var(--muted); font-size:13px; font-family:var(--sans); }
@@ -200,13 +201,13 @@
 <header>
   <h1><span class="te" id="colNative" style="color:inherit"></span><span id="colTitle"></span><span> · Sing Along</span></h1>
   <button class="colmenu" id="colBtn" title="Switch to another collection">⇄ Collections</button>
-  <label class="pick"><span class="label" data-l="song">Song</span><select id="songSel" aria-label="Song"></select><button id="songBtn" type="button" aria-label="Song"></button></label>
+  <label class="pick"><span class="label">Song</span><select id="songSel" aria-label="Song"></select><button id="songBtn" class="pickbtn" type="button" data-sel="songSel" aria-label="Song"></button></label>
   <button class="searchbtn wide" title="Search songs">🔍 Search</button>
   <button class="favstar wide" aria-label="Favorite" title="Add this song to your favorites">☆</button>
-  <label class="pick src"><span class="label" data-l="singer">Singer</span><select id="srcSel" aria-label="Singer"></select></label>
+  <label class="pick src"><span class="label">Singer</span><select id="srcSel" aria-label="Singer"></select><button class="pickbtn" type="button" data-sel="srcSel" aria-label="Singer"></button></label>
   <button id="lyricsOnlyBtn" title="Hide the video and audio and show only the lyrics">Lyrics only</button>
   <button id="copyVideosBtn" title="Copy the recordings you added on this device, ready to paste into the Videos tab of your Sheet">Copy added videos</button>
-  <label class="pick script"><span class="label" data-l="script">Script</span><select id="scriptSel" aria-label="Script"><option value="te">తెలుగు</option><option value="dev">देवनागरी</option><option value="en">English</option></select></label>
+  <label class="pick script"><span class="label">Script</span><select id="scriptSel" aria-label="Script"><option value="te">తెలుగు</option><option value="dev">देवनागरी</option><option value="en">English</option></select><button class="pickbtn" type="button" data-sel="scriptSel" aria-label="Script"></button></label>
   <button class="helpbtn wide" title="What each control does">? Help</button>
   <button id="addSongBtn" title="Add any song with your own lyrics" hidden><!-- hidden from users: see OWN_SONGS -->+ Your own song</button>
   <span class="grow"></span>
@@ -217,7 +218,7 @@
 <main>
   <section class="left">
     <div class="video"><div id="player"></div></div>
-    <div id="noVideo" class="banner"></div>
+    <div id="noVideo" class="banner">No recording for this song yet</div>
     <div id="protoWarn" class="banner" hidden>
       This page was opened as a local file, which YouTube refuses to play. Open it through a web address instead (see the README).
     </div>
@@ -263,6 +264,12 @@
   <input type="search" id="searchBox" placeholder="Song name, in English or తెలుగు" aria-label="Song name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
   <div id="searchList"></div>
   <div class="row"><button id="searchClose">Close</button></div>
+</dialog>
+
+<dialog id="pickDlg">  <!-- phone: Singer and Script choices, in the same style as the song list -->
+  <h2 tabindex="-1" autofocus id="pickTitle"></h2>
+  <div id="pickList"></div>
+  <div class="row"><button id="pickClose">Close</button></div>
 </dialog>
 
 <dialog id="helpDlg">
@@ -412,12 +419,15 @@ function renderSongOptions() {  // built-in songs in the language on screen, the
   $("songSel").innerHTML = all.map((s) => `<option value="${s.key}">• ${escapeHtml(s.label)}</option>`).join("");  // the bullet marks where each song starts when a name wraps
   $("songSel").className = scriptClass(prefs.script);
   if (all.length) $("songSel").value = S.song ? S.song.key : all[0].key;
-  syncSongBtn();
+  syncPickBtns();
 }
-function syncSongBtn() {  // the phone's Song button shows the song on screen, like the dropdown would
-  const o = $("songSel").selectedOptions[0];
-  $("songBtn").innerHTML = `<span>${escapeHtml(o ? o.textContent : "")}</span>⌄`;
-  $("songBtn").className = scriptClass(prefs.script);
+function syncPickBtns() {  // the phone's Song, Singer and Script buttons show what their dropdown holds
+  document.querySelectorAll(".pickbtn").forEach((b) => {
+    const o = $(b.dataset.sel).selectedOptions[0];
+    b.innerHTML = `<span>${escapeHtml(o ? o.textContent : "")}</span>⌄`;
+  });
+  $("songBtn").classList.add(scriptClass(prefs.script));  // song names in the lyrics' script and font
+  ["te", "dev", "en"].filter((k) => k !== scriptClass(prefs.script)).forEach((k) => $("songBtn").classList.remove(k));
 }
 function renderSources() {
   const opts = S.song.sources.map((s, i) => `<option value="${i}">${escapeHtml(s.label)}${s.start ? " @ " + fmt(s.start).slice(0, 5) : ""}</option>`);
@@ -425,6 +435,7 @@ function renderSources() {
   if (S.song.custom) opts.push(`<option value="edit">Edit this song…</option>`);
   $("srcSel").innerHTML = opts.join("");
   $("srcSel").value = String(S.song.sources.indexOf(S.src));
+  syncPickBtns();
 }
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function scriptClass(w) { return w === "dev" ? "dev" : w === "en" ? "en" : "te"; }
@@ -474,7 +485,7 @@ function selectSong(key, srcIndex) {
   S.song = S.songs.find((s) => s.key === key) || S.songs[0];
   applyAvailableScripts(); syncPrefButtons();  // each song can have different scripts
   S.src = S.song.sources[srcIndex != null ? srcIndex : store.get(`gg-src:${S.song.key}`, 0)] || S.song.sources[0] || null;
-  $("songSel").value = S.song.key; syncSongBtn(); renderSources();
+  $("songSel").value = S.song.key; renderSources();
   buildLines();
   $("videoMsg").hidden = true;
   applyLyricsOnly();
@@ -528,32 +539,11 @@ const HELP = {  // [control, what it does, where it is shown: "p" phone, "d" com
     ["⚙", "Speed, text size and other display choices", "p"], ["Speed", "Under the video: slow the song down to learn it", "d"],
     ["↻ Refresh", "Load the latest lyrics", "p"],
     ["?", "Show this help again", ""] ] },
-  te: { title: "ఎలా వాడాలి", ok: "సరే", rows: [
-    ["⇄", "వేరే పాటల సంకలనానికి మారండి", "p"], ["⇄ Collections", "వేరే పాటల సంకలనానికి మారండి", "d"],
-    ["🔍", "పేరుతో పాటను వెతకండి", "p"], ["🔍 Search", "పేరుతో పాటను వెతకండి", "d"],
-    ["☆", "ఈ పాటను మీకు ఇష్టమైన పాటల్లో దాచుకోండి", ""],
-    ["పాట", "పాటను ఎంచుకోండి", ""],
-    ["గానం", "ఎవరు పాడిన రికార్డింగ్ వినాలో ఎంచుకోండి", ""],
-    ["లిపి", "సాహిత్యం తెలుగు, देवनागरी లేదా English లో చదవండి", ""],
-    ["Lyrics only", "వీడియో దాచి, సాహిత్యం మాత్రమే చూపిస్తుంది", ""],
-    ["ⓘ", "పద్యం పక్కన ఉంటుంది: నొక్కితే దాని అర్థం కనిపిస్తుంది", ""],
-    ["⚙", "వేగం, అక్షరాల సైజు, ఇతర ఎంపికలు", "p"], ["Speed", "వీడియో కింద: నేర్చుకోవడానికి పాట వేగం తగ్గించండి", "d"],
-    ["↻ Refresh", "తాజా సాహిత్యం తెచ్చుకోండి", "p"],
-    ["?", "ఈ సహాయం మళ్ళీ చూడండి", ""] ] },
 };
-const PICK_LABELS = { en: { song: "Song", singer: "Singer", script: "Script" }, te: { song: "పాట", singer: "గానం", script: "లిపి" } };
-const helpLang = () => (prefs.script === "te" ? "te" : "en");
-function syncPickLabels() {
-  $("noVideo").textContent = helpLang() === "te" ? "ఈ పాటకు ఇంకా రికార్డింగ్ లేదు" : "No recording for this song yet";
-  $("noVideo").className = `banner ${helpLang() === "te" ? "te" : ""}`;
-  const L = PICK_LABELS[helpLang()];
-  document.querySelectorAll(".pick .label").forEach((el) => { el.textContent = L[el.dataset.l]; el.className = `label ${helpLang() === "te" ? "te" : ""}`; });
-}
 function openHelp() {
   document.body.classList.remove("tools-open");
-  const H = HELP[helpLang()], where = matchMedia("(max-width: 860px)").matches ? "p" : "d";
+  const H = HELP.en, where = matchMedia("(max-width: 860px)").matches ? "p" : "d";
   $("helpTitle").textContent = H.title; $("helpClose").textContent = H.ok;
-  $("helpList").className = helpLang() === "te" ? "te" : "";
   $("helpList").innerHTML = H.rows.filter((r) => !r[2] || r[2] === where)
     .map((r) => `<div><b>${escapeHtml(r[0])}</b><span>${escapeHtml(r[1])}</span></div>`).join("");
   if (!$("helpDlg").open) $("helpDlg").showModal();
@@ -565,6 +555,25 @@ function firstVisitHelp() {  // once per browser, after the first song shows, un
 }
 document.querySelectorAll(".helpbtn").forEach((b) => { b.onclick = openHelp; });
 $("helpClose").onclick = () => $("helpDlg").close();
+let pickSel = null;  // the dropdown the pick panel is choosing for
+function openPick(sel, title) {
+  pickSel = sel; document.body.classList.remove("tools-open");
+  $("pickTitle").textContent = title;
+  $("pickList").innerHTML = [...sel.options].filter((o) => !o.hidden && !o.disabled)
+    .map((o) => `<a class="hit${o.value === sel.value ? " cur" : ""}" href="#" data-v="${escapeHtml(o.value)}">${escapeHtml(o.textContent)}</a>`).join("");
+  $("pickDlg").showModal(); $("pickTitle").focus();
+  const cur = $("pickList").querySelector(".cur"); if (cur) cur.scrollIntoView({ block: "center" });
+}
+document.querySelectorAll(".pickbtn").forEach((b) => { b.onclick = (e) => {
+  e.preventDefault();  // inside the label: don't also open the hidden dropdown
+  if (b.id === "songBtn") openSearch(false); else openPick($(b.dataset.sel), b.getAttribute("aria-label"));
+}; });
+$("pickList").addEventListener("click", (e) => {
+  const a = e.target.closest("a.hit"); if (!a) return;
+  e.preventDefault(); $("pickDlg").close();
+  if (a.dataset.v !== pickSel.value || a.dataset.v === "custom") { pickSel.value = a.dataset.v; pickSel.dispatchEvent(new Event("change")); }
+});
+$("pickClose").onclick = () => $("pickDlg").close();
 $("helpDlg").onclick = (e) => {  // a tap outside the card (on the dimmed page) also closes it
   const r = $("helpDlg").getBoundingClientRect();
   if (e.target === $("helpDlg") && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) $("helpDlg").close();
@@ -681,8 +690,8 @@ $("addSongBtn2").onclick = () => { document.body.classList.remove("tools-open");
 function syncPrefButtons() {
   if (typeof applyCollection === "function" && typeof CFG !== "undefined") applyCollection();
   [...$("scriptSeg").children].forEach((b) => b.classList.toggle("on", b.dataset.script === prefs.script)); $("scriptSel").value = prefs.script;
-  syncPickLabels();
   if (S.songs) renderSongOptions();
+  syncPickBtns();
   $("splitBtn").classList.toggle("on", prefs.split); $("translitBtn").classList.toggle("on", prefs.translit);
   $("slokaBtn").classList.toggle("on", prefs.slokas); $("meaningBtn").classList.toggle("on", prefs.meanings === true);
   [...$("rateSeg").children].forEach((b) => b.classList.toggle("on", +b.dataset.rate === prefs.rate));
@@ -880,17 +889,14 @@ $("colList").addEventListener("click", (e) => {
 });
 /* ---------- search: this collection's songs first, then the others ---------- */
 const searched = new Map();  // slug -> song index, or null when its Sheet couldn't be read
-const SEARCH_TEXT = {
-  en: { title: "Songs", box: "Search by song name", here: "In this collection", others: "In other collections", close: "Close" },
-  te: { title: "పాటలు", box: "పాట పేరుతో వెతకండి", here: "ఈ సంకలనంలో", others: "ఇతర సంకలనాల్లో", close: "మూసివేయి" },
-};
+const SEARCH_TEXT = { title: "Songs", box: "Search by song name", here: "In this collection", others: "In other collections", close: "Close" };  // menus stay in English; only song names follow the script
 function allSongsList() {  // nothing typed: every song of this collection, in the dropdown's order, the one on screen marked
   return [...$("songSel").options].map((o) => `<a class="hit ${scriptClass(prefs.script)}${o.value === (S.song && S.song.key) ? " cur" : ""}" `
     + `href="#${escapeHtml(o.value)}" data-key="${escapeHtml(o.value)}">${escapeHtml(o.textContent)}</a>`).join("");
 }
 let searchMore = false;  // true while other collections' songs are being added to the results
 function runSearch() {
-  const q = $("searchBox").value, T = SEARCH_TEXT[helpLang()];
+  const q = $("searchBox").value, T = SEARCH_TEXT;
   if (!LiveData.searchKey(q)) { $("searchList").innerHTML = allSongsList() || `<p class="favnote">Type part of a song's name.</p>`; return; }
   const hits = (c) => LiveData.searchSongs(searched.get(c.slug) || [], q).map((s) => favEntry(c.slug, s));
   const row = (f, where) => `<a class="hit ${scriptClass(prefs.script)}" href="player.html?c=${encodeURIComponent(f.c)}#gg${f.n}">• ${escapeHtml(favName(f))}${where ? `<small>${escapeHtml(where)}</small>` : ""}</a>`;
@@ -908,7 +914,7 @@ function runSearch() {
 }
 function openSearch(typing) {  // from 🔍 the keyboard comes up at once; from the Song button the list shows first
   document.body.classList.remove("tools-open");
-  const T = SEARCH_TEXT[helpLang()];
+  const T = SEARCH_TEXT;
   $("searchTitle").textContent = T.title; $("searchBox").placeholder = T.box; $("searchClose").textContent = T.close;
   $("searchBox").value = ""; runSearch();
   $("searchDlg").showModal();
@@ -922,7 +928,6 @@ function openSearch(typing) {  // from 🔍 the keyboard comes up at once; from 
   });
 }
 document.querySelectorAll(".searchbtn").forEach((b) => { b.onclick = () => openSearch(true); });
-$("songBtn").onclick = (e) => { e.preventDefault(); openSearch(false); };  // inside the label: don't also open the hidden dropdown
 $("searchBox").oninput = runSearch;
 $("searchClose").onclick = () => $("searchDlg").close();
 $("searchList").addEventListener("click", (e) => {
