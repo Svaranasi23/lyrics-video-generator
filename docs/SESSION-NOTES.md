@@ -123,6 +123,12 @@ large-font check on the user's mother's phone is still unconfirmed.
   the script. The earlier Telugu menu text (help card, labels, search panel) was removed.
 
 ## Open items
+- Sthotralu Sheet (seen 2026-12-11): Annapurnashtakam (ST002) has two different videos with the same label
+  "M.S. Subbulakshmi, Radha Viswanathan", both starting at 0:08, so the Singer list shows two identical rows. Relabel
+  one, or delete it if it's a duplicate.
+- Undecided: hide "Other YouTube link…" from the Singer list on phones, so mom can't tap it by mistake?
+- The user's phone showed the "…timed out). Showing the saved copy…" banner (2026-12-11): the live Sheet didn't load
+  in time. Look into it if it keeps happening.
 - Ashtapadi Sheet (user's edits; seen 2026-12-03): the Read me tab's Lyrics headers row still lists `line_no`; song 5
   verse C3 has Bengali letters in the Devanagari cell.
 - Harathi Songs tab: four songs have "Mangala harati" as `writer`, which the page now shows as a writer.
