@@ -62,6 +62,15 @@ Other tabs (such as Read me) are ignored by the page. Columns are found by their
 
 A cell may hold several lines (press Enter inside the cell); the page shows them as typed.
 
+### Chanting view (optional)
+Three more Lyrics columns, `devanagari_chant`, `telugu_chant` and `transliteration_chant` (found by header), hold the same
+verses laid out for chanting. A collection whose Lyrics tab has them gets a "Chanting view" button in Display settings
+(⚙ on a phone), off by default and remembered per collection. A blank chant cell shows the original. Search, meanings and
+bookmarks always use the original columns. Markers inside a chant cell:
+- `-` a break between parts of a compound word.
+- ` +` at the end of a line: this line's last word is chanted joined to the next line's first word.
+- `‿` at the end of one line and the start of the next: one word the metre splits across the two lines.
+
 ### Verse codes
 The Sheet holds only the code; the page translates the label.
 

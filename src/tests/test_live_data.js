@@ -278,4 +278,22 @@ check("favorites and share links keep text song ids", () => {
   assert.deepStrictEqual(LD.searchSongs([{ n: "TY10", title: "Rama" }, { n: "TY2", title: "Rama" }, { n: 3, title: "Rama" }], "rama").map((s) => s.n), [3, "TY2", "TY10"]);
 });
 
+check("chant columns: found by header, kept apart from the originals, blank cells left out", () => {
+  const songs = "song_no,title\n1,A\n";
+  const d = buildData({ songs, videos: "", lyrics: "song_no,verse,Telugu,devanagari,x,Transliteration_Chant,telugu_chant,devanagari_chant\n1,P,ఒక,एक,,o-ka,ఒ-క,\n" }, "T");
+  const l = d.songs[0].lines[0];
+  assert.strictEqual(d.chant, true);
+  assert.deepStrictEqual([l.te, l.dev, l.teC, l.enC, "devC" in l], ["ఒక", "एक", "ఒ-క", "o-ka", false]);
+  assert.strictEqual(buildData({ songs, videos: "", lyrics: "song_no,verse,telugu\n1,P,ఒక\n" }, "T").chant, undefined);
+});
+check("chant markers: hyphen kept, ' +' muted at the line end, split word marked on both lines", () => {
+  const { chantHtml } = require("../../docs/live_data.js");
+  const brk = '<span class="brk">-</span>';
+  assert.strictEqual(chantHtml("a-b c"), `a${brk}b c`);
+  assert.strictEqual(chantHtml("tat +\r\neva + x"), 'tat <span class="plus">+</span>\neva + x');
+  assert.strictEqual(chantHtml("భార-తిమిర‿\n‿ద్విషాం బృందైర్-బందీ"),
+    `<span class="tie">భార${brk}తిమిర‿</span>\n<span class="tie">‿ద్విషాం</span> బృందైర్${brk}బందీ`);
+  assert.strictEqual(chantHtml('<b> & "q"'), "&lt;b&gt; &amp; &quot;q&quot;");
+});
+
 process.exit(fails ? 1 : 0);

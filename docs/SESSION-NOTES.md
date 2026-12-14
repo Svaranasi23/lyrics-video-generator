@@ -3,6 +3,12 @@
 Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUDE.md; how the page and Sheets work is
 in README.md (rewritten 2026-12-03).
 
+## Chanting view (2026-12-14, not pushed)
+- "Chanting view" button (Display settings / ⚙) on collections whose Lyrics tab has `*_chant` columns; see README.
+  Shared scripts are at `?v=29`. The page only reads those columns.
+- Live Mooka Panchasati that day: 510 rows, `-`, ` +` and `‿` in all three scripts, every `‿` paired, markers agree
+  across scripts. Not tried on a real iPhone. Open: long chant lines can wrap after a `-` on a phone.
+
 ## Current state
 All pushed. User confirmed on the phone that it works (full width, new top bar, "No lyrics" button). Only the
 large-font check on the user's mother's phone is still unconfirmed.

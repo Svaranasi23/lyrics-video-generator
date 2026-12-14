@@ -121,6 +121,23 @@
     return out;
   }
 
+  /* ---------- chanting view: optional *_chant columns on the Lyrics tab, display only ---------- */
+  // the line field each column fills, keyed like the original it stands in for (dev, te, en)
+  const CHANT = { devC: "devanagari_chant", teC: "telugu_chant", enC: "transliteration_chant" };
+  const hasChant = (lyricsCsv) => { const h = (parseCSV(lyricsCsv || "")[0] || []).map(norm); return Object.values(CHANT).some((c) => h.includes(c)); };
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  /** A chant cell as HTML, one line per line break. "-" (break inside a compound) is lightened; " +" ending a line
+      (chanted joined with the next word) is muted; a word holding "\u203f" (split across two lines by the metre) is
+      marked, so both halves look like one. Nothing is added or removed, and words are split on spaces only. */
+  function chantHtml(text) {
+    const light = (s) => s.replace(/-/g, '<span class="brk">-</span>');
+    return String(text || "").split(/\r\n?|\n/).map((line) => {
+      const plus = /^(.*?)\s+\+\s*$/.exec(line);
+      const html = (plus ? plus[1] : line).split(/( +)/).map((t) => t.includes("\u203f") ? `<span class="tie">${light(esc(t))}</span>` : light(esc(t))).join("");
+      return plus ? html + '\u00a0<span class="plus">+</span>' : html;
+    }).join("\n");
+  }
+
   /** tabs = { songs, lyrics, videos } as CSV text. */
   function buildData(tabs, title) {
     const songs = new Map();
@@ -144,6 +161,7 @@
       const key = no + "|" + (verse ? verse.toUpperCase() : "#row" + r._row);  // with no verse, each row is its own section
       // A cell may hold several lines (Enter inside the cell); the page shows them as typed.
       const line = { dev: cell(r.devanagari), te: cell(r.telugu), en: cell(r.transliteration), tes: cell(r.telugu_phonetic) };
+      for (const [k, h] of Object.entries(CHANT)) { const v = cell(r[h]); if (v) line[k] = v; }
       if (!verses.has(key)) verses.set(key, { no, code: parseCode(verse) ? verse.toUpperCase() : verse, mean: {}, lines: [] });
       const info = verses.get(key);  // optional meaning_te / meaning_en, on the verse's first line row
       for (const k of ["te", "en"]) { const m = cell(r["meaning_" + k]); if (m && !info.mean[k]) info.mean[k] = m; }
@@ -170,7 +188,9 @@
       const end = cell(r.end_sec) ? toInt(r.end_sec, `Videos row ${r._row} end_sec`) : null;
       songs.get(no).sources.push({ label: cell(r.label) || "Video", id: y.id, start, end });
     }
-    return { collection: title || "Collection", songs: [...songs.keys()].sort(compareIds).map((k) => songs.get(k)) };
+    const data = { collection: title || "Collection", songs: [...songs.keys()].sort(compareIds).map((k) => songs.get(k)) };
+    if (hasChant(tabs.lyrics)) data.chant = true;  // the page offers "Chanting view" only then
+    return data;
   }
 
   /** Recordings added on this device -> rows in the Videos tab's column order. extraFor(song) returns [{label,id,start,end}]. */
@@ -279,6 +299,6 @@
     return has;
   }
 
-  const api = { parseCSV, rowsOf, buildData, songId, compareIds, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs };
+  const api = { parseCSV, rowsOf, buildData, songId, compareIds, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs, chantHtml };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);
