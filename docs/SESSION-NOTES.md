@@ -3,6 +3,19 @@
 Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUDE.md; how the page and Sheets work is
 in README.md (rewritten 2026-12-03).
 
+## End of 2026-12-15: read this first (pushed to af13e61)
+- Lyrics only is a plain toggle (cream, same size as the pickers); highlight only when on. Hover outline only on devices with a mouse
+  (a tapped button on the phone stayed outlined). "Other YouTube link" and "Copy added videos" are removed.
+- **Aksharas** (syllable count above each word): optional `aksharas` column on the Lyrics tab, one number per space-separated word of the
+  *chant* text, shown in the chanting view only (`aksharaCounts`, `chantHtml(text, counts)`, `.ak` CSS). A row whose count of numbers
+  differs from its words shows plain (safe fallback). Filled for Sthotralu ST055 (Lalita Sahasranama); 182 of 183 rows verified against my own
+  syllable count. **Open: row S187 has 3 numbers for 8 words**, so it shows none until the Sheet is completed.
+- **Feedback button** is in the code but hidden: set `FEEDBACK.url` (a Google Form /viewform link) near `OWN_SONGS` in player.html; optional
+  `songEntry` / `collectionEntry` ids prefill the song and collection. The user will do this later.
+- Checking against live data: the sandbox blocks docs.google.com unless the Bash call lists it in `allowed_domains`. A copy of the Sthotralu
+  tabs sits in `docs/fixture/st/` (ignored by Git): open `player.html?c=s-janaki-songs&fixture=fixture/st#ggST055`.
+- Not seen on a real phone yet: the Lyrics only button size, and the numbers above the words.
+
 ## End of 2026-12-14: read this first
 - Pushed and live: Chanting view, metre line, `+` / yati / tie markers, verse number kept together, chanting help.
 - The page no longer transforms visarga sandhi (the 09f388d rule is removed): chant columns are shown exactly as
