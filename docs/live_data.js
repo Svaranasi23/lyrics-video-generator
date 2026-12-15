@@ -138,14 +138,33 @@
       copying and find-in-page get the text without them: "-" break inside a compound; " \u00b7 " yati, the pause inside a
       line (one space is left between the words); "+" ending a line, sandhi undone there; "\u203f", a word split across
       two lines. */
-  function chantHtml(text) {
+  const MARKER_ONLY = /^[|\u0964\u0965\p{Nd}\u00b7\u203f+.\-]+$/u;  // verse closers, yati dots and ties: not a namam
+  /** The counts in an optional `aksharas` cell ("4 4 3 5"), one per word of the chant text (spaces separate words; "-" stays inside
+      a word), else null: a cell that does not match the words one for one is ignored, so a typo cannot break the page. */
+  function aksharaCounts(text, counts) {
+    const n = String(counts || "").split(/\s+/).filter(Boolean);
+    if (!n.length || !n.every((x) => /^\d{1,3}$/.test(x))) return null;
+    const words = String(text || "").split(/\s+/).filter((w) => w && !MARKER_ONLY.test(w));
+    return words.length === n.length ? n.map(Number) : null;
+  }
+  /** Plain (not chant) text as HTML, with the same counts above each word. */
+  function plainHtml(text, counts) {
+    const ak = aksharaCounts(text, counts); let wi = 0;
+    if (!ak) return esc(String(text || ""));
+    return esc(String(text).replace(/\S+/g, (w) => (MARKER_ONLY.test(w) ? w : `\uE000${ak[wi++]}\uE001${w}\uE002`)))
+      .replace(/\uE000(\d+)\uE001/g, '<span class="ak" data-n="$1">').replace(/\uE002/g, "</span>");
+  }
+  function chantHtml(text, counts) {
     const mark = (c) => `<span class="${c}"></span>`;
+    const ak = aksharaCounts(text, counts); let wi = 0;  // with counts, each word is wrapped so its number sits above it and it never breaks
     return String(text || "").split(/\r\n?|\n/).map((line) => {
+      if (ak) line = line.replace(/\S+/g, (w) => (MARKER_ONLY.test(w) ? w : `\uE000${ak[wi++]}\uE001${w}\uE002`));
       const plus = /^(.*?)\s*\+\s*$/.exec(line);
       const html = esc(plus ? plus[1] : line).replace(/\s+\u00b7\s+/g, mark("yati") + " ")  // the dot stays with the word before it when a line wraps
         .replace(/-/g, mark("brk")).replace(/\u203f/g, mark("tie"))
         .replace(VERSE_NO, '<span class="vnum">$&</span>');  // never broken across two screen lines
-      return plus ? html + mark("plus") : html;
+      const out = ak ? html.replace(/\uE000(\d+)\uE001/g, '<span class="ak" data-n="$1">').replace(/\uE002/g, "</span>") : html;
+      return plus ? out + mark("plus") : out;
     }).join("\n");
   }
 
@@ -174,6 +193,7 @@
       // A cell may hold several lines (Enter inside the cell); the page shows them as typed.
       const line = { dev: cell(r.devanagari), te: cell(r.telugu), en: cell(r.transliteration), tes: cell(r.telugu_phonetic) };
       for (const [k, h] of Object.entries(CHANT)) { const v = cell(r[h]); if (v) line[k] = v; }
+      const counts = cell(r.aksharas); if (counts) line.ak = counts;  // optional: syllables of each word, shown above it in the chanting view
       if (!verses.has(key)) verses.set(key, { no, code: parseCode(verse) ? verse.toUpperCase() : verse, mean: {}, lines: [] });
       const info = verses.get(key);  // optional meaning_te / meaning_en, on the verse's first line row
       for (const k of ["te", "en"]) { const m = cell(r["meaning_" + k]); if (m && !info.mean[k]) info.mean[k] = m; }
@@ -311,6 +331,6 @@
     return has;
   }
 
-  const api = { parseCSV, rowsOf, buildData, songId, compareIds, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs, chantHtml, metreLine };
+  const api = { aksharaCounts, plainHtml, parseCSV, rowsOf, buildData, songId, compareIds, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs, chantHtml, metreLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -112,6 +112,8 @@
   /* Chanting view markers: compound break, sandhi "+", and a word split across two lines */
   .vnum { white-space:nowrap; }
   /* drawn by CSS only, so that copied text comes without them */
+  .ak { display:inline-block; white-space:nowrap; position:relative; padding-top:1em; }  /* a word with its syllable count above; never broken */
+  .ak::before { content:attr(data-n); position:absolute; top:0; left:0; right:0; text-align:center; font-size:.7em; line-height:1.2; color:var(--muted); }
   .brk::after { content:"-"; color:var(--muted); }
   .yati::after { content:"\00B7"; color:var(--muted); margin:0 .2em 0 .45em; }
   .plus::after { content:"+"; color:var(--muted); font-size:.95em; font-weight:600; vertical-align:.3em; line-height:0; margin-left:.2em; }
@@ -258,6 +260,7 @@
         <span class="label">Text</span>
         <button id="smallerBtn">A−</button><button id="biggerBtn">A+</button>
       </div>
+      <div class="row" style="margin-top:10px"><button class="feedbackBtn" hidden>✉ Send feedback</button></div>
     </details>
     </div>
     <div id="toolsShade"></div>
@@ -282,7 +285,7 @@
 <dialog id="helpDlg">
   <h2 tabindex="-1" autofocus id="helpTitle"></h2>
   <div id="helpList"></div>
-  <div class="row"><button class="primary" id="helpClose"></button></div>
+  <div class="row"><button class="feedbackBtn" hidden>✉ Send feedback</button><span class="grow"></span><button class="primary" id="helpClose"></button></div>
 </dialog>
 
 <dialog id="colDlg">
@@ -362,6 +365,17 @@ function parseYouTube(url) {
 /* "+ Your own song" is INVISIBLE TO USERS (turned off 2026-12-03). Such a song lives only in one browser, and we do not
    want to support that. The code is kept: set OWN_SONGS to true to show the buttons and any songs saved earlier. */
 const OWN_SONGS = false;
+
+/* Feedback: a Google Form. Paste its "Send form" link into url (it ends in /viewform) to show the "Send feedback" buttons; leave "" to hide them.
+   To fill in the song and collection for the sender, get a pre-filled link from the form (⋮ > Get pre-filled link) and copy the entry.NNN ids. */
+const FEEDBACK = { url: "", songEntry: "", collectionEntry: "" };
+function openFeedback() {
+  const u = new URL(FEEDBACK.url); u.searchParams.set("usp", "pp_url");
+  if (FEEDBACK.songEntry && S.song) u.searchParams.set(FEEDBACK.songEntry, S.song.title || S.song.label || "");
+  if (FEEDBACK.collectionEntry) u.searchParams.set(FEEDBACK.collectionEntry, CFG.title);
+  window.open(u.toString(), "_blank", "noopener");
+}
+document.querySelectorAll(".feedbackBtn").forEach((b) => { b.hidden = !FEEDBACK.url; b.onclick = () => { $("helpDlg").close(); openFeedback(); }; });
 function customSongs() { return store.get("gg-custom-songs", []); }
 function allSongs() {
   const built = (DATA ? DATA.songs : []).map((s) => ({ ...s, key: `gg${s.no}` }));  // labelled and sorted by renderSongOptions
@@ -458,9 +472,9 @@ function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&am
 function scriptClass(w) { return w === "dev" ? "dev" : w === "en" ? "en" : "te"; }
 
 /* One row's text as HTML: the chant cell when Chanting view is on and it is filled, else the original */
-function lineHtml(l, which) {
-  const c = chanting() && l[which + "C"];
-  return c ? LiveData.chantHtml(c) : escapeHtml(textOf(l, which));
+function lineHtml(l, which, counts = true) {  // counts: the syllable numbers above each word, on the main line only
+  const c = chanting() && l[which + "C"], ak = counts ? l.ak : "";
+  return c ? LiveData.chantHtml(c, ak) : LiveData.plainHtml(textOf(l, which), ak);
 }
 function renderLyrics() {
   const sub = prefs.translit && prefs.script !== "en" ? "en" : null;
@@ -490,7 +504,7 @@ function renderLyrics() {
     const vtxt = !showV ? "" : escapeHtml(LiveData.verseLabel(l.v, prefs.script));
     html += `<div class="ln ${l.kind}"><div class="v">${vtxt}${l.mean ? `<br><button class="info" data-mid="${mi}" title="Meaning" aria-label="Meaning">ⓘ</button>` : ""}</div><div>
       <div class="t ${scriptClass(prefs.script)}">${lineHtml(l, prefs.script)}</div>
-      ${sub ? `<div class="s ${scriptClass(sub)}">${lineHtml(l, sub)}</div>` : ""}</div></div>`;
+      ${sub ? `<div class="s ${scriptClass(sub)}">${lineHtml(l, sub, false)}</div>` : ""}</div></div>`;
   });
   if (pend) html += meanHtml(pend);
   if (hasMeanings) html += meaningNote(S.song.meanSrc, prefs.script === "te");  // only for songs that have meanings

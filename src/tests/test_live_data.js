@@ -293,6 +293,19 @@ check("chant markers: empty elements, so the text left over has none of them", (
   assert.strictEqual(chantHtml("tat +\r\neva + x"), `tat${m("plus")}\neva + x`);
   assert.strictEqual(chantHtml("తిమిర‿\n‿ద్విషాం"), `తిమిర${m("tie")}\n${m("tie")}ద్విషాం`);
   assert.strictEqual(chantHtml('<b> & "q"'), "&lt;b&gt; &amp; &quot;q&quot;");
+  // aksharas: one count per word, above it; hyphens stay inside a word; verse closers are not words
+  const w = (n, t) => `<span class="ak" data-n="${n}">${t}</span>`;
+  assert.strictEqual(chantHtml("శివా కామేశ్వరాంక-స్థా |\nశివ || 21 ||", "2 6 2").replace(/<span class="vnum">(.*?)<\/span>/, "$1"),
+    `${w(2, "శివా")} ${w(6, "కామేశ్వరాంక" + m("brk") + "స్థా")} |\n${w(2, "శివ")} || 21 ||`);
+  assert.strictEqual(chantHtml("a b", "1 2 3"), "a b");  // wrong number of counts: ignored
+  assert.strictEqual(chantHtml("a b", "1 x"), "a b");     // not numbers: ignored
+  assert.strictEqual(chantHtml("a b", ""), "a b");
+  const { plainHtml } = require("../../docs/live_data.js");
+  assert.strictEqual(plainHtml("a-b <c> |", "3 1"), `${w(3, "a-b")} ${w(1, "&lt;c&gt;")} |`);
+  assert.strictEqual(plainHtml("a b", "1"), "a b");
+  assert.strictEqual(chantHtml("a b +", "1 2"), `${w(1, "a")} ${w(2, "b")}${m("plus")}`);
+  const L = buildData({ songs: "song_no,title\n1,T", lyrics: "song_no,verse,telugu,telugu_chant,aksharas\n1,S1,x,\"a b\\nc\",1 2 3", videos: "song_no,youtube_url" }).songs[0].lines[0];
+  assert.strictEqual(L.ak, "1 2 3");
   assert.strictEqual(chantHtml("ka-ra · na‿ +").replace(/<[^>]*>/g, ""), "kara na");
 });
 check("chant view keeps a closing verse number in one piece", () => {
