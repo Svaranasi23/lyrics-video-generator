@@ -72,7 +72,8 @@
     header .pickbtn { display:flex; align-items:center; gap:4px; width:100%; min-width:0; text-align:left; background:var(--bg); padding:7px 8px 7px 10px; }
     header .pickbtn span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     header #lyricsOnlyBtn { align-self:flex-end; }
-    header #lyricsOnlyBtn { flex:none; white-space:nowrap; font-size:13px; padding-left:8px; padding-right:8px; }
+    header #lyricsOnlyBtn { flex:none; white-space:nowrap; font-size:inherit; padding:7px 10px; }  /* same text size and height as the pickers beside it */
+    header #lyricsOnlyBtn:not(.on):not(:disabled) { background:var(--bg); }
     header .pick.script { flex:0 0 86px; }
     main { flex:1; min-height:0; display:flex; flex-direction:column; gap:0; padding:0; width:100%; margin:0; }  /* full width whatever the song: the desktop auto margin would shrink it to the longest line */
     .left { display:block; flex:none; }
