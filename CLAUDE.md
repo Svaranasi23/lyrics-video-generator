@@ -13,7 +13,7 @@ from one Google Sheet per collection. Learning tool. No audio downloads (YouTube
   There is no Verses tab.
 - Design decisions: "+ Your own song" is hidden from users (`OWN_SONGS = false` in player.html; code kept),
   no per-line timing (the timing code was removed), meanings optional per verse (tap to reveal),
-  saved data in the browser is per collection, "Copy added videos" moves browser-added recordings into the Sheet.
+  saved data in the browser is per collection, no "Other YouTube link" / "Copy added videos" (removed: browser-only data is lost when the browser is cleared; add recordings in the Sheet).
 - Phase 1 research: `Sri_Gigs/LyricVideo/phase1-market-research.md`. [docs/HANDOFF.md](docs/HANDOFF.md) is old history.
 
 ## How the user works

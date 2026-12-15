@@ -18,8 +18,6 @@ The list is in `docs/collections.js`; the page shows them in that order.
 - **Word breaks** and **Transliteration** appear when the song has that text.
 - **Lyrics only** switches the video off; **Show video** brings it back. A song without lyrics always shows its video,
   and the button reads **No lyrics** (greyed, dashed).
-- **Other YouTube link…** in the recording list adds a recording on that device only. To keep it for good, press
-  **Copy added videos** and paste the rows under the last row of the Sheet's **Videos** tab.
 - **☆** adds the song to your favorites (★). **★ Favorites**, first in the collections list, shows them from every
   collection. They are saved in that browser on that device only. **Share list** makes a link; whoever opens it can add
   the songs to their own favorites. A favorite follows its song if it is renumbered (matched by name); if neither
@@ -28,7 +26,7 @@ The list is in `docs/collections.js`; the page shows them in that order.
   collection's matches first, then the others'. Names only, not lyrics. In the song list each name starts with •.
 - On a phone the top strip shows **Sing Along** and **Refresh** (reload the latest Sheet). The line under it has **☆**, **🔍**, **⇄** (collections) and **⚙**, a small menu with speed,
   word breaks, transliteration, opening slokas, all meanings and text size, as far as the song has them (tap outside to
-  close). **Lyrics only** sits beside the pickers. **Copy added videos** is on desktop only.
+  close). **Lyrics only** sits beside the pickers.
 
 ## The Sheet (one per collection)
 | Tab | One row is |

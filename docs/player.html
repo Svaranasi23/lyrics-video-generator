@@ -28,7 +28,7 @@
   select, input[type=text], textarea { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 10px; }
   select { max-width:100%; }
   button { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer; }
-  button:hover { border-color:var(--accent); }
+  @media (hover:hover) { button:hover { border-color:var(--accent); } }  /* not on touch: a tapped button would stay outlined */
   button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
   button.on { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
   .grow { flex:1; }
@@ -63,7 +63,6 @@
     #colBar b { display:block; font-size:19px; font-weight:600; line-height:1.35; }  /* as large as the lyrics; a long name wraps */
     #colBar button { min-width:34px; min-height:34px; padding:2px 6px; font-size:17px; flex:none; }
     header #colBtn, header .favstar, header .searchbtn, header .helpbtn { display:none; }
-    header #copyVideosBtn { display:none; }
     /* "Lyrics only" / "Show video" is always in the top bar; the song and recording pickers share the spare width */
     header { gap:6px; }
     header .pick { flex:1 1 0; flex-direction:column; align-items:stretch; gap:1px; }  /* phone: the word sits above its dropdown */
@@ -151,13 +150,12 @@
   #scriptRow, #scriptSeg { display:none; }  /* the language dropdown at the top does this */
   .info { padding:0 4px; margin-top:2px; border:0; background:none; color:var(--accent); cursor:pointer; font-size:14px; }
   /* Lyrics only: the video (and its audio) is switched off entirely */
-  body.lyrics-only #videoMsg, body.lyrics-only .video, body.lyrics-only .pick.src, body.lyrics-only #copyVideosBtn, body.lyrics-only #protoWarn,
+  body.lyrics-only #videoMsg, body.lyrics-only .video, body.lyrics-only .pick.src, body.lyrics-only #protoWarn,
   body.lyrics-only .play-only { display:none !important; }
   body.lyrics-only main { grid-template-columns:1fr; max-width:900px; }
   body.lyrics-only .left { position:static; }
   /* A song with no recording yet: the previous song's video goes away, and a short note says why */
-  body.no-video .video, body.no-video .pick.src, body.no-video #videoMsg, body.no-video .play-only, body.no-video #lyricsOnlyBtn,
-  body.no-video #copyVideosBtn { display:none !important; }
+  body.no-video .video, body.no-video .pick.src, body.no-video #videoMsg, body.no-video .play-only, body.no-video #lyricsOnlyBtn { display:none !important; }
   body.no-video main { grid-template-columns:1fr; max-width:900px; }
   body.no-video .left { position:static; }
   #noVideo { display:none; }
@@ -188,8 +186,7 @@
   .colitem { display:block; padding:12px 14px; border:1px solid var(--line); border-radius:10px; margin:8px 0; color:inherit; text-decoration:none; }
   .colitem:hover, .colitem.cur { border-color:var(--accent); } .colitem .nm { font-size:18px; font-weight:600; } .colitem .bl { color:var(--muted); font-size:13px; }
   button:disabled { opacity:.45; cursor:not-allowed; } button:disabled:hover { border-color:var(--line); }
-  /* The video switch must read at a glance, unlike the cream pickers beside it: solid when lyrics exist, flat and dashed when not */
-  #lyricsOnlyBtn { background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }  /* --bg stays readable in dark mode */
+  /* Lyrics only is a toggle like the others: plain when off, highlighted (.on) when on; flat and dashed when the song has no lyrics */
   #lyricsOnlyBtn:disabled { background:transparent; border:1px dashed var(--muted); color:var(--muted); font-weight:400; opacity:.8; }
   #dataMsg { margin:10px 20px 0; }
   #dataMsg input { width:100%; }
@@ -215,7 +212,6 @@
   <button class="favstar wide" aria-label="Favorite" title="Add this song to your favorites">☆</button>
   <label class="pick src"><span class="label">Singer</span><select id="srcSel" aria-label="Singer"></select><button class="pickbtn" type="button" data-sel="srcSel" aria-label="Singer"></button></label>
   <button id="lyricsOnlyBtn" title="Hide the video and audio and show only the lyrics">Lyrics only</button>
-  <button id="copyVideosBtn" title="Copy the recordings you added on this device, ready to paste into the Videos tab of your Sheet">Copy added videos</button>
   <label class="pick script"><span class="label">Script</span><select id="scriptSel" aria-label="Script"><option value="te">తెలుగు</option><option value="dev">देवनागरी</option><option value="en">English</option></select><button class="pickbtn" type="button" data-sel="scriptSel" aria-label="Script"></button></label>
   <button class="helpbtn wide" title="What each control does">? Help</button>
   <button id="addSongBtn" title="Add any song with your own lyrics" hidden><!-- hidden from users: see OWN_SONGS -->+ Your own song</button>
@@ -452,7 +448,6 @@ function syncPickBtns() {  // the phone's Song, Singer and Script buttons show w
 }
 function renderSources() {
   const opts = S.song.sources.map((s, i) => `<option value="${i}">${escapeHtml(s.label)}${s.start ? " @ " + fmt(s.start).slice(0, 5) : ""}</option>`);
-  opts.push(`<option value="custom">Other YouTube link…</option>`);
   if (S.song.custom) opts.push(`<option value="edit">Edit this song…</option>`);
   $("srcSel").innerHTML = opts.join("");
   $("srcSel").value = String(S.song.sources.indexOf(S.src));
@@ -530,7 +525,6 @@ function selectSong(key, srcIndex) {
 $("songSel").onchange = (e) => selectSong(e.target.value);
 $("srcSel").onchange = (e) => {
   const v = e.target.value;
-  if (v === "custom") { openUrlDialog(); return; }
   if (v === "edit") { openSongDialog(S.song); renderSources(); return; }
   store.set(`gg-src:${S.song.key}`, +v); selectSong(S.song.key, +v);
 };
@@ -610,7 +604,7 @@ document.querySelectorAll(".pickbtn").forEach((b) => { b.onclick = (e) => {
 $("pickList").addEventListener("click", (e) => {
   const a = e.target.closest("a.hit"); if (!a) return;
   e.preventDefault(); $("pickDlg").close();
-  if (a.dataset.v !== pickSel.value || a.dataset.v === "custom") { pickSel.value = a.dataset.v; pickSel.dispatchEvent(new Event("change")); }
+  if (a.dataset.v !== pickSel.value) { pickSel.value = a.dataset.v; pickSel.dispatchEvent(new Event("change")); }
 });
 $("pickClose").onclick = () => $("pickDlg").close();
 $("helpDlg").onclick = (e) => {  // a tap outside the card (on the dimmed page) also closes it
@@ -634,23 +628,15 @@ function fallbackCopy(text, okMsg) {
   const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
   try { document.execCommand("copy"); toast(okMsg); } catch { toast("Couldn't copy — select the text manually"); } ta.remove();
 }
-/* ---------- user songs (invisible to users while OWN_SONGS is false; the dialog still adds recordings) ---------- */
-let editing = null, urlOnly = false;
+/* ---------- user songs (invisible to users while OWN_SONGS is false) ---------- */
+let editing = null;
 function openSongDialog(song) {
-  editing = song || null; urlOnly = false;
+  editing = song || null;
   $("songTitle").value = song ? song.title : ""; $("songUrl").value = song && song.sources[0] ? `https://www.youtube.com/watch?v=${song.sources[0].id}${song.sources[0].start ? "&t=" + song.sources[0].start : ""}` : "";
   $("songLyrics").value = song ? song.raw || "" : ""; $("songDelete").hidden = !song;
   ["songTitle", "songLyrics"].forEach((id) => { $(id).style.display = ""; $(id).previousElementSibling.style.display = ""; });
   $("songTitle").previousElementSibling.textContent = "Title"; $("songTitle").placeholder = "e.g. Mandalinchu Rama";
   $("songDlg").querySelector("h2").textContent = song ? "Edit song" : "Add your own song";
-  $("songDlg").showModal();
-}
-function openUrlDialog() {
-  urlOnly = true; editing = null; $("songDelete").hidden = true; $("songUrl").value = "";
-  $("songTitle").value = ""; $("songTitle").style.display = ""; $("songTitle").previousElementSibling.style.display = "";
-  $("songTitle").previousElementSibling.textContent = "Name of this recording (optional)"; $("songTitle").placeholder = "e.g. M.S. Subbulakshmi, or Practice version";
-  $("songLyrics").style.display = "none"; $("songLyrics").previousElementSibling.style.display = "none";
-  $("songDlg").querySelector("h2").textContent = `Another rendition of “${S.song.title}”`;
   $("songDlg").showModal();
 }
 function linesFromText(raw) {
@@ -670,11 +656,6 @@ $("songDelete").onclick = () => {
 $("songOk").onclick = () => {
   const yt = parseYouTube($("songUrl").value);
   if (!yt) { toast("That YouTube link didn't work"); return; }
-  if (urlOnly) {
-    const extra = store.get(`gg-extra-src:${S.song.key}`, []); extra.push({ label: $("songTitle").value.trim() || `Your link ${extra.length + 1}`, id: yt.id, start: yt.start, end: null });
-    store.set(`gg-extra-src:${S.song.key}`, extra); updateCopyBtn(); $("songDlg").close();
-    S.song.sources.push(extra[extra.length - 1]); const idx = S.song.sources.length - 1; store.set(`gg-src:${S.song.key}`, idx); selectSong(S.song.key, idx); return;
-  }
   const title = $("songTitle").value.trim() || "Untitled song"; const raw = $("songLyrics").value;
   const lines = linesFromText(raw); if (!lines.length) { toast("Add some lyrics first"); return; }
   const list = customSongs(); const key = editing ? editing.key : `my${Date.now().toString(36)}`;
@@ -713,17 +694,6 @@ function setLyricsOnly(on) {
   if (!on && S.src) S.player.load(S.src.id, S.src.start || 0);
 }
 $("lyricsOnlyBtn").onclick = () => setLyricsOnly(prefs.lyricsOnly !== true);
-function updateCopyBtn() {  // grey out the copy buttons while nothing has been added on this device
-  const n = LiveData.addedVideoRows(DATA ? DATA.songs : [], (x) => store.get(`gg-extra-src:gg${x.no}`, [])).length;
-  ["copyVideosBtn"].forEach((id) => { const b = $(id); b.disabled = n === 0;
-    b.title = n ? `Copy the ${n} recording${n > 1 ? "s" : ""} you added on this device, ready to paste into the Videos tab of your Sheet` : "Nothing to copy: no recordings added on this device yet"; });
-}
-function copyAddedVideos() {
-  const rows = LiveData.addedVideoRows(DATA ? DATA.songs : [], (x) => store.get(`gg-extra-src:gg${x.no}`, []));
-  if (!rows.length) { toast("No recordings added on this device yet"); return; }
-  copyText(LiveData.toTSV(rows), `Copied ${rows.length} recording${rows.length > 1 ? "s" : ""}. Paste under the last row of the Videos tab.`);
-}
-$("copyVideosBtn").onclick = copyAddedVideos;
 $("addSongBtn2").onclick = () => { document.body.classList.remove("tools-open"); openSongDialog(null); };
 
 function syncPrefButtons() {
@@ -1003,8 +973,7 @@ function applyCollection() {  // the collection's name follows the language drop
   await loadData();
   applyAvailableScripts();
   // merge user-added renditions into built-in songs
-  if (DATA) DATA.songs.forEach((s) => { const extra = store.get(`gg-extra-src:gg${s.no}`, []); s.sources.push(...extra); });
-  renderSelectors(); syncPrefButtons(); updateCopyBtn();
+  renderSelectors(); syncPrefButtons();
   if (matchMedia("(max-width: 860px)").matches) $("settings").open = true;  // on a phone the gear panel shows the settings straight away
   const mock = location.hash === "#mock" || location.search.includes("mock");
   if (location.protocol === "file:" && !mock) $("protoWarn").hidden = false;
