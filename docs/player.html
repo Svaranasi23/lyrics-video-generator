@@ -135,6 +135,8 @@
   #helpDlg > h2, #helpDlg > .row { flex:none; }
   #helpList { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
   #helpDlg .row { margin-top:8px; }
+  #helpList h3 { margin:14px 0 2px; font-size:16px; color:var(--accent); }
+  #helpList b.sym { flex:0 0 1.6em; font-size:22px; line-height:1; text-align:center; }
   #helpClose { min-width:120px; min-height:44px; font-size:17px; }
   @media (max-width: 860px) {
     #helpDlg { padding:12px 14px; }
@@ -565,7 +567,13 @@ const HELP = {  // [control, what it does, where it is shown: "p" phone, "d" com
     ["ⓘ", "Beside a verse: tap to see its meaning", ""],
     ["⚙", "Speed, text size and other display choices", "p"], ["Speed", "Under the video: slow the song down to learn it", "d"],
     ["↻ Refresh", "Load the latest lyrics", "p"],
-    ["?", "Show this help again", ""] ] },
+    ["?", "Show this help again", ""] ],
+    chant: { title: "Reading the chanting view", on: { p: "Turn on “Chanting view” under ⚙.", d: "Turn on “Chanting view” in Display settings." },
+      rows: [  // [symbol, what it means], kept short so all four fit on a phone
+        ["-", "Word break, or part of a compound. No letters change."],
+        ["+", "Line end: sandhi undone to end on a whole word (यत् + for यद्)."],
+        ["‿", "One word split over two lines. Don’t pause."],
+        ["·", "Yati, the metre’s pause. Breathe if needed."] ] } },
 };
 function openHelp() {
   document.body.classList.remove("tools-open");
@@ -573,7 +581,11 @@ function openHelp() {
   $("helpTitle").textContent = H.title; $("helpClose").textContent = H.ok;
   $("helpList").innerHTML = H.rows.filter((r) => !r[2] || r[2] === where)
     .map((r) => `<div><b>${escapeHtml(r[0])}</b><span>${escapeHtml(r[1])}</span></div>`).join("");
+  const C = H.chant;  // only for collections that have a Chanting view: first while it is on, else last
+  if (DATA && DATA.chant) $("helpList").insertAdjacentHTML(chanting() ? "afterbegin" : "beforeend", `<h3>${C.title}</h3><p class="hint">${escapeHtml(C.on[where])}</p>`
+    + C.rows.map((r) => `<div><b class="sym">${escapeHtml(r[0])}</b><span>${escapeHtml(r[1])}</span></div>`).join(""));
   if (!$("helpDlg").open) $("helpDlg").showModal();
+  $("helpList").scrollTop = 0;
 }
 function firstVisitHelp() {  // once per browser, after the first song shows, unless another panel is already open
   if (document.querySelector("dialog[open]")) return;
