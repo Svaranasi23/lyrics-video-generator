@@ -3,6 +3,11 @@
 Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUDE.md; how the page and Sheets work is
 in README.md (rewritten 2026-12-03).
 
+## Metre line and new chant markers (2026-12-14)
+- Chanting view (commits 40091c9, 541b0f7) is pushed and works on the user's iPhone.
+- Songs columns `chandas`, `syllables`, `yati` show above the first verse (Sthotralu, Narayaneeyam, Mooka).
+- Chant markers are empty spans drawn by CSS (`-`, yati ` · `, `+`, `‿`), so copied text has none. Scripts at `?v=30`.
+
 ## Chanting view (2026-12-14, not pushed)
 - "Chanting view" button (Display settings / ⚙) on collections whose Lyrics tab has `*_chant` columns; see README.
   Shared scripts are at `?v=29`. The page only reads those columns.

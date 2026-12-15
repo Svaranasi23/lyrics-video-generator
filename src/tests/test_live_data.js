@@ -286,14 +286,21 @@ check("chant columns: found by header, kept apart from the originals, blank cell
   assert.deepStrictEqual([l.te, l.dev, l.teC, l.enC, "devC" in l], ["ఒక", "एक", "ఒ-క", "o-ka", false]);
   assert.strictEqual(buildData({ songs, videos: "", lyrics: "song_no,verse,telugu\n1,P,ఒక\n" }, "T").chant, undefined);
 });
-check("chant markers: hyphen kept, ' +' muted at the line end, split word marked on both lines", () => {
+check("chant markers: empty elements, so the text left over has none of them", () => {
   const { chantHtml } = require("../../docs/live_data.js");
-  const brk = '<span class="brk">-</span>';
-  assert.strictEqual(chantHtml("a-b c"), `a${brk}b c`);
-  assert.strictEqual(chantHtml("tat +\r\neva + x"), 'tat <span class="plus">+</span>\neva + x');
-  assert.strictEqual(chantHtml("భార-తిమిర‿\n‿ద్విషాం బృందైర్-బందీ"),
-    `<span class="tie">భార${brk}తిమిర‿</span>\n<span class="tie">‿ద్విషాం</span> బృందైర్${brk}బందీ`);
+  const m = (c) => `<span class="${c}"></span>`;
+  assert.strictEqual(chantHtml("a-b c · d"), `a${m("brk")}b c${m("yati")} d`);
+  assert.strictEqual(chantHtml("tat +\r\neva + x"), `tat${m("plus")}\neva + x`);
+  assert.strictEqual(chantHtml("తిమిర‿\n‿ద్విషాం"), `తిమిర${m("tie")}\n${m("tie")}ద్విషాం`);
   assert.strictEqual(chantHtml('<b> & "q"'), "&lt;b&gt; &amp; &quot;q&quot;");
+  assert.strictEqual(chantHtml("ka-ra · na‿ +").replace(/<[^>]*>/g, ""), "kara na");
+});
+check("metre line: columns found by header, blanks skipped, labels follow the script", () => {
+  const { metreLine } = require("../../docs/live_data.js");
+  const s = buildData({ songs: "song_no,title,chandas,syllables,Writer,yati\n1,A,Sragvini,12,W,\n2,B,,,,\n", lyrics: "", videos: "" }, "T").songs;
+  assert.strictEqual(metreLine(s[0], "en"), "Chandas: Sragvini · Syllables per pāda: 12");
+  assert.strictEqual(metreLine(s[0], "te"), "ఛందస్సు: Sragvini · పాదానికి అక్షరాలు: 12");
+  assert.strictEqual(metreLine(s[1], "en"), "");
 });
 
 process.exit(fails ? 1 : 0);

@@ -66,10 +66,13 @@ A cell may hold several lines (press Enter inside the cell); the page shows them
 Three more Lyrics columns, `devanagari_chant`, `telugu_chant` and `transliteration_chant` (found by header), hold the same
 verses laid out for chanting. A collection whose Lyrics tab has them gets a "Chanting view" button in Display settings
 (⚙ on a phone), off by default and remembered per collection. A blank chant cell shows the original. Search, meanings and
-bookmarks always use the original columns. Markers inside a chant cell:
+bookmarks always use the original columns. Markers inside a chant cell (drawn by CSS, so copied text comes without them):
 - `-` a break between parts of a compound word.
-- ` +` at the end of a line: this line's last word is chanted joined to the next line's first word.
-- `‿` at the end of one line and the start of the next: one word the metre splits across the two lines.
+- ` · ` yati, the pause inside a line.
+- `+` at the end of a line: the sandhi was undone at this line break.
+- `‿` at the end of one line and the start of the next: one word split across the two lines.
+
+Optional Songs columns `chandas`, `syllables` and `yati` are shown above the first verse; blank ones are left out.
 
 ### Verse codes
 The Sheet holds only the code; the page translates the label.

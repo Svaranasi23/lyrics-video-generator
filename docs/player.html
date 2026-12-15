@@ -110,9 +110,11 @@
   .ln .s { font-size:calc(13.5px * var(--size)); color:var(--muted); line-height:1.5; white-space:pre-line; }
   .ln.sloka .t { font-style:italic; }
   /* Chanting view markers: compound break, sandhi "+", and a word split across two lines */
-  .brk { color:var(--muted); }
-  .plus { color:var(--muted); font-size:.7em; }
-  .tie { color:var(--accent); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.3em; text-decoration-skip-ink:none; }
+  /* drawn by CSS only, so that copied text comes without them */
+  .brk::after { content:"-"; color:var(--muted); }
+  .yati::after { content:"\00B7"; color:var(--muted); margin:0 .2em 0 .45em; }
+  .plus::after { content:"+"; color:var(--muted); font-size:.6em; vertical-align:super; line-height:0; margin-left:.25em; }
+  .tie::after { content:"\203F"; color:var(--muted); font-size:.75em; }
   .writer { margin:8px 10px; color:var(--muted); font-size:calc(14px * var(--size)); }
   .songContext { margin:8px 10px 10px; padding:2px 12px; border-left:3px solid var(--line); color:var(--muted); font-size:calc(14px * var(--size)); line-height:1.6; }
   .sep { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; padding:12px 10px 4px; }
@@ -309,8 +311,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=29"></script>
-<script src="collections.js?v=29"></script>
+<script src="live_data.js?v=30"></script>
+<script src="collections.js?v=30"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 
@@ -476,6 +478,8 @@ function renderLyrics() {
   if (ctx) html = `<p class="songContext ${ctx.lang}">${escapeHtml(ctx.text)}</p>` + html;
   const rg = LiveData.ragaLine(S.song, prefs.script);  // raga and thalam, between the writer and the song context
   if (rg) html = `<p class="writer ${scriptClass(prefs.script)}">${escapeHtml(rg)}</p>` + html;
+  const mt = LiveData.metreLine(S.song, prefs.script);  // chandas, syllables and yati, in the same place
+  if (mt) html = `<p class="writer ${scriptClass(prefs.script)}">${escapeHtml(mt)}</p>` + html;
   const by = LiveData.writerLine(S.song.writer, CFG.title, prefs.script);  // left out when the collection is named after the writer
   if (by) html = `<p class="writer ${scriptClass(prefs.script)}">${escapeHtml(by)}</p>` + html;
   S.lines.forEach((l) => {

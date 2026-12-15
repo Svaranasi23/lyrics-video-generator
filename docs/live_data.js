@@ -101,6 +101,12 @@
   }
 
   const RAGA_LABEL = { te: "రాగం", dev: "राग", en: "Raga" }, THALAM_LABEL = { te: "తాళం", dev: "ताल", en: "Thalam" };
+  const METRE = [["chandas", { te: "ఛందస్సు", dev: "छन्द", en: "Chandas" }],
+    ["syllables", { te: "పాదానికి అక్షరాలు", dev: "प्रति पाद अक्षर", en: "Syllables per pāda" }], ["yati", { te: "యతి", dev: "यति", en: "Yati" }]];
+  /** "Chandas: … · Syllables per pāda: … · Yati: …" for a song; blank parts are left out, "" when all are. */
+  function metreLine(song, script) {
+    return METRE.filter(([k]) => cell(song && song[k])).map(([k, m]) => (m[script] || m.en) + ": " + cell(song[k])).join(" \u00b7 ");
+  }
   /** "Raga: Varali · Thalam: Adi" for a song, or "" when it has neither. Either part may be missing. */
   function ragaLine(song, script) {
     const L = (m) => m[script] || m.en, parts = [];
@@ -126,15 +132,17 @@
   const CHANT = { devC: "devanagari_chant", teC: "telugu_chant", enC: "transliteration_chant" };
   const hasChant = (lyricsCsv) => { const h = (parseCSV(lyricsCsv || "")[0] || []).map(norm); return Object.values(CHANT).some((c) => h.includes(c)); };
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  /** A chant cell as HTML, one line per line break. "-" (break inside a compound) is lightened; " +" ending a line
-      (chanted joined with the next word) is muted; a word holding "\u203f" (split across two lines by the metre) is
-      marked, so both halves look like one. Nothing is added or removed, and words are split on spaces only. */
+  /** A chant cell as HTML, one line per line break. Its markers become empty elements that the page draws with CSS, so
+      copying and find-in-page get the text without them: "-" break inside a compound; " \u00b7 " yati, the pause inside a
+      line (one space is left between the words); "+" ending a line, sandhi undone there; "\u203f", a word split across
+      two lines. */
   function chantHtml(text) {
-    const light = (s) => s.replace(/-/g, '<span class="brk">-</span>');
+    const mark = (c) => `<span class="${c}"></span>`;
     return String(text || "").split(/\r\n?|\n/).map((line) => {
-      const plus = /^(.*?)\s+\+\s*$/.exec(line);
-      const html = (plus ? plus[1] : line).split(/( +)/).map((t) => t.includes("\u203f") ? `<span class="tie">${light(esc(t))}</span>` : light(esc(t))).join("");
-      return plus ? html + '\u00a0<span class="plus">+</span>' : html;
+      const plus = /^(.*?)\s*\+\s*$/.exec(line);
+      const html = esc(plus ? plus[1] : line).replace(/\s+\u00b7\s+/g, mark("yati") + " ")  // the dot stays with the word before it when a line wraps
+        .replace(/-/g, mark("brk")).replace(/\u203f/g, mark("tie"));
+      return plus ? html + mark("plus") : html;
     }).join("\n");
   }
 
@@ -144,6 +152,7 @@
     for (const r of rowsOf(tabs.songs)) {
       const no = songId(r.song_no, `Songs row ${r._row} song_no`);
       const song = { no, title: cell(r.title), raga: cell(r.raga), thalam: cell(r.thalam || r.tala || r.thala), writer: cell(r.writer), sources: [], slokas: [], lines: [] };
+      for (const k of ["chandas", "syllables", "yati"]) { const v = cell(r[k]); if (v) song[k] = v; }  // the metre, when the Sheet gives it
       const names = {};  // optional title_te, title_dev: the song list in that language
       for (const k of ["title_te", "title_dev"]) { const v = cell(r[k]); if (v) names[k] = v; }
       if (Object.keys(names).length) song.names = names;
@@ -299,6 +308,6 @@
     return has;
   }
 
-  const api = { parseCSV, rowsOf, buildData, songId, compareIds, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs, chantHtml };
+  const api = { parseCSV, rowsOf, buildData, songId, compareIds, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs, chantHtml, metreLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);
