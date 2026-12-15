@@ -314,8 +314,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=32"></script>
-<script src="collections.js?v=32"></script>
+<script src="live_data.js?v=33"></script>
+<script src="collections.js?v=33"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 
@@ -571,7 +571,7 @@ const HELP = {  // [control, what it does, where it is shown: "p" phone, "d" com
     chant: { title: "Reading the chanting view", on: { p: "Turn on “Chanting view” under ⚙.", d: "Turn on “Chanting view” in Display settings." },
       rows: [  // [symbol, what it means], kept short so all four fit on a phone
         ["-", "Word break, or part of a compound. No letters change."],
-        ["+", "Line end: sandhi undone to end on a whole word (यत् + for यद्)."],
+        ["+", "A letter was restored at this line break (t, n, k or vowel sandhi). Visarga sounds are shown as chanted."],
         ["‿", "One word split over two lines. Don’t pause."],
         ["·", "Yati, the metre’s pause. Breathe if needed."] ] } },
 };

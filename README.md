@@ -69,8 +69,8 @@ verses laid out for chanting. A collection whose Lyrics tab has them gets a "Cha
 bookmarks always use the original columns. Markers inside a chant cell (drawn by CSS, so copied text comes without them):
 - `-` a break between parts of a compound word.
 - ` · ` yati, the pause inside a line.
-- `+` at the end of a line: the sandhi was undone at this line break. Visarga sandhi is the exception: the page shows its
-  sound again (रजो, शक्तिस्, शिरश्, स्रजोर्) with no `+`, reading it from the original columns. The Sheet is not changed.
+- `+` at the end of a line: a letter was restored at this line break (t, n, k or vowel sandhi). Visarga sounds are written
+  as chanted in the chant columns; the page shows those columns as stored.
 - `‿` at the end of one line and the start of the next: one word split across the two lines.
 
 Optional Songs columns `chandas`, `syllables` and `yati` are shown above the first verse; blank ones are left out.

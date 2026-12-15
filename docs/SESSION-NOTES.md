@@ -3,6 +3,14 @@
 Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUDE.md; how the page and Sheets work is
 in README.md (rewritten 2026-12-03).
 
+## End of 2026-12-14: read this first
+- Pushed and live: Chanting view, metre line, `+` / yati / tie markers, verse number kept together, chanting help.
+- The page no longer transforms visarga sandhi (the 09f388d rule is removed): chant columns are shown exactly as
+  stored. Scripts at `?v=33`. The three live Sheets had no visarga `+` left that day.
+- Visarga sandhi is written in the Sheets' chant columns by the user's separate Claude chat, not by the app.
+- Possible later: on a phone, long chant lines can wrap after a `-` and look like a line break.
+- `src/data/sandhi-review.csv` (local, not in Git) lists the `+` breaks as they were before the Sheets changed.
+
 ## Metre line and new chant markers (2026-12-14)
 - Chanting view (commits 40091c9, 541b0f7) is pushed and works on the user's iPhone.
 - Songs columns `chandas`, `syllables`, `yati` show above the first verse (Sthotralu, Narayaneeyam, Mooka).
