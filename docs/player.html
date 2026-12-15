@@ -110,10 +110,11 @@
   .ln .s { font-size:calc(13.5px * var(--size)); color:var(--muted); line-height:1.5; white-space:pre-line; }
   .ln.sloka .t { font-style:italic; }
   /* Chanting view markers: compound break, sandhi "+", and a word split across two lines */
+  .vnum { white-space:nowrap; }
   /* drawn by CSS only, so that copied text comes without them */
   .brk::after { content:"-"; color:var(--muted); }
   .yati::after { content:"\00B7"; color:var(--muted); margin:0 .2em 0 .45em; }
-  .plus::after { content:"+"; color:var(--muted); font-size:.6em; vertical-align:super; line-height:0; margin-left:.25em; }
+  .plus::after { content:"+"; color:var(--muted); font-size:.95em; font-weight:600; vertical-align:.3em; line-height:0; margin-left:.2em; }
   .tie::after { content:"\203F"; color:var(--muted); font-size:.75em; }
   .writer { margin:8px 10px; color:var(--muted); font-size:calc(14px * var(--size)); }
   .songContext { margin:8px 10px 10px; padding:2px 12px; border-left:3px solid var(--line); color:var(--muted); font-size:calc(14px * var(--size)); line-height:1.6; }
@@ -311,8 +312,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=30"></script>
-<script src="collections.js?v=30"></script>
+<script src="live_data.js?v=31"></script>
+<script src="collections.js?v=31"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 

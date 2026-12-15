@@ -295,6 +295,13 @@ check("chant markers: empty elements, so the text left over has none of them", (
   assert.strictEqual(chantHtml('<b> & "q"'), "&lt;b&gt; &amp; &quot;q&quot;");
   assert.strictEqual(chantHtml("ka-ra · na‿ +").replace(/<[^>]*>/g, ""), "kara na");
 });
+check("chant view keeps a closing verse number in one piece", () => {
+  const { chantHtml } = require("../../docs/live_data.js");
+  const v = (t) => `<span class="vnum">${t}</span>`;
+  assert.strictEqual(chantHtml("lahari || 2 ||"), `lahari ${v("|| 2 ||")}`);
+  assert.strictEqual(chantHtml("लहरी ॥ २ ॥"), `लहरी ${v("॥ २ ॥")}`);
+  assert.strictEqual(chantHtml("a | b || c"), "a | b || c");
+});
 check("metre line: columns found by header, blanks skipped, labels follow the script", () => {
   const { metreLine } = require("../../docs/live_data.js");
   const s = buildData({ songs: "song_no,title,chandas,syllables,Writer,yati\n1,A,Sragvini,12,W,\n2,B,,,,\n", lyrics: "", videos: "" }, "T").songs;

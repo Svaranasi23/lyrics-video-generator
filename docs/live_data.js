@@ -132,6 +132,8 @@
   const CHANT = { devC: "devanagari_chant", teC: "telugu_chant", enC: "transliteration_chant" };
   const hasChant = (lyricsCsv) => { const h = (parseCSV(lyricsCsv || "")[0] || []).map(norm); return Object.values(CHANT).some((c) => h.includes(c)); };
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // a verse's closing number, "|| 2 ||" (pipes or dandas, digits of any script)
+  const VERSE_NO = /(?:\|\||\u0965|\u0964\u0964)\s*\p{Nd}+(?:\.\p{Nd}+)*\s*(?:\|\||\u0965|\u0964\u0964)/gu;
   /** A chant cell as HTML, one line per line break. Its markers become empty elements that the page draws with CSS, so
       copying and find-in-page get the text without them: "-" break inside a compound; " \u00b7 " yati, the pause inside a
       line (one space is left between the words); "+" ending a line, sandhi undone there; "\u203f", a word split across
@@ -141,7 +143,8 @@
     return String(text || "").split(/\r\n?|\n/).map((line) => {
       const plus = /^(.*?)\s*\+\s*$/.exec(line);
       const html = esc(plus ? plus[1] : line).replace(/\s+\u00b7\s+/g, mark("yati") + " ")  // the dot stays with the word before it when a line wraps
-        .replace(/-/g, mark("brk")).replace(/\u203f/g, mark("tie"));
+        .replace(/-/g, mark("brk")).replace(/\u203f/g, mark("tie"))
+        .replace(VERSE_NO, '<span class="vnum">$&</span>');  // never broken across two screen lines
       return plus ? html + mark("plus") : html;
     }).join("\n");
   }
