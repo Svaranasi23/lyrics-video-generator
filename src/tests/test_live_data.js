@@ -302,6 +302,21 @@ check("chant view keeps a closing verse number in one piece", () => {
   assert.strictEqual(chantHtml("लहरी ॥ २ ॥"), `लहरी ${v("॥ २ ॥")}`);
   assert.strictEqual(chantHtml("a | b || c"), "a | b || c");
 });
+check("visarga sandhi at a line break shows its sound, read from the original; other sandhi stays undone", () => {
+  const { joinVisarga: j } = require("../../docs/live_data.js");
+  assert.strictEqual(j("किल्बिष-रजः +\nदलंती", "किल्बिषरजो\nदलंती"), "किल्बिष-रजो\nदलंती");
+  assert.strictEqual(j("కిల్బిష-రజః +\nదలంతీ", "కిల్బిషరజోదలంతీ"), "కిల్బిష-రజో\nదలంతీ");
+  assert.strictEqual(j("kilbisha-rajah +\ndalanti", "kilbisharajo\ndalanti"), "kilbisha-rajo\ndalanti");
+  assert.strictEqual(j("bhagavān śaśāṅkaḥ +\nlajjā", "bhagavān śaśāṅko\nlajjā"), "bhagavān śaśāṅko\nlajjā");
+  assert.strictEqual(j("शक्तिः +\nतत्रार्पिता", "शक्तिस्तत्रार्पिता"), "शक्तिस्\nतत्रार्पिता");
+  assert.strictEqual(j("शिरः +\nचतुष्कं", "शिरश्चतुष्कं"), "शिरश्\nचतुष्कं");
+  assert.strictEqual(j("स्रजोः +\nगरिष्ठ", "स्रजोर्गरिष्ठ"), "स्रजोर्\nगरिष्ठ");
+  assert.strictEqual(j("शंभोः +\nअहमु", "शंभोरहमु"), "शंभोर्\nअहमु");
+  assert.strictEqual(j("तनूजैः +\nउद्बोधित", "तनूजैरुद्बोधित"), "तनूजैर्\nउद्बोधित");
+  assert.strictEqual(j("आश्चर्यतः +\nअप्याश्चर्यं", "आश्चर्यतोऽप्याश्चर्यं"), "आश्चर्यतो\nऽप्याश्चर्यं");
+  assert.strictEqual(j("यत् +\nत्वदीय", "यत्त्वदीय"), "यत् +\nत्वदीय");
+  assert.strictEqual(j("रजः +\nदलंती", ""), "रजः +\nदलंती");
+});
 check("metre line: columns found by header, blanks skipped, labels follow the script", () => {
   const { metreLine } = require("../../docs/live_data.js");
   const s = buildData({ songs: "song_no,title,chandas,syllables,Writer,yati\n1,A,Sragvini,12,W,\n2,B,,,,\n", lyrics: "", videos: "" }, "T").songs;

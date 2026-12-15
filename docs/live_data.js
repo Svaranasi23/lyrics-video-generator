@@ -132,6 +132,47 @@
   const CHANT = { devC: "devanagari_chant", teC: "telugu_chant", enC: "transliteration_chant" };
   const hasChant = (lyricsCsv) => { const h = (parseCSV(lyricsCsv || "")[0] || []).map(norm); return Object.values(CHANT).some((c) => h.includes(c)); };
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  /* Visarga sandhi at a line break: the chant cells undo it ("rajaḥ +"), but it sings better with its sound ("rajo").
+     The sound is read from the original cell, never guessed; if it can't be found there, the chant text is left as it is.
+     Other sandhi (t, n, k, vowels) stays undone. */
+  const SCRIPTS = [  // visarga; avagraha; the consonants it can become; independent vowel -> vowel sign
+    { h: "\u0903", ava: "\u093d", a: "\u0905", o: "\u094b", cons: ["\u0938\u094d", "\u0936\u094d", "\u0937\u094d", "\u0930\u094d"], r: "\u0930",
+      vowels: { "अ": "", "आ": "ा", "इ": "ि", "ई": "ी", "उ": "ु", "ऊ": "ू", "ऋ": "ृ", "ए": "े", "ऐ": "ै", "ओ": "ो", "औ": "ौ" } },
+    { h: "\u0c03", ava: "\u0c3d", a: "\u0c05", o: "\u0c4b", cons: ["\u0c38\u0c4d", "\u0c36\u0c4d", "\u0c37\u0c4d", "\u0c30\u0c4d"], r: "\u0c30",
+      vowels: { "అ": "", "ఆ": "ా", "ఇ": "ి", "ఈ": "ీ", "ఉ": "ు", "ఊ": "ూ", "ఋ": "ృ", "ఎ": "ె", "ఏ": "ే", "ఐ": "ై", "ఒ": "ొ", "ఓ": "ో", "ఔ": "ౌ" } },
+  ];
+  const bare = (s) => String(s).replace(/[\s\-+'\u2019\u00b7\u203f\u200c\u200d|\u0964\u0965]/g, "");
+  function joinVisarga(chant, original) {
+    const lines = String(chant || "").split(/\r\n?|\n/), orig = bare(original || "");
+    for (let i = 0; orig && i + 1 < lines.length; i++) {
+      const m = /^(.*?)\s*\+\s*$/.exec(lines[i]); if (!m) continue;
+      const body = m[1], next = lines[i + 1], n = bare(next), sc = SCRIPTS.find((x) => body.endsWith(x.h));
+      const latin = !sc && /[aeiouāīūṛ][hḥ]$/i.test(body);  // "rajah" or "rajaḥ"
+      if (!sc && !latin) continue;
+      const stem = bare(body.slice(0, -1)).slice(-5);
+      // is `found` (what the original has after the stem) there, followed by the start of the next line?
+      const has = (found, rest, cut = 0) => orig.includes(stem.slice(0, stem.length - cut) + found + rest.slice(0, 3));
+      let end = null, start = next;
+      if (sc) {
+        const v = sc.vowels[n[0]], keep = body.slice(0, -1);
+        if (n[0] === sc.a && has(sc.o + sc.ava, n.slice(1))) { end = keep + sc.o; start = next.replace(sc.a, sc.ava); }
+        else if (has(sc.o, n)) end = keep + sc.o;
+        else {
+          const c = sc.cons.find((x) => has(x, n));
+          if (c) end = keep + c;
+          else if (v !== undefined && has(sc.r + v, n.slice(1))) end = keep + sc.cons[3];
+        }
+      } else {  // transliteration: the stem still ends with the vowel before the "h" or "ḥ"
+        const keep = body.slice(0, -1);
+        if (/a$/i.test(stem) && n[0] === "a" && has("o", n.slice(1), 1)) { end = keep.slice(0, -1) + "o"; start = next.replace("a", "'"); }
+        else if (/a$/i.test(stem) && has("o", n, 1)) end = keep.slice(0, -1) + "o";
+        else { const c = ["sh", "s", "ś", "ṣ", "r"].find((x) => has(x, n)); if (c) end = keep + c; }
+      }
+      if (end != null) { lines[i] = end; lines[i + 1] = start; }
+    }
+    return lines.join("\n");
+  }
+
   // a verse's closing number, "|| 2 ||" (pipes or dandas, digits of any script)
   const VERSE_NO = /(?:\|\||\u0965|\u0964\u0964)\s*\p{Nd}+(?:\.\p{Nd}+)*\s*(?:\|\||\u0965|\u0964\u0964)/gu;
   /** A chant cell as HTML, one line per line break. Its markers become empty elements that the page draws with CSS, so
@@ -173,7 +214,7 @@
       const key = no + "|" + (verse ? verse.toUpperCase() : "#row" + r._row);  // with no verse, each row is its own section
       // A cell may hold several lines (Enter inside the cell); the page shows them as typed.
       const line = { dev: cell(r.devanagari), te: cell(r.telugu), en: cell(r.transliteration), tes: cell(r.telugu_phonetic) };
-      for (const [k, h] of Object.entries(CHANT)) { const v = cell(r[h]); if (v) line[k] = v; }
+      for (const [k, h] of Object.entries(CHANT)) { const v = cell(r[h]); if (v) line[k] = joinVisarga(v, line[k.slice(0, -1)]); }
       if (!verses.has(key)) verses.set(key, { no, code: parseCode(verse) ? verse.toUpperCase() : verse, mean: {}, lines: [] });
       const info = verses.get(key);  // optional meaning_te / meaning_en, on the verse's first line row
       for (const k of ["te", "en"]) { const m = cell(r["meaning_" + k]); if (m && !info.mean[k]) info.mean[k] = m; }
@@ -311,6 +352,6 @@
     return has;
   }
 
-  const api = { parseCSV, rowsOf, buildData, songId, compareIds, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs, chantHtml, metreLine };
+  const api = { parseCSV, rowsOf, buildData, songId, compareIds, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs, chantHtml, metreLine, joinVisarga };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);
