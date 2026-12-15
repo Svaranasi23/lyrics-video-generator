@@ -147,13 +147,6 @@
     const words = String(text || "").split(/\s+/).filter((w) => w && !MARKER_ONLY.test(w));
     return words.length === n.length ? n.map(Number) : null;
   }
-  /** Plain (not chant) text as HTML, with the same counts above each word. */
-  function plainHtml(text, counts) {
-    const ak = aksharaCounts(text, counts); let wi = 0;
-    if (!ak) return esc(String(text || ""));
-    return esc(String(text).replace(/\S+/g, (w) => (MARKER_ONLY.test(w) ? w : `\uE000${ak[wi++]}\uE001${w}\uE002`)))
-      .replace(/\uE000(\d+)\uE001/g, '<span class="ak" data-n="$1">').replace(/\uE002/g, "</span>");
-  }
   function chantHtml(text, counts) {
     const mark = (c) => `<span class="${c}"></span>`;
     const ak = aksharaCounts(text, counts); let wi = 0;  // with counts, each word is wrapped so its number sits above it and it never breaks
@@ -331,6 +324,6 @@
     return has;
   }
 
-  const api = { aksharaCounts, plainHtml, parseCSV, rowsOf, buildData, songId, compareIds, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs, chantHtml, metreLine };
+  const api = { aksharaCounts, parseCSV, rowsOf, buildData, songId, compareIds, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs, chantHtml, metreLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);

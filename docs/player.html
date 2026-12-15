@@ -472,9 +472,9 @@ function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&am
 function scriptClass(w) { return w === "dev" ? "dev" : w === "en" ? "en" : "te"; }
 
 /* One row's text as HTML: the chant cell when Chanting view is on and it is filled, else the original */
-function lineHtml(l, which, counts = true) {  // counts: the syllable numbers above each word, on the main line only
-  const c = chanting() && l[which + "C"], ak = counts ? l.ak : "";
-  return c ? LiveData.chantHtml(c, ak) : LiveData.plainHtml(textOf(l, which), ak);
+function lineHtml(l, which, counts = true) {  // counts: syllable numbers above each chant word, main line only (the plain text has two namams in some words)
+  const c = chanting() && l[which + "C"];
+  return c ? LiveData.chantHtml(c, counts ? l.ak : "") : escapeHtml(textOf(l, which));
 }
 function renderLyrics() {
   const sub = prefs.translit && prefs.script !== "en" ? "en" : null;
