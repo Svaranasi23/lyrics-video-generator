@@ -118,6 +118,16 @@ window.COLLECTIONS = [  // shown in this order
     gids: { songs: 1696255595, lyrics: 1174008020, videos: 416369533 },
   },
   {
+    slug: "sanskrit-kirtanalu",
+    title: "Sanskrit Kirtanalu",
+    native: "సంస్కృత కీర్తనలు",
+    names: { te: "సంస్కృత కీర్తనలు", dev: "संस्कृत कीर्तन", en: "Sanskrit Kirtanalu" },
+    part: "",
+    blurb: "Sanskrit keertanas of Narayana Teertha, Sadasiva Brahmendra, Bhadrachala Ramadasu, Swati Tirunal, Purandara Dasa and others",
+    pubId: "2PACX-1vS3WjCH85TnRMqhKBiyI6GsLQ0OIfbNg6queZOGz_FIZnCYh5Ky2GceRVH1CRa3kNf_4az52aNoz6_L",
+    gids: { songs: 1696255595, lyrics: 1174008020, videos: 416369533 },
+  },
+  {
     slug: "mooka-panchasati",
     title: "Mooka Panchasati",
     native: "మూకపంచశతి",
