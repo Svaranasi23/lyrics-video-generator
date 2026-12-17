@@ -118,13 +118,23 @@ window.COLLECTIONS = [  // shown in this order
     gids: { songs: 1696255595, lyrics: 1174008020, videos: 416369533 },
   },
   {
-    slug: "sanskrit-kirtanalu",
-    title: "Sanskrit Kirtanalu",
-    native: "సంస్కృత కీర్తనలు",
-    names: { te: "సంస్కృత కీర్తనలు", dev: "संस्कृत कीर्तन", en: "Sanskrit Kirtanalu" },
+    slug: "sanskrit-kirtanalu",  // kept from the old name, so saved links and favorites still work
+    title: "Narayana Teertha Tarangalu",
+    native: "నారాయణ తీర్థ తరంగాలు",
+    names: { te: "నారాయణ తీర్థ తరంగాలు", dev: "नारायण तीर्थ तरंग", en: "Narayana Teertha Tarangalu" },
     part: "",
-    blurb: "Sanskrit keertanas of Narayana Teertha, Sadasiva Brahmendra, Bhadrachala Ramadasu, Swati Tirunal, Purandara Dasa and others",
+    blurb: "Tarangas of Narayana Teertha",
     pubId: "2PACX-1vS3WjCH85TnRMqhKBiyI6GsLQ0OIfbNg6queZOGz_FIZnCYh5Ky2GceRVH1CRa3kNf_4az52aNoz6_L",
+    gids: { songs: 1696255595, lyrics: 1174008020, videos: 416369533 },
+  },
+  {
+    slug: "sanskrit-keerthanalu",
+    title: "Sanskrit Keerthanalu",
+    native: "సంస్కృత కీర్తనలు",
+    names: { te: "సంస్కృత కీర్తనలు", dev: "संस्कृत कीर्तन", en: "Sanskrit Keerthanalu" },
+    part: "",
+    blurb: "Sanskrit keerthanas of Sadasiva Brahmendra, Bhadrachala Ramadasu, Swati Tirunal and Purandara Dasa",
+    pubId: "2PACX-1vS6jAxlZ4lIxydsYZafS3TxheFv2QrhPDKD-zlmSPM0hXXGeGN99YHK47T4HaFZA9u-KKUcZtjx1kVV",
     gids: { songs: 1696255595, lyrics: 1174008020, videos: 416369533 },
   },
   {
