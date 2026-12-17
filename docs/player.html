@@ -168,6 +168,8 @@
   #colDlg[open] { display:flex; flex-direction:column; max-height:85vh; max-height:85dvh; }
   #colDlg > h2, #colDlg > .row { flex:none; }
   #colList { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  #singerBox { width:100%; flex:none; margin-bottom:8px; font-size:16px; }
+  #colList h3 { margin:12px 0 6px; font-size:13px; font-weight:500; color:var(--muted); }
   .colitem .count { font-family:var(--sans); font-size:14px; font-weight:400; color:var(--muted); }
   /* Search popup: held near the top so the phone keyboard doesn't cover it; only the results scroll */
   #searchDlg[open] { display:flex; flex-direction:column; margin-top:8px; max-height:85vh; max-height:85dvh; }
@@ -290,6 +292,7 @@
 
 <dialog id="colDlg">
   <h2 tabindex="-1" autofocus>Collections</h2>  <!-- takes the opening focus, so the first collection does not look selected -->
+  <input type="text" id="singerBox" placeholder="Search by singer name" aria-label="Search by singer name" hidden>
   <div id="colList"></div>
   <div class="row"><a href="./?home" id="colHome">All collections page</a><button id="favBack" hidden>← Back</button><span class="grow"></span><button id="favShare" hidden>Share list</button><button id="favAdd" class="primary" hidden></button><button id="colClose">Close</button></div>
 </dialog>
@@ -314,8 +317,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=35"></script>
-<script src="collections.js?v=35"></script>
+<script src="live_data.js?v=36"></script>
+<script src="collections.js?v=36"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 
@@ -809,10 +812,10 @@ function refreshCounts() {
     showCount(c.slug, LiveData.songCount(await songsTab(c)));  // offline: the saved count stays, or none is shown
   });
 }
-async function songsTab(c) {  // a collection's Songs tab as CSV text, or "" when it can't be read
-  if (!c.pubId || !c.gids || c.gids.songs == null) return "";
+async function songsTab(c, tab = "songs") {  // one of a collection's tabs as CSV text, or "" when it can't be read
+  if (!c.pubId || !c.gids || c.gids[tab] == null) return "";
   try {
-    const r = await fetch(`https://docs.google.com/spreadsheets/d/e/${c.pubId}/pub?gid=${c.gids.songs}&single=true&output=csv`, { cache: "no-store" });
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/e/${c.pubId}/pub?gid=${c.gids[tab]}&single=true&output=csv`, { cache: "no-store" });
     return r.ok ? await r.text() : "";
   } catch { return ""; }
 }
@@ -855,10 +858,11 @@ function favRow(f, gone) {
   if (gone) return `<div class="colitem gone">${body}<button data-drop="${escapeHtml(f.c)}.${f.n}">Remove</button></div>`;
   return `<a class="colitem" href="player.html?c=${encodeURIComponent(f.c)}#gg${f.n}">${body}</a>`;
 }
-let dlgView = "";  // "cols", "favs" or "import": a slow Sheet must not redraw a view the user has left
+let dlgView = "";  // "cols", "favs", "import", "singers" or "singer": a slow Sheet must not redraw a view the user has left
 function setDlgView(view, title) {
   dlgView = view; $("colDlg").querySelector("h2").textContent = title;
-  $("colHome").hidden = view !== "cols"; $("favBack").hidden = view !== "favs"; $("favShare").hidden = view !== "favs" || !favs().length;
+  $("singerBox").hidden = view !== "singers"; $("colList").scrollTop = 0;
+  $("colHome").hidden = view !== "cols"; $("favBack").hidden = !["favs", "singers", "singer"].includes(view); $("favShare").hidden = view !== "favs" || !favs().length;
   $("favAdd").hidden = true; $("colClose").textContent = view === "import" ? "Not now" : "Close";
 }
 function drawFavs(gone) {
@@ -896,7 +900,48 @@ async function offerImport(text) {  // someone opened a shared list
     syncStar(); toast("★ Added to favorites"); showFavs();
   };
 }
-$("favBack").onclick = () => openColDialog();
+/* ---------- singers: browse one singer's songs across collections. Nothing stays switched on afterwards. ---------- */
+const SINGERS_KEY = "gg-singers";  // the last list read, shown at once while the Sheets are read again
+let singers = [], singersRead = null, singersNote = "";
+try { singers = JSON.parse(localStorage.getItem(SINGERS_KEY)) || []; } catch {}
+async function readSingers() {
+  const all = await Promise.all(COLS.map(async (c) => {
+    if (c === COL && DATA) return { c: c.slug, songs: DATA.songs.map((s) => ({ n: s.no, title: s.title, title_te: (s.names || {}).title_te || "", title_dev: (s.names || {}).title_dev || "", labels: s.sources.map((x) => x.label) })) };
+    const [songs, videos] = await Promise.all([songsTab(c), songsTab(c, "videos")]);
+    return songs && videos ? { c: c.slug, songs: LiveData.singerSongs(songs, videos) } : null;
+  }));
+  const read = all.filter(Boolean), complete = read.length === all.length, list = LiveData.singerList(read);
+  if (complete) { singers = list; try { localStorage.setItem(SINGERS_KEY, JSON.stringify(list)); } catch {} }
+  else { if (!singers.length) singers = list; singersRead = null; }  // try again next time
+  singersNote = complete ? "" : "Some collections couldn't be read. Check the internet connection.";
+}
+function drawSingers() {
+  const q = LiveData.searchKey($("singerBox").value);
+  const list = q ? singers.filter((s) => s.key.includes(q)) : singers;
+  $("colList").innerHTML = (list.map((s) => `<button class="colitem" data-singer="${escapeHtml(s.key)}"><div class="nm">${escapeHtml(s.name)}<span class="count"> (${s.songs.length})</span></div></button>`).join("")
+    || `<p class="favnote">${singers.length ? "No singer found. Try fewer letters." : singersNote || "Reading the singers…"}</p>`)
+    + (list.length && singersNote ? `<p class="favnote">${singersNote}</p>` : "");
+}
+async function showSingers() {
+  setDlgView("singers", "Singers"); drawSingers();
+  await (singersRead = singersRead || readSingers());
+  if (dlgView === "singers") { const top = $("colList").scrollTop; drawSingers(); $("colList").scrollTop = top; }
+}
+function showSinger(key) {
+  const s = singers.find((x) => x.key === key); if (!s) return;
+  setDlgView("singer", s.name);
+  $("colList").innerHTML = COLS.map((c) => {
+    const songs = s.songs.filter((f) => f.c === c.slug); if (!songs.length) return "";
+    return `<h3 class="${scriptClass(prefs.script)}">${escapeHtml(colName(c))} (${songs.length})</h3>` + songs.map((f) =>
+      `<a class="colitem" data-by="${escapeHtml(key)}" data-c="${escapeHtml(f.c)}" data-key="gg${f.n}" href="player.html?c=${encodeURIComponent(f.c)}&singer=${encodeURIComponent(key)}#gg${f.n}"><div class="nm ${scriptClass(prefs.script)}">${escapeHtml(favName(f))}</div></a>`).join("");
+  }).join("");
+}
+const selectBySinger = (key, singer) => {  // this visit only: the saved recording choice is left alone
+  const song = S.songs.find((s) => s.key === key), i = song ? LiveData.singerSource(song.sources, singer) : -1;
+  selectSong(key, i < 0 ? undefined : i);
+};
+$("singerBox").oninput = drawSingers;
+$("favBack").onclick = () => (dlgView === "singer" ? showSingers() : openColDialog());
 $("favShare").onclick = async () => {
   const url = new URL("player.html", location.href);
   url.search = COL ? `?c=${encodeURIComponent(COL.slug)}` : "";
@@ -909,6 +954,10 @@ $("favShare").onclick = async () => {
 };
 $("colList").addEventListener("click", (e) => {
   if (e.target.closest("[data-favs]")) { showFavs(); return; }
+  if (e.target.closest("[data-singers]")) { $("singerBox").value = ""; showSingers(); return; }
+  const who = e.target.closest("[data-singer]"); if (who) { showSinger(who.dataset.singer); return; }
+  const by = e.target.closest("[data-by]");
+  if (by && COL && by.dataset.c === COL.slug) { e.preventDefault(); $("colDlg").close(); selectBySinger(by.dataset.key, by.dataset.by); return; }
   const drop = e.target.closest("[data-drop]");
   if (drop) { saveFavs(favs().filter((f) => `${f.c}.${f.n}` !== drop.dataset.drop)); syncStar(); showFavs(); return; }
   if (e.target.closest("a.colitem")) $("colDlg").close();  // a song in this collection changes in place
@@ -967,7 +1016,7 @@ if (window.visualViewport) visualViewport.addEventListener("resize", () => {  //
 function openColDialog() {
   setDlgView("cols", "Collections");
   const n = favs().length;
-  $("colList").innerHTML = `<button class="colitem favs" data-favs><div class="nm">★ Favorites<span class="count">${n ? ` (${n})` : ""}</span></div></button>` + COLS.map((c) => { const nm = colName(c);
+  $("colList").innerHTML = `<button class="colitem favs" data-favs><div class="nm">★ Favorites<span class="count">${n ? ` (${n})` : ""}</span></div></button><button class="colitem favs" data-singers><div class="nm">🎤 Singers</div></button>` + COLS.map((c) => { const nm = colName(c);
     return `<a class="colitem${c === COL ? " cur" : ""}" href="player.html?c=${encodeURIComponent(c.slug)}"><div class="nm ${scriptClass(prefs.script)}">${escapeHtml(nm)}<span class="count" data-count="${escapeHtml(c.slug)}"></span>${c === COL ? " ✓" : ""}</div>${c.blurb ? `<div class="bl">${escapeHtml(c.blurb)}</div>` : ""}</a>`; }).join("");
   refreshCounts();
   if (!$("colDlg").open) $("colDlg").showModal();
@@ -1000,7 +1049,10 @@ function applyCollection() {  // the collection's name follows the language drop
   const sharedList = () => (location.hash.startsWith("#fav=") ? location.hash.slice(5) : "");
   const shared = sharedList();  // read before choosing a song rewrites the address
   const fromHash = (!shared && location.hash.slice(1)) || (store.get("gg-last-song", null) || {}).key;
-  selectSong(S.songs.some((s) => s.key === fromHash) ? fromHash : S.songs[0].key);
+  const first = S.songs.some((s) => s.key === fromHash) ? fromHash : S.songs[0].key;
+  const here = new URL(location.href), singer = here.searchParams.get("singer");  // came from a singer's song list
+  if (singer) { here.searchParams.delete("singer"); history.replaceState(null, "", here); selectBySinger(first, singer); }
+  else selectSong(first);
   if (shared) offerImport(shared); else firstVisitHelp();
   window.addEventListener("hashchange", () => {
     const list = sharedList(); if (list) { history.replaceState(null, "", `#${S.song.key}`); offerImport(list); return; }

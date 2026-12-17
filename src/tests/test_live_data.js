@@ -319,4 +319,27 @@ check("metre line: columns found by header, blanks skipped, labels follow the sc
   assert.strictEqual(metreLine(s[1], "en"), "");
 });
 
+check("singer names: notes dropped, joint recordings split, broadcasters left out", () => {
+  const { singerNames } = require("../../docs/live_data.js");
+  assert.deepStrictEqual(singerNames("M.S. Subbulakshmi, Radha Viswanathan (lyrical)"), ["M.S. Subbulakshmi", "Radha Viswanathan"]);
+  assert.deepStrictEqual(singerNames("Dr. M. Balamuralikrishna & group (AIR Raagam)"), ["M. Balamuralikrishna"]);
+  assert.deepStrictEqual(singerNames("Nedunuri Krishnamurthy & group (AIR Hyderabad)"), ["Nedunuri Krishnamurthy"]);
+  assert.deepStrictEqual(singerNames("AIR Vijayawada (Bhakti Ranjani)"), []);
+  assert.deepStrictEqual(singerNames("SVBC TTD"), []);
+  assert.deepStrictEqual(singerNames("Bhakthi Om Music"), []);
+  assert.deepStrictEqual(singerNames("S.P. Balasubrahmanyam — Kalaganti"), ["S.P. Balasubrahmanyam"]);
+  assert.deepStrictEqual(singerNames("Bala Murali Krishna & disciples"), ["M. Balamuralikrishna"]);
+  assert.deepStrictEqual(singerNames("Ranjani - Gayatri"), ["Ranjani - Gayatri"]);
+});
+check("singer list: songs across collections, each once, and the matching recording", () => {
+  const { singerSongs, singerList, singerSource } = require("../../docs/live_data.js");
+  const u = "https://youtu.be/abcdefghijk";
+  const a = singerSongs("song_no,title\n1,One\n2,Two\n", `song_no,label,youtube_url\n1,P. Susheela,${u}\n1,P. Susheela (live),${u}\n2,S. Janaki,${u}\n9,S. Janaki,${u}\n2,X,\n`);
+  const b = singerSongs("song_no,title\nSA001,Three\n", `song_no,label,youtube_url\nSA001,P Susheela,${u}\n`);
+  const list = singerList([{ c: "a", songs: a }, { c: "b", songs: b }]);
+  assert.deepStrictEqual(list.map((s) => [s.name, s.songs.map((x) => `${x.c}.${x.n}`)]), [["P. Susheela", ["a.1", "b.SA001"]], ["S. Janaki", ["a.2"]]]);
+  assert.strictEqual(singerSource([{ label: "S. Janaki" }, { label: "P. Susheela (live)" }], list[0].key), 1);
+  assert.strictEqual(singerSource([{ label: "S. Janaki" }], list[0].key), -1);
+});
+
 process.exit(fails ? 1 : 0);

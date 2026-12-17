@@ -324,6 +324,46 @@
     return has;
   }
 
-  const api = { aksharaCounts, parseCSV, rowsOf, buildData, songId, compareIds, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs, chantHtml, metreLine };
+  /* ---------- singers, from the recording labels on the Videos tabs ---------- */
+  const SINGER_ALIASES = {  // "other spelling": "the name to show"
+    "Bala Murali Krishna": "M. Balamuralikrishna", "R. Shobha Raju": "Shobha Raju", "P.Sussela": "P. Susheela",
+    "Semmangudi": "Semmangudi Srinivasa Iyer", "Parupalli Sri Ranganath": "Parupalli Ranganath",
+  };
+  // not singers: broadcasters, filler words and YouTube channel names
+  const NOT_SINGERS = /^(AIR|SVBC|TTD)\b|^(video|group|others?|family|disciples|sister|team|party|.*children)$|@|\b(music|devotional|channel|songs|creations|studio|tv|series|phalam|keerthanalu|bhakthi|bhakti)\b|lingalatv|[\u0C00-\u0C7F]/i;
+  /** The singers named in one label: notes in brackets and "& group" dropped, joint recordings split. */
+  function singerNames(label) {
+    const plain = String(label || "").replace(/\([^)]*\)?|\[[^\]]*\]?| [—|].*$/g, " ");
+    return [...new Set(plain.split(/\s*(?:,|&|\band\b)\s*/i)
+      .map((x) => x.replace(/^\s*Dr\.?\s+/i, "").replace(/\s+/g, " ").trim())
+      .filter((x) => x && !NOT_SINGERS.test(x))
+      .map((x) => SINGER_ALIASES[x] || x))];
+  }
+  /** A collection's songs with their recording labels, from its Songs and Videos tabs. */
+  function singerSongs(songsCsv, videosCsv) {
+    const songs = songIndex(songsCsv).map((s) => ({ ...s, labels: [] })), byNo = new Map(songs.map((s) => [s.n, s]));
+    for (const r of rowsOf(videosCsv)) {
+      let no; try { no = songId(cell(r.song_no), ""); } catch { continue; }
+      if (byNo.has(no) && ytId(cell(r.youtube_url))) byNo.get(no).labels.push(cell(r.label));
+    }
+    return songs;
+  }
+  /** Every singer with their songs, most songs first. cols: [{ c: slug, songs: [{n, titles, labels}] }]. */
+  function singerList(cols) {
+    const all = new Map();
+    for (const { c, songs } of cols) for (const s of songs) for (const name of new Set(s.labels.flatMap(singerNames))) {
+      const key = searchKey(name);
+      if (!all.has(key)) all.set(key, { key, spellings: new Map(), songs: new Map() });
+      const e = all.get(key);
+      e.spellings.set(name, (e.spellings.get(name) || 0) + 1);
+      e.songs.set(`${c}.${s.n}`, { c, n: s.n, title: s.title, title_te: s.title_te, title_dev: s.title_dev });
+    }
+    return [...all.values()].map((e) => ({ key: e.key, name: [...e.spellings].sort((a, b) => b[1] - a[1])[0][0], songs: [...e.songs.values()] }))
+      .sort((a, b) => b.songs.length - a.songs.length || a.name.localeCompare(b.name));
+  }
+  /** Which of a song's recordings is by this singer: its position, or -1. */
+  const singerSource = (sources, key) => sources.findIndex((s) => singerNames(s.label).some((n) => searchKey(n) === key));
+
+  const api = { singerNames, singerSongs, singerList, singerSource, aksharaCounts, parseCSV, rowsOf, buildData, songId, compareIds, ytId, addedVideoRows, toTSV, pickCollection, storageNS, scriptsIn, pickMeaning, songList, parseCode, verseLabel, meaningSource, linkParts, writerLine, ragaLine, songCount, cleanFavs, addFavs, toggleFav, encodeFavs, decodeFavs, songIndex, findFav, searchKey, searchSongs, chantHtml, metreLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LiveData = api;
 })(typeof window !== "undefined" ? window : globalThis);
