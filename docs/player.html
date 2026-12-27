@@ -317,8 +317,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="live_data.js?v=36"></script>
-<script src="collections.js?v=36"></script>
+<script src="live_data.js?v=37"></script>
+<script src="collections.js?v=37"></script>
 <script>
 let DATA = null;  // filled at start-up from the published Google Sheet
 
@@ -548,7 +548,8 @@ $("srcSel").onchange = (e) => {
 };
 $("lyrics").onclick = (e) => {
   const info = e.target.closest(".info");
-  if (info) { const id = +info.dataset.mid, el = $("mean-" + id); if (el) { el.hidden = !el.hidden; el.hidden ? S.openMeans.delete(id) : S.openMeans.add(id); } }
+  if (info) { const id = +info.dataset.mid, el = $("mean-" + id); if (el) { el.hidden = !el.hidden; el.hidden ? S.openMeans.delete(id) : S.openMeans.add(id);
+    if (!el.hidden) el.scrollIntoView({ block: "nearest", behavior: "instant" }); } }  // after a long verse the meaning opens below the screen: bring it up
 };
 // A meaning you opened closes when you tap anywhere else (not inside a meaning, and not while All meanings is on).
 document.addEventListener("click", (e) => {

@@ -3,6 +3,14 @@
 Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUDE.md; how the page and Sheets work is
 in README.md (rewritten 2026-12-03).
 
+## 2026-12-26: Veda Mantra collection
+- Added `veda-mantra` (10 songs VM001-VM010, 191 `S` rows, 13 videos, no chant columns), last in the list. Scripts at `?v=37`.
+- Opening a meaning with ⓘ now scrolls it into view if it lands off screen (long verses), in every collection.
+- Accent marks (U+0951, U+0952, U+1CDA) show in Telugu and Devanagari with the existing Noto Serif fonts (browser pane, not a real phone).
+- Sheet gaps: `meaning_en` has no line breaks (Telugu meanings do); Chamakam Telugu meanings are mostly one paragraph.
+- In the local preview, the first recording of VM001, VM003, VM006, VM008, VM009 and VM010 refused embedding (error 150),
+  although YouTube's oEmbed said fine. Check on the live page.
+
 ## End of 2026-12-15: read this first (pushed to af13e61)
 - Lyrics only is a plain toggle (cream, same size as the pickers); highlight only when on. Hover outline only on devices with a mouse
   (a tapped button on the phone stayed outlined). "Other YouTube link" and "Copy added videos" are removed.

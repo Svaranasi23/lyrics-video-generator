@@ -147,6 +147,16 @@ window.COLLECTIONS = [  // shown in this order
     pubId: "2PACX-1vRb4BvsmTFJFpfGqepvsVIH_Hw_Dny8lbc4LJCB0OYym3Y4YJBUVbXvb4tUYR7m9hgEkJyVALE-el1U",
     gids: { songs: 0, lyrics: 1, videos: 2 },
   },
+  {
+    slug: "veda-mantra",
+    title: "Veda Mantra",
+    native: "వేద మంత్రాలు",
+    names: { te: "వేద మంత్రాలు", dev: "वेद मन्त्र", en: "Veda Mantra" },
+    part: "",
+    blurb: "Vedic suktas and Sri Rudram, with accent marks",
+    pubId: "2PACX-1vTnhih16t-Ox5tkIWcld-3yHQYn0dPy7KQW9wZ1bt4Wp9CHbvrlTJvp7qEQiHe79DJ6QzZHRmANGfig",
+    gids: { songs: 1696255595, lyrics: 1174008020, videos: 416369533 },
+  },
   // Spare entry for the next collection: copy it, fill it in, and remove the two slashes at the start of each line.
   // {
   //   slug: "kirtanas",
