@@ -8,7 +8,7 @@ needs a rebuild or a push: edit the Sheet, then refresh the page.
 
 ## Collections
 Jayadeva Ashtapadi, Lalitha Sangeetham, Annamayya Songs, Harathi Songs, Sthotralu, Narayaneeyam, Bhajans, Ramadasu, Tyagaraja, Shyama Sastri, Muthuswami Dikshitar, Narayana Teertha Tarangalu,
-Sanskrit Keerthanalu, Mooka Panchasati and Veda Mantra.
+Sanskrit Keerthanalu, Mooka Panchasati and Veda Mantras.
 The list is in `docs/collections.js`; the page shows them in that order.
 
 ## Using the page

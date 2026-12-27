@@ -149,9 +149,9 @@ window.COLLECTIONS = [  // shown in this order
   },
   {
     slug: "veda-mantra",
-    title: "Veda Mantra",
+    title: "Veda Mantras",
     native: "వేద మంత్రాలు",
-    names: { te: "వేద మంత్రాలు", dev: "वेद मन्त्र", en: "Veda Mantra" },
+    names: { te: "వేద మంత్రాలు", dev: "वेद मन्त्राः", en: "Veda Mantras" },
     part: "",
     blurb: "Vedic suktas and Sri Rudram, with accent marks",
     pubId: "2PACX-1vTnhih16t-Ox5tkIWcld-3yHQYn0dPy7KQW9wZ1bt4Wp9CHbvrlTJvp7qEQiHe79DJ6QzZHRmANGfig",
