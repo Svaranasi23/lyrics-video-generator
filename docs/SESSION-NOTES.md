@@ -3,6 +3,10 @@
 Latest state of Sing Along. Read this after a /clear. Project rules are in CLAUDE.md; how the page and Sheets work is
 in README.md (rewritten 2026-12-03).
 
+## 2026-12-30: Devulapalli Gitalu collection
+- Added `devulapalli-gitalu` (49 songs DK001-DK049, 71 videos, lyrics for 11 songs), last in the list. Scripts at `?v=39`.
+- All 49 titles are also still in Lalitha Sangeetham (76 songs that day). Open: whether to remove them from that Sheet.
+
 ## 2026-12-26: Veda Mantra collection
 - Added `veda-mantra` (10 songs VM001-VM010, 191 `S` rows, 13 videos, no chant columns), last in the list. Scripts at `?v=37`.
 - Opening a meaning with ⓘ now scrolls it into view if it lands off screen (long verses), in every collection.

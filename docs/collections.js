@@ -157,6 +157,16 @@ window.COLLECTIONS = [  // shown in this order
     pubId: "2PACX-1vTnhih16t-Ox5tkIWcld-3yHQYn0dPy7KQW9wZ1bt4Wp9CHbvrlTJvp7qEQiHe79DJ6QzZHRmANGfig",
     gids: { songs: 1696255595, lyrics: 1174008020, videos: 416369533 },
   },
+  {
+    slug: "devulapalli-gitalu",
+    title: "Devulapalli Gitalu",
+    native: "దేవులపల్లి గీతాలు",
+    names: { te: "దేవులపల్లి గీతాలు", en: "Devulapalli Gitalu" },
+    part: "",
+    blurb: "Songs of Devulapalli Krishna Sastry",
+    pubId: "2PACX-1vRXl0kYfV9fsOxWiGct8nZlD8fipA0oVUXUcUhvKs_GaO4saPWI2JvgIyp6UaGoW_Mg00DShDlxd6__",
+    gids: { songs: 1233158892, lyrics: 924686161, videos: 1420763163 },
+  },
   // Spare entry for the next collection: copy it, fill it in, and remove the two slashes at the start of each line.
   // {
   //   slug: "kirtanas",
